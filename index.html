@@ -5,101 +5,310 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#101820">
-<title>BOLQOL — Futbolun dəqiq ünvanı</title>
+
+<title>BOLQOL — Futbol proqnozları və analitika</title>
+
+<meta name="description" content="BOLQOL — futbol oyunları, statistikalar, analizlər və avtomatik futbol proqnozları.">
+
 <link rel="stylesheet" href="/style.css">
 </head>
 
 <body>
-<header>
-  <a class="brand" href="/">BOL<span>QOL</span></a>
-  <nav>
-    <a href="#games">Oyunlar</a>
-    <a href="#prediction-stats">Proqnoz statistikası</a>
-    <a href="#leagues">Turnirlər</a>
-    <a href="#about">Haqqımızda</a>
-  </nav>
+
+<header class="site-header">
+  <div class="header-inner">
+
+    <a class="brand" href="/">
+      BOL<span>QOL</span>
+    </a>
+
+    <nav class="main-nav">
+      <a href="#games">Oyunlar</a>
+      <a href="#games">Proqnozlar</a>
+      <a href="#prediction-stats">Statistika</a>
+      <a href="#leagues">Turnirlər</a>
+      <a href="#about">Haqqımızda</a>
+    </nav>
+
+    <a class="header-action" href="#games">
+      Proqnozlara bax
+    </a>
+
+  </div>
 </header>
 
 <main>
 
+<!-- HERO -->
+
 <section class="hero">
-  <div class="eyebrow">FUTBOL • STATİSTİKA • ANALİTİKA</div>
-  <h1>Futbolun <em>dəqiq</em><br>ünvanı.</h1>
-  <p>Canlı oyunları, nəticələri və komandaların statistikasını bir məkanda izlə.</p>
-  <a class="cta" href="#games">Oyunlara bax ↓</a>
-</section>
+  <div class="hero-content">
 
-<section id="games" class="section">
-  <div class="section-head">
-    <div>
-      <div class="eyebrow">MATÇ MƏRKƏZİ</div>
-      <h2>Futbol oyunları</h2>
+    <div class="eyebrow">
+      FUTBOL • STATİSTİKA • ANALİTİKA
     </div>
-    <button id="refresh">Yenilə ↻</button>
-  </div>
 
-  <div class="datebar">
-    <button class="active" id="today">Bu gün</button>
-    <button id="tomorrow">Sabah</button>
-    <span id="status">Məlumat gözlənilir</span>
-  </div>
+    <h1>
+      Futbolu <em>rəqəmlərlə</em><br>
+      daha yaxşı anla.
+    </h1>
 
-  <div id="matches" class="matches">
-    <div class="empty">Oyunlar yüklənir…</div>
-  </div>
+    <p>
+      Oyunların statistikası, komandaların forması,
+      qarşılıqlı görüşlər və avtomatik futbol proqnozları
+      bir platformada.
+    </p>
 
-  <p class="notice">
-    Qeyd: Canlı məlumatların görünməsi üçün serverdə API açarı konfiqurasiya edilməlidir. Pulsuz planın sorğu limitləri tətbiq olunur.
-  </p>
-</section>
-
-<section id="prediction-stats" class="section">
-  <div class="eyebrow">BOLQOL ANALİTİKA</div>
-  <h2>Proqnoz statistikası</h2>
-
-  <p class="notice">
-    BOLQOL proqnozlarının real oyun nəticələrinə əsaslanan dəqiqliyi.
-  </p>
-
-  <div id="prediction-stats-content">
-    <div class="empty">Statistika yüklənir…</div>
-  </div>
-
-  <button id="refresh-prediction-stats" type="button">
-    Statistikanı yenilə ↻
-  </button>
-
-  <div id="prediction-history" style="margin-top:35px">
-    <div class="eyebrow">KEÇMİŞ PROQNOZLAR</div>
-    <h2>Proqnoz tarixçəsi</h2>
-
-    <div id="prediction-history-content">
-      <div class="empty">Tarixçə yüklənir…</div>
+    <div class="hero-actions">
+      <a class="cta" href="#games">
+        Proqnozlara bax ↓
+      </a>
+      <a class="hero-secondary" href="#prediction-stats">
+        Statistikaya keç
+      </a>
     </div>
+
+  </div>
+
+  <div class="hero-decoration">
+    <div class="hero-ball">⚽</div>
+    <div class="hero-caption">BOLQOL ANALİTİKA</div>
   </div>
 </section>
 
-<section id="leagues" class="section">
-  <div class="eyebrow">DÜNYA FUTBOLU</div>
-  <h2>Turnirlər</h2>
-  <div id="league-list" class="league-list">
-    Turnirlər API bağlantısından sonra göstəriləcək.
+
+<!-- TOP ADVERTISEMENT -->
+
+<section class="ad-section top-ad">
+  <div class="ad-placeholder">
+    <span class="ad-label">REKLAM</span>
+    <strong>Reklam yerləşdirmək üçün yer</strong>
+    <small>Saytın yuxarı banner sahəsi</small>
   </div>
 </section>
 
-<section id="about" class="section about">
-  <div class="eyebrow">BOLQOL HAQQINDA</div>
-  <h2>Futbolu rəqəmlərlə izlə.</h2>
-  <p>
-    BOLQOL Azərbaycan dilində futbol nəticələri və statistikası təqdim etmək üçün hazırlanmış platformadır.
-  </p>
-</section>
+
+<!-- MAIN CONTENT -->
+
+<div class="page-layout">
+
+  <div class="main-column">
+
+    <!-- MATCHES AND PREDICTIONS -->
+
+    <section id="games" class="section">
+
+      <div class="section-head">
+        <div>
+          <div class="eyebrow">MATÇ MƏRKƏZİ</div>
+          <h2>Futbol oyunları və proqnozlar</h2>
+          <p class="section-description">
+            Günün oyunlarını və BOLQOL analizlərini izlə.
+          </p>
+        </div>
+
+        <button id="refresh" type="button">
+          Yenilə ↻
+        </button>
+      </div>
+
+      <div class="datebar">
+        <button class="active" id="today" type="button">
+          Bu gün
+        </button>
+
+        <button id="tomorrow" type="button">
+          Sabah
+        </button>
+
+        <span id="status">
+          Məlumat gözlənilir
+        </span>
+      </div>
+
+      <div id="matches" class="matches">
+        <div class="empty">
+          Oyunlar yüklənir…
+        </div>
+      </div>
+
+      <p class="notice">
+        Proqnozlar statistik məlumatlar əsasında hazırlanır.
+        Futbolda nəticəyə zəmanət verilmir.
+      </p>
+
+    </section>
+
+
+    <!-- ADVERTISEMENT BETWEEN CONTENT -->
+
+    <section class="ad-section">
+      <div class="ad-placeholder ad-horizontal">
+        <span class="ad-label">REKLAM</span>
+        <strong>Partnyor reklamı</strong>
+        <small>Oyun siyahısı ilə analitika arasında reklam sahəsi</small>
+      </div>
+    </section>
+
+
+    <!-- PREDICTION STATISTICS -->
+
+    <section id="prediction-stats" class="section">
+
+      <div class="section-head">
+        <div>
+          <div class="eyebrow">BOLQOL ANALİTİKA</div>
+          <h2>Proqnoz statistikası</h2>
+          <p class="section-description">
+            Real oyun nəticələrinə əsaslanan proqnoz dəqiqliyi.
+          </p>
+        </div>
+      </div>
+
+      <div id="prediction-stats-content">
+        <div class="empty">
+          Statistika yüklənir…
+        </div>
+      </div>
+
+      <button id="refresh-prediction-stats" type="button">
+        Statistikanı yenilə ↻
+      </button>
+
+
+      <!-- HISTORY -->
+
+      <div id="prediction-history" class="history-section">
+
+        <div class="eyebrow">KEÇMİŞ PROQNOZLAR</div>
+
+        <h2>Proqnoz tarixçəsi</h2>
+
+        <p class="section-description">
+          Əvvəlki proqnozlar və onların real nəticələri.
+        </p>
+
+        <div id="prediction-history-content">
+          <div class="empty">
+            Tarixçə yüklənir…
+          </div>
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- LEAGUES -->
+
+    <section id="leagues" class="section">
+
+      <div class="eyebrow">DÜNYA FUTBOLU</div>
+
+      <h2>Futbol turnirləri</h2>
+
+      <p class="section-description">
+        Dünyanın əsas futbol çempionatları.
+      </p>
+
+      <div id="league-list" class="league-list">
+        Turnirlər API bağlantısından sonra göstəriləcək.
+      </div>
+
+    </section>
+
+
+    <!-- ABOUT -->
+
+    <section id="about" class="section about">
+
+      <div class="eyebrow">BOLQOL HAQQINDA</div>
+
+      <h2>Futbolu rəqəmlərlə izlə.</h2>
+
+      <p>
+        BOLQOL Azərbaycan dilində futbol nəticələri,
+        statistik göstəricilər, komanda analizləri
+        və avtomatik proqnozlar təqdim edən platformadır.
+      </p>
+
+    </section>
+
+  </div>
+
+
+  <!-- RIGHT SIDEBAR -->
+
+  <aside class="sidebar">
+
+    <div class="sidebar-ad">
+      <span class="ad-label">REKLAM</span>
+      <div class="sidebar-ad-content">
+        <strong>Reklam sahəsi</strong>
+        <p>
+          Burada tərəfdaşların reklamları yerləşdirilə bilər.
+        </p>
+      </div>
+    </div>
+
+    <div class="sidebar-info">
+      <div class="eyebrow">BOLQOL</div>
+      <h3>Futbolun analitika mərkəzi</h3>
+      <p>
+        Statistikaya əsaslanan futbol təhlilləri
+        və proqnozlar.
+      </p>
+      <a href="#prediction-stats">
+        Statistikaya bax →
+      </a>
+    </div>
+
+    <div class="sidebar-ad">
+      <span class="ad-label">REKLAM</span>
+      <div class="sidebar-ad-content">
+        <strong>Partnyor reklamı</strong>
+        <p>
+          Reklam və əməkdaşlıq üçün nəzərdə tutulmuş sahə.
+        </p>
+      </div>
+    </div>
+
+  </aside>
+
+</div>
 
 </main>
 
-<footer>
-  © <span id="year"></span> BOLQOL. Bütün hüquqlar qorunur.
+
+<!-- FOOTER -->
+
+<footer class="site-footer">
+
+  <div class="footer-inner">
+
+    <a class="brand" href="/">
+      BOL<span>QOL</span>
+    </a>
+
+    <p>
+      Futbolun dəqiq ünvanı.
+    </p>
+
+    <div class="footer-links">
+      <a href="#games">Oyunlar</a>
+      <a href="#prediction-stats">Statistika</a>
+      <a href="#about">Haqqımızda</a>
+    </div>
+
+    <div class="footer-bottom">
+      © <span id="year"></span> BOLQOL.
+      Bütün hüquqlar qorunur.
+    </div>
+
+  </div>
+
 </footer>
+
 
 <script src="/app.js"></script>
 <script src="/stats.js"></script>
