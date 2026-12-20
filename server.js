@@ -1,11 +1,25 @@
 
 const express = require('express');
+const { createClient } = require('@supabase/supabase-js');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 const API_TOKEN = process.env.SPORTMONKS_API_KEY;
 const API_BASE = 'https://api.sportmonks.com/v3/football';
 
+const SUPABASE_URL = process.env.SUPABASE_URL;
+const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
+
+const supabase = SUPABASE_URL && SUPABASE_KEY
+  ? createClient(SUPABASE_URL, SUPABASE_KEY, {
+      auth: {
+        persistSession: false,
+        autoRefreshToken: false
+      }
+    })
+  : null;
+
+app.use(express.json({ limit: '100kb' }));
 app.use(express.static(__dirname));
 
 async function sportmonks(endpoint, params = {}) {
@@ -33,12 +47,23 @@ async function sportmonks(endpoint, params = {}) {
   return data.data ?? [];
 }
 
+function requireSupabase(res) {
+  if (!supabase) {
+    res.status(503).json({
+      error: 'Supabase konfigurasiya edilmeyib.'
+    });
+    return false;
+  }
+  return true;
+}
+
 app.get('/api/health', (req, res) => {
   res.json({
     ok: true,
     service: 'BOLQOL',
     provider: 'Sportmonks',
-    tokenConfigured: Boolean(API_TOKEN)
+    tokenConfigured: Boolean(API_TOKEN),
+    databaseConfigured: Boolean(supabase)
   });
 });
 
@@ -231,7 +256,6 @@ app.get('/api/team-form/:id', async (req, res) => {
     }
 
     const end = new Date().toISOString().slice(0, 10);
-
     const startDate = new Date();
     startDate.setUTCDate(startDate.getUTCDate() - 180);
     const start = startDate.toISOString().slice(0, 10);
@@ -248,15 +272,8 @@ app.get('/api/team-form/:id', async (req, res) => {
 
     const matches = fixtures.map(fixture => {
       const participants = fixture.participants || [];
-
-      const team = participants.find(
-        p => Number(p.id) === teamId
-      );
-
-      const opponent = participants.find(
-        p => Number(p.id) !== teamId
-      );
-
+      const team = participants.find(p => Number(p.id) === teamId);
+      const opponent = participants.find(p => Number(p.id) !== teamId);
       const side = team?.meta?.location;
       const opponentSide = side === 'home' ? 'away' : 'home';
 
@@ -300,10 +317,7 @@ app.get('/api/team-form/:id', async (req, res) => {
       matches
     };
 
-    formCache.set(teamId, {
-      time: Date.now(),
-      data
-    });
+    formCache.set(teamId, { time: Date.now(), data });
 
     res.set('Cache-Control', 'public, max-age=600');
     res.json(data);
@@ -365,10 +379,7 @@ app.get('/api/h2h/:homeId/:awayId', async (req, res) => {
       matches
     };
 
-    h2hCache.set(cacheKey, {
-      time: Date.now(),
-      data
-    });
+    h2hCache.set(cacheKey, { time: Date.now(), data });
 
     res.set('Cache-Control', 'public, max-age=3600');
     res.json(data);
@@ -379,7 +390,7 @@ app.get('/api/h2h/:homeId/:awayId', async (req, res) => {
   }
 });
 
-/* EV VE SEF ER STATISTIKASI */
+/* EV VE SEFER STATISTIKASI */
 
 const splitCache = new Map();
 
@@ -388,17 +399,11 @@ function makeSplitStats(fixtures, teamId, location) {
 
   fixtures.forEach(fixture => {
     const participants = fixture.participants || [];
-
-    const team = participants.find(
-      p => Number(p.id) === teamId
-    );
+    const team = participants.find(p => Number(p.id) === teamId);
 
     if (!team || team.meta?.location !== location) return;
 
-    const opponent = participants.find(
-      p => Number(p.id) !== teamId
-    );
-
+    const opponent = participants.find(p => Number(p.id) !== teamId);
     const opponentLocation = location === 'home' ? 'away' : 'home';
 
     function goalsFor(side) {
@@ -476,7 +481,6 @@ app.get('/api/team-splits/:id', async (req, res) => {
     }
 
     const end = new Date().toISOString().slice(0, 10);
-
     const startDate = new Date();
     startDate.setUTCDate(startDate.getUTCDate() - 365);
     const start = startDate.toISOString().slice(0, 10);
@@ -491,17 +495,8 @@ app.get('/api/team-splits/:id', async (req, res) => {
       }
     );
 
-    const homeMatches = makeSplitStats(
-      fixtures,
-      teamId,
-      'home'
-    );
-
-    const awayMatches = makeSplitStats(
-      fixtures,
-      teamId,
-      'away'
-    );
+    const homeMatches = makeSplitStats(fixtures, teamId, 'home');
+    const awayMatches = makeSplitStats(fixtures, teamId, 'away');
 
     const team = fixtures[0]?.participants?.find(
       p => Number(p.id) === teamId
@@ -514,10 +509,7 @@ app.get('/api/team-splits/:id', async (req, res) => {
       away: awayMatches
     };
 
-    splitCache.set(teamId, {
-      time: Date.now(),
-      data
-    });
+    splitCache.set(teamId, { time: Date.now(), data });
 
     res.set('Cache-Control', 'public, max-age=600');
     res.json(data);
@@ -566,6 +558,290 @@ app.get('/api/standings/:seasonId', async (req, res) => {
   } catch (error) {
     console.error('STANDINGS ERROR:', error.message);
     res.status(503).json({ error: error.message });
+  }
+});
+
+/* PROQNOZLARIN BAZAYA YAZILMASI */
+
+app.post('/api/predictions', async (req, res) => {
+  try {
+    if (!requireSupabase(res)) return;
+
+    const {
+      fixture_id,
+      home_team,
+      away_team,
+      kickoff,
+      predicted_home_goals,
+      predicted_away_goals
+    } = req.body || {};
+
+    const id = Number(fixture_id);
+    const homeGoals = Number(predicted_home_goals);
+    const awayGoals = Number(predicted_away_goals);
+    const kickoffDate = new Date(kickoff);
+
+    if (
+      !Number.isInteger(id) ||
+      id <= 0 ||
+      typeof home_team !== 'string' ||
+      !home_team.trim() ||
+      typeof away_team !== 'string' ||
+      !away_team.trim() ||
+      !kickoff ||
+      Number.isNaN(kickoffDate.getTime()) ||
+      !Number.isFinite(homeGoals) ||
+      !Number.isFinite(awayGoals) ||
+      homeGoals < 0 ||
+      awayGoals < 0 ||
+      homeGoals > 15 ||
+      awayGoals > 15
+    ) {
+      return res.status(400).json({
+        error: 'Proqnoz melumatlari yanlisdir.'
+      });
+    }
+
+    if (kickoffDate.getTime() <= Date.now()) {
+      return res.status(400).json({
+        error: 'Yalniz baslamamis oyunlar ucun proqnoz yazila biler.'
+      });
+    }
+
+    const predictedResult = homeGoals > awayGoals
+      ? '1'
+      : homeGoals < awayGoals ? '2' : 'X';
+
+    const prediction = {
+      fixture_id: id,
+      home_team: home_team.trim(),
+      away_team: away_team.trim(),
+      kickoff: kickoffDate.toISOString(),
+      predicted_home_goals: homeGoals,
+      predicted_away_goals: awayGoals,
+      predicted_result: predictedResult,
+      predicted_over_25: homeGoals + awayGoals > 2.5,
+      predicted_btts: homeGoals > 0 && awayGoals > 0
+    };
+
+    const { data: existing, error: findError } = await supabase
+      .from('predictions')
+      .select('id')
+      .eq('fixture_id', id)
+      .maybeSingle();
+
+    if (findError) throw findError;
+
+    if (existing) {
+      return res.json({
+        ok: true,
+        saved: false,
+        message: 'Bu oyun ucun proqnoz artiq qeyde alinib.'
+      });
+    }
+
+    const { error } = await supabase
+      .from('predictions')
+      .insert(prediction);
+
+    if (error) throw error;
+
+    res.status(201).json({
+      ok: true,
+      saved: true,
+      message: 'Proqnoz yadda saxlanildi.'
+    });
+
+  } catch (error) {
+    console.error('SAVE PREDICTION ERROR:', error.message);
+    res.status(500).json({
+      error: 'Proqnoz yadda saxlanilmadi.'
+    });
+  }
+});
+
+/* BITMIS OYUNLARIN NETICELERINI YOXLA */
+
+async function settleFinishedPredictions() {
+  if (!supabase) return;
+
+  const { data: pending, error } = await supabase
+    .from('predictions')
+    .select('*')
+    .eq('settled', false)
+    .lt('kickoff', new Date().toISOString())
+    .order('kickoff', { ascending: true })
+    .limit(30);
+
+  if (error) throw error;
+
+  for (const prediction of pending || []) {
+    try {
+      const match = await sportmonks(
+        `/fixtures/${prediction.fixture_id}`,
+        {
+          include: 'participants;scores;state'
+        }
+      );
+
+      if (!match || !match.id) continue;
+
+      const state = match.state || {};
+      const stateText = [
+        state.name,
+        state.developer_name,
+        state.short_name,
+        state.code
+      ].filter(Boolean).join(' ').toLowerCase();
+
+      const finished =
+        /finished|full.?time|complete|ended|\bft\b/.test(stateText);
+
+      if (!finished) continue;
+
+      const converted = convertMatch(match);
+      const homeScore = converted.goals.home;
+      const awayScore = converted.goals.away;
+
+      if (
+        homeScore === null ||
+        awayScore === null ||
+        !Number.isFinite(Number(homeScore)) ||
+        !Number.isFinite(Number(awayScore))
+      ) continue;
+
+      const { error: updateError } = await supabase
+        .from('predictions')
+        .update({
+          actual_home_goals: Number(homeScore),
+          actual_away_goals: Number(awayScore),
+          settled: true
+        })
+        .eq('id', prediction.id)
+        .eq('settled', false);
+
+      if (updateError) {
+        console.error('SETTLE UPDATE ERROR:', updateError.message);
+      }
+    } catch (error) {
+      console.error(
+        'SETTLE MATCH ERROR:',
+        prediction.fixture_id,
+        error.message
+      );
+    }
+  }
+}
+
+/* PROQNOZ DEQIQLIYI */
+
+app.get('/api/predictions/stats', async (req, res) => {
+  try {
+    if (!requireSupabase(res)) return;
+
+    await settleFinishedPredictions();
+
+    const { data, error } = await supabase
+      .from('predictions')
+      .select('*')
+      .eq('settled', true);
+
+    if (error) throw error;
+
+    const matches = data || [];
+    const total = matches.length;
+
+    let resultCorrect = 0;
+    let overCorrect = 0;
+    let bttsCorrect = 0;
+
+    matches.forEach(match => {
+      const home = Number(match.actual_home_goals);
+      const away = Number(match.actual_away_goals);
+
+      const actualResult = home > away
+        ? '1'
+        : home < away ? '2' : 'X';
+
+      if (actualResult === match.predicted_result) {
+        resultCorrect++;
+      }
+
+      const actualOver = home + away > 2.5;
+      if (actualOver === match.predicted_over_25) {
+        overCorrect++;
+      }
+
+      const actualBtts = home > 0 && away > 0;
+      if (actualBtts === match.predicted_btts) {
+        bttsCorrect++;
+      }
+    });
+
+    function percentage(correct) {
+      return total
+        ? Number((correct / total * 100).toFixed(1))
+        : 0;
+    }
+
+    const { count: pendingCount, error: pendingError } =
+      await supabase
+        .from('predictions')
+        .select('*', { count: 'exact', head: true })
+        .eq('settled', false);
+
+    if (pendingError) throw pendingError;
+
+    res.json({
+      ok: true,
+      total,
+      pending: pendingCount || 0,
+      result: {
+        correct: resultCorrect,
+        accuracy: percentage(resultCorrect)
+      },
+      over25: {
+        correct: overCorrect,
+        accuracy: percentage(overCorrect)
+      },
+      btts: {
+        correct: bttsCorrect,
+        accuracy: percentage(bttsCorrect)
+      }
+    });
+
+  } catch (error) {
+    console.error('PREDICTION STATS ERROR:', error.message);
+    res.status(500).json({
+      error: 'Proqnoz statistikasi hesablana bilmedi.'
+    });
+  }
+});
+
+/* PROQNOZ TARIXCESI */
+
+app.get('/api/predictions/history', async (req, res) => {
+  try {
+    if (!requireSupabase(res)) return;
+
+    const { data, error } = await supabase
+      .from('predictions')
+      .select('*')
+      .order('kickoff', { ascending: false })
+      .limit(100);
+
+    if (error) throw error;
+
+    res.json({
+      ok: true,
+      predictions: data || []
+    });
+
+  } catch (error) {
+    console.error('PREDICTION HISTORY ERROR:', error.message);
+    res.status(500).json({
+      error: 'Proqnoz tarixcesi alina bilmedi.'
+    });
   }
 });
 
