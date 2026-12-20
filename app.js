@@ -51,9 +51,7 @@ function renderMatch(x) {
 
   return `
     <article class="match">
-      <div class="team">
-        ${esc(t.home?.name)}
-      </div>
+      <div class="team">${esc(t.home?.name)}</div>
 
       <div class="score">
         ${g.home ?? '-'} : ${g.away ?? '-'}
@@ -81,7 +79,6 @@ function renderMatches(data) {
   }
 
   const liveMatches = data.filter(isLive);
-
   const groups = new Map();
 
   data.forEach(match => {
@@ -114,7 +111,7 @@ function renderMatches(data) {
     `;
   }
 
-  html += sortedGroups.map(([league, matches]) => {
+  html += sortedGroups.map(([league, matches], index) => {
     const sortedMatches = [...matches].sort((a, b) => {
       return Number(isLive(b)) - Number(isLive(a));
     });
@@ -126,14 +123,22 @@ function renderMatches(data) {
       ? `<img src="${esc(flag)}" alt="${esc(country)}" style="width:22px;height:16px;object-fit:cover;border-radius:3px;vertical-align:middle;margin-right:8px;">`
       : '';
 
+    const id = `league-${index}`;
+
     return `
       <section class="league-group">
-        <div class="league-title">
+        <button class="league-title league-toggle"
+          type="button"
+          aria-expanded="true"
+          aria-controls="${id}"
+          data-target="${id}">
           <span>${flagHTML}${esc(league)}</span>
-          <span class="league-count">${matches.length} oyun</span>
-        </div>
+          <span class="league-count">
+            ${matches.length} oyun　⌄
+          </span>
+        </button>
 
-        <div class="league-matches">
+        <div class="league-matches" id="${id}">
           ${sortedMatches.map(renderMatch).join('')}
         </div>
       </section>
@@ -142,6 +147,30 @@ function renderMatches(data) {
 
   matchesEl.innerHTML = html;
 }
+
+matchesEl.addEventListener('click', (event) => {
+  const button = event.target.closest('.league-toggle');
+
+  if (!button) return;
+
+  const target = document.getElementById(button.dataset.target);
+
+  if (!target) return;
+
+  const expanded = button.getAttribute('aria-expanded') === 'true';
+
+  button.setAttribute('aria-expanded', String(!expanded));
+  target.hidden = expanded;
+
+  const count = button.querySelector('.league-count');
+
+  if (count) {
+    count.textContent = count.textContent.replace(
+      expanded ? '⌄' : '⌃',
+      expanded ? '⌃' : '⌄'
+    );
+  }
+});
 
 async function load() {
   if (isLoading) return;
