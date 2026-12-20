@@ -5,7 +5,6 @@ const path = require('path');
 const app = express();
 const PORT = process.env.PORT || 3000;
 const API_TOKEN = process.env.SPORTMONKS_API_KEY;
-
 const API_BASE = 'https://api.sportmonks.com/v3/football';
 
 app.use(express.static(__dirname));
@@ -74,9 +73,6 @@ function convertMatch(match) {
   const periods = match.periods || [];
   const activePeriod = periods.find(p => p.ticking === true);
 
-  const minute = activePeriod?.minutes ?? null;
-  const seconds = activePeriod?.seconds ?? null;
-
   const country = match.league?.country || {};
 
   return {
@@ -86,11 +82,10 @@ function convertMatch(match) {
       status: {
         short: shortStatus,
         long: stateName,
-        minute,
-        seconds
+        minute: activePeriod?.minutes ?? null,
+        seconds: activePeriod?.seconds ?? null
       }
     },
-
     teams: {
       home: {
         name: home?.name || 'Ev sahibi',
@@ -101,12 +96,10 @@ function convertMatch(match) {
         logo: away?.image_path || ''
       }
     },
-
     goals: {
       home: getScore('home'),
       away: getScore('away')
     },
-
     league: {
       name: match.league?.name || '',
       country: country.name || '',
@@ -130,13 +123,60 @@ app.get('/api/fixtures', async (req, res) => {
       `/fixtures/date/${date}?include=participants;scores;state;league.country;periods`
     );
 
-    const result = matches.map(convertMatch);
-
     res.set('Cache-Control', 'public, max-age=10');
-    res.json(result);
+    res.json(matches.map(convertMatch));
 
   } catch (error) {
     console.error('SPORTMONKS ERROR:', error.message);
+
+    res.status(503).json({
+      error: error.message
+    });
+  }
+});
+
+/* AYRICA MATC STATISTIKASI */
+
+app.get('/api/match/:id', async (req, res) => {
+  try {
+    const id = req.params.id;
+
+    if (!/^\d+$/.test(id)) {
+      return res.status(400).json({
+        error: 'Matc ID-si yanlisdir.'
+      });
+    }
+
+    const result = await sportmonks(
+      `/fixtures/${id}?include=participants;scores;state;league.country;periods;statistics.type`
+    );
+
+    const match = result;
+
+    if (!match || !match.id) {
+      return res.status(404).json({
+        error: 'Matc tapilmadi.'
+      });
+    }
+
+    const converted = convertMatch(match);
+
+    const statistics = (match.statistics || []).map(item => ({
+      type_id: item.type_id,
+      name: item.type?.name || '',
+      value: item.data?.value ?? null,
+      location: item.location || ''
+    }));
+
+    res.set('Cache-Control', 'public, max-age=15');
+
+    res.json({
+      ...converted,
+      statistics
+    });
+
+  } catch (error) {
+    console.error('MATCH ERROR:', error.message);
 
     res.status(503).json({
       error: error.message
