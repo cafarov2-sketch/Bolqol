@@ -289,7 +289,7 @@ app.get('/api/team-form/:id', async (req, res) => {
           s => s.score?.participant === location
         );
 
-        return Number(fallback?.score?.goals ?? 0);
+        return Number(fallback?.score.goals ?? 0);
       }
 
       const scored = goalsFor(side);
@@ -418,7 +418,7 @@ function makeSplitStats(fixtures, teamId, location) {
         s => s.score?.participant === side
       );
 
-      return Number(fallback?.score?.goals ?? 0);
+      return Number(fallback?.score.goals ?? 0);
     }
 
     const scored = goalsFor(location);
@@ -573,7 +573,10 @@ app.post('/api/predictions', async (req, res) => {
       away_team,
       kickoff,
       predicted_home_goals,
-      predicted_away_goals
+      predicted_away_goals,
+      predicted_result,
+      predicted_over_25,
+      predicted_btts
     } = req.body || {};
 
     const id = Number(fixture_id);
@@ -595,7 +598,10 @@ app.post('/api/predictions', async (req, res) => {
       homeGoals < 0 ||
       awayGoals < 0 ||
       homeGoals > 15 ||
-      awayGoals > 15
+      awayGoals > 15 ||
+      !['1', 'X', '2'].includes(predicted_result) ||
+      typeof predicted_over_25 !== 'boolean' ||
+      typeof predicted_btts !== 'boolean'
     ) {
       return res.status(400).json({
         error: 'Proqnoz melumatlari yanlisdir.'
@@ -608,10 +614,6 @@ app.post('/api/predictions', async (req, res) => {
       });
     }
 
-    const predictedResult = homeGoals > awayGoals
-      ? '1'
-      : homeGoals < awayGoals ? '2' : 'X';
-
     const prediction = {
       fixture_id: id,
       home_team: home_team.trim(),
@@ -619,9 +621,9 @@ app.post('/api/predictions', async (req, res) => {
       kickoff: kickoffDate.toISOString(),
       predicted_home_goals: homeGoals,
       predicted_away_goals: awayGoals,
-      predicted_result: predictedResult,
-      predicted_over_25: homeGoals + awayGoals > 2.5,
-      predicted_btts: homeGoals > 0 && awayGoals > 0
+      predicted_result,
+      predicted_over_25,
+      predicted_btts
     };
 
     const { data: existing, error: findError } = await supabase
@@ -660,7 +662,7 @@ app.post('/api/predictions', async (req, res) => {
   }
 });
 
-/* BITMIS OYUNLARIN NETICELERINI YOXLA */
+/* BITMIS OYUNLARIN NETICELERINI YOХLA */
 
 async function settleFinishedPredictions() {
   if (!supabase) return;
@@ -844,6 +846,8 @@ app.get('/api/predictions/history', async (req, res) => {
     });
   }
 });
+
+/* SERVERI ISHE SAL */
 
 app.listen(PORT, () => {
   console.log(`BOLQOL listening on port ${PORT}`);
