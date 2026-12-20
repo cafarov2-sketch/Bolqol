@@ -1,3 +1,4 @@
+
 const matchesBox = document.getElementById('matches');
 const statusBox = document.getElementById('status');
 const refreshButton = document.getElementById('refresh');
@@ -52,7 +53,6 @@ function getStatus(match) {
   }
 
   if (['FT', 'AET', 'PEN'].includes(short)) return 'Bitib';
-
   if (s.long && short !== 'NS') return esc(s.long);
 
   const date = match.fixture?.date;
@@ -214,7 +214,6 @@ function renderStatistics(stats) {
 
   stats.forEach(item => {
     const name = item.name || 'Digər';
-
     if (!groups[name]) groups[name] = { home: '-', away: '-' };
 
     if (item.location === 'home') groups[name].home = item.value ?? '-';
@@ -261,7 +260,6 @@ function renderEvents(events) {
 
   return events.map(event => {
     const type = event.type || 'Hadisə';
-
     const icon = /goal/i.test(type) ? '⚽' :
       /card/i.test(type) ? '🟨' :
       /subst/i.test(type) ? '🔄' : '•';
@@ -300,11 +298,9 @@ function renderTeamForm(data, fallbackName) {
     <div style="padding:12px;border:1px solid #e3e8ef;border-radius:10px;margin-bottom:12px">
       <h4>${esc(data.team || fallbackName)}</h4>
       <p>Qələbə: ${wins} · Heç-heçə: ${draws} · Məğlubiyyət: ${losses}</p>
-
       <div style="display:flex;gap:12px;font-size:19px">
         ${matches.map(m => formBadge(m.result)).join('')}
       </div>
-
       ${matches.map(m => `
         <div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #eee;font-size:13px">
           <span>${esc(m.opponent)}</span>
@@ -316,15 +312,84 @@ function renderTeamForm(data, fallbackName) {
   `;
 }
 
-/* QOL EHTIMALLARININ HESABLANMASI */
+/* EV / SƏFƏR STATİSTİKASI */
+
+function renderSplitStats(title, data) {
+  if (!data || !data.played) {
+    return `
+      <div style="padding:12px;border:1px solid #e3e8ef;border-radius:10px;margin-bottom:12px">
+        <h4>${esc(title)}</h4>
+        <p>Bu meydan növü üzrə məlumat tapılmadı.</p>
+      </div>
+    `;
+  }
+
+  const winRate = Math.round(data.wins / data.played * 100);
+  const drawRate = Math.round(data.draws / data.played * 100);
+  const lossRate = Math.round(data.losses / data.played * 100);
+
+  return `
+    <div style="padding:13px;border:1px solid #dce4ee;border-radius:11px;margin-bottom:12px">
+      <h4 style="margin:0 0 12px">${esc(title)}</h4>
+
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center">
+        <div style="background:#dcfce7;padding:10px 3px;border-radius:8px">
+          <b style="font-size:20px">${data.wins}</b>
+          <div style="font-size:12px">Qələbə</div>
+          <small>${winRate}%</small>
+        </div>
+        <div style="background:#fef3c7;padding:10px 3px;border-radius:8px">
+          <b style="font-size:20px">${data.draws}</b>
+          <div style="font-size:12px">Heç-heçə</div>
+          <small>${drawRate}%</small>
+        </div>
+        <div style="background:#fee2e2;padding:10px 3px;border-radius:8px">
+          <b style="font-size:20px">${data.losses}</b>
+          <div style="font-size:12px">Məğlubiyyət</div>
+          <small>${lossRate}%</small>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px">
+        <div style="background:#f1f5f9;padding:10px;border-radius:8px">
+          <small>Vurulan qollar</small>
+          <b style="display:block;font-size:19px">${data.goalsScored}</b>
+        </div>
+        <div style="background:#f1f5f9;padding:10px;border-radius:8px">
+          <small>Buraxılan qollar</small>
+          <b style="display:block;font-size:19px">${data.goalsConceded}</b>
+        </div>
+        <div style="background:#f1f5f9;padding:10px;border-radius:8px">
+          <small>Orta vurulan qol</small>
+          <b style="display:block;font-size:19px">${Number(data.averageScored).toFixed(2)}</b>
+        </div>
+        <div style="background:#f1f5f9;padding:10px;border-radius:8px">
+          <small>Orta buraxılan qol</small>
+          <b style="display:block;font-size:19px">${Number(data.averageConceded).toFixed(2)}</b>
+        </div>
+      </div>
+
+      <p style="font-size:12px;color:#64748b;margin-bottom:5px">
+        Oyun sayı: ${data.played}
+      </p>
+
+      <h4>Son oyunlar</h4>
+      ${(data.matches || []).map(m => `
+        <div style="display:flex;justify-content:space-between;gap:6px;padding:8px 0;border-bottom:1px solid #eee;font-size:13px">
+          <span style="flex:1">${esc(m.opponent || 'Rəqib')}</span>
+          <strong>${esc(m.score || '-')}</strong>
+          ${formBadge(m.result)}
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+/* POISSON QOL EHTIMALLARI */
 
 function poisson(k, lambda) {
   let p = Math.exp(-lambda);
-
-  for (let i = 1; i <= k; i++) {
-    p *= lambda / i;
-  }
-
+  for (let i = 1; i <= k; i++) p *= lambda / i;
   return p;
 }
 
@@ -341,11 +406,8 @@ function getFormGoals(matches) {
 
   valid.forEach(m => {
     const parts = m.score.split(/[-:–]/).map(x => Number(x.trim()));
-
-    if (parts.length === 2 && parts.every(Number.isFinite)) {
-      scored += parts[0];
-      conceded += parts[1];
-    }
+    scored += parts[0];
+    conceded += parts[1];
   });
 
   return {
@@ -357,11 +419,7 @@ function getFormGoals(matches) {
 
 function probabilityAtMost(limit, lambda) {
   let result = 0;
-
-  for (let i = 0; i <= limit; i++) {
-    result += poisson(i, lambda);
-  }
-
+  for (let i = 0; i <= limit; i++) result += poisson(i, lambda);
   return result;
 }
 
@@ -371,26 +429,16 @@ function calculatePrediction(homeMatches, awayMatches) {
 
   if (!h || !a) return null;
 
-  const homeGoals = Math.max(
-    0.2,
-    Math.min(3.5, (h.scored + a.conceded) / 2)
-  );
+  const homeGoals = Math.max(0.2, Math.min(3.5, (h.scored + a.conceded) / 2));
+  const awayGoals = Math.max(0.2, Math.min(3.5, (a.scored + h.conceded) / 2));
 
-  const awayGoals = Math.max(
-    0.2,
-    Math.min(3.5, (a.scored + h.conceded) / 2)
-  );
-
-  let home = 0;
-  let draw = 0;
-  let away = 0;
+  let home = 0, draw = 0, away = 0;
   let bestScore = '';
   let bestProbability = 0;
 
   for (let x = 0; x <= 7; x++) {
     for (let y = 0; y <= 7; y++) {
-      const probability =
-        poisson(x, homeGoals) * poisson(y, awayGoals);
+      const probability = poisson(x, homeGoals) * poisson(y, awayGoals);
 
       if (x > y) home += probability;
       else if (x === y) draw += probability;
@@ -404,13 +452,11 @@ function calculatePrediction(homeMatches, awayMatches) {
   }
 
   const total = home + draw + away;
-
   home = home / total * 100;
   draw = draw / total * 100;
   away = away / total * 100;
 
   const totalLambda = homeGoals + awayGoals;
-
   const under15 = probabilityAtMost(1, totalLambda);
   const under25 = probabilityAtMost(2, totalLambda);
   const under35 = probabilityAtMost(3, totalLambda);
@@ -423,19 +469,14 @@ function calculatePrediction(homeMatches, awayMatches) {
     home: Math.round(home),
     draw: Math.round(draw),
     away: Math.round(away),
-
     over15: Math.round((1 - under15) * 100),
     under15: Math.round(under15 * 100),
-
     over25: Math.round((1 - under25) * 100),
     under25: Math.round(under25 * 100),
-
     over35: Math.round((1 - under35) * 100),
     under35: Math.round(under35 * 100),
-
     bttsYes: Math.round(bttsYes * 100),
     bttsNo: Math.round((1 - bttsYes) * 100),
-
     bestScore,
     homeGoals: homeGoals.toFixed(2),
     awayGoals: awayGoals.toFixed(2),
@@ -447,13 +488,11 @@ function probabilityRow(title, over, under, overLabel, underLabel) {
   return `
     <div style="margin-top:15px">
       <b>${esc(title)}</b>
-
       <div style="display:flex;gap:8px;margin-top:8px;text-align:center">
         <div style="flex:1;background:#dbeafe;padding:10px 5px;border-radius:8px">
           <b style="font-size:19px">${over}%</b>
           <div>${esc(overLabel)}</div>
         </div>
-
         <div style="flex:1;background:#fef3c7;padding:10px 5px;border-radius:8px">
           <b style="font-size:19px">${under}%</b>
           <div>${esc(underLabel)}</div>
@@ -463,8 +502,8 @@ function probabilityRow(title, over, under, overLabel, underLabel) {
   `;
 }
 
-function renderPrediction(prediction, homeName, awayName) {
-  if (!prediction) {
+function renderPrediction(p, homeName, awayName) {
+  if (!p) {
     return `
       <div style="padding:14px;background:#f1f5f9;border-radius:10px;margin-top:15px">
         <h3>🤖 BOLQOL avtomatik proqnozu</h3>
@@ -475,74 +514,59 @@ function renderPrediction(prediction, homeName, awayName) {
 
   return `
     <div style="padding:16px;background:#f1f5f9;border-radius:12px;color:#172033;margin-top:15px">
-      <h3 style="margin:0 0 15px">🤖 BOLQOL avtomatik proqnozu</h3>
-
+      <h3>🤖 BOLQOL avtomatik proqnozu</h3>
       <b>1X2 ehtimalları</b>
 
       <div style="display:flex;gap:7px;text-align:center;margin-top:8px">
         <div style="flex:1;background:#dbeafe;padding:11px 5px;border-radius:8px">
-          <b style="font-size:19px">${prediction.home}%</b>
-          <div>1</div>
-          <small>${esc(homeName)}</small>
+          <b style="font-size:19px">${p.home}%</b>
+          <div>1</div><small>${esc(homeName)}</small>
         </div>
-
         <div style="flex:1;background:#e2e8f0;padding:11px 5px;border-radius:8px">
-          <b style="font-size:19px">${prediction.draw}%</b>
-          <div>X</div>
-          <small>Heç-heçə</small>
+          <b style="font-size:19px">${p.draw}%</b>
+          <div>X</div><small>Heç-heçə</small>
         </div>
-
         <div style="flex:1;background:#dcfce7;padding:11px 5px;border-radius:8px">
-          <b style="font-size:19px">${prediction.away}%</b>
-          <div>2</div>
-          <small>${esc(awayName)}</small>
+          <b style="font-size:19px">${p.away}%</b>
+          <div>2</div><small>${esc(awayName)}</small>
         </div>
       </div>
 
-      ${probabilityRow('1.5 qol', prediction.over15, prediction.under15, 'ÜST 1.5', 'ALT 1.5')}
-      ${probabilityRow('2.5 qol', prediction.over25, prediction.under25, 'ÜST 2.5', 'ALT 2.5')}
-      ${probabilityRow('3.5 qol', prediction.over35, prediction.under35, 'ÜST 3.5', 'ALT 3.5')}
+      ${probabilityRow('1.5 qol', p.over15, p.under15, 'ÜST 1.5', 'ALT 1.5')}
+      ${probabilityRow('2.5 qol', p.over25, p.under25, 'ÜST 2.5', 'ALT 2.5')}
+      ${probabilityRow('3.5 qol', p.over35, p.under35, 'ÜST 3.5', 'ALT 3.5')}
 
       <div style="margin-top:17px">
         <b>Hər iki komanda qol vuracaq (BTTS)</b>
-
         <div style="display:flex;gap:8px;margin-top:8px;text-align:center">
           <div style="flex:1;background:#dcfce7;padding:11px;border-radius:8px">
-            <b style="font-size:19px">${prediction.bttsYes}%</b>
-            <div>Bəli</div>
+            <b style="font-size:19px">${p.bttsYes}%</b><div>Bəli</div>
           </div>
-
           <div style="flex:1;background:#fee2e2;padding:11px;border-radius:8px">
-            <b style="font-size:19px">${prediction.bttsNo}%</b>
-            <div>Xeyr</div>
+            <b style="font-size:19px">${p.bttsNo}%</b><div>Xeyr</div>
           </div>
         </div>
       </div>
 
       <div style="margin-top:17px;padding:13px;background:#fff;border-radius:9px">
         <div style="font-size:13px;color:#64748b">Ən ehtimallı hesab</div>
-        <strong style="font-size:25px">${prediction.bestScore}</strong>
-
-        <p style="margin:5px 0 0;font-size:13px">
-          Gözlənilən qollar: ${prediction.homeGoals} - ${prediction.awayGoals}
-        </p>
+        <strong style="font-size:25px">${p.bestScore}</strong>
+        <p>Gözlənilən qollar: ${p.homeGoals} - ${p.awayGoals}</p>
       </div>
 
-      <p style="font-size:12px;color:#64748b;margin-bottom:0">
-        Hesablama komandaların son ${prediction.sample} oyunundakı qol göstəricilərinə əsaslanır.
+      <p style="font-size:12px;color:#64748b">
+        Hesablama son ${p.sample} oyundakı qol göstəricilərinə əsaslanır.
         Faizlər statistik ehtimallardır, nəticəyə zəmanət vermir.
       </p>
     </div>
   `;
 }
 
-/* H2H - QARŞILIQLI OYUNLAR */
+/* H2H */
 
 function formatMatchDate(date) {
   if (!date) return 'Tarix məlum deyil';
-
   const d = new Date(date);
-
   if (Number.isNaN(d.getTime())) return 'Tarix məlum deyil';
 
   return d.toLocaleDateString('az-AZ', {
@@ -553,87 +577,62 @@ function formatMatchDate(date) {
 }
 
 function getH2HStats(matches, homeId) {
-  let wins = 0;
-  let draws = 0;
-  let losses = 0;
-  let totalGoals = 0;
+  let wins = 0, draws = 0, losses = 0, totalGoals = 0;
 
   matches.forEach(match => {
-    const home = match.teams?.home || {};
-    const away = match.teams?.away || {};
-    const goals = match.goals || {};
+    const h = match.teams?.home || {};
+    const a = match.teams?.away || {};
+    const g = match.goals || {};
 
-    if (goals.home == null || goals.away == null) return;
+    if (g.home == null || g.away == null) return;
 
-    const homeGoals = Number(goals.home);
-    const awayGoals = Number(goals.away);
+    const hg = Number(g.home);
+    const ag = Number(g.away);
+    totalGoals += hg + ag;
 
-    totalGoals += homeGoals + awayGoals;
-
-    const homeWon = homeGoals > awayGoals;
-    const awayWon = awayGoals > homeGoals;
-
-    if (String(home.id) === String(homeId)) {
-      if (homeWon) wins++;
-      else if (awayWon) losses++;
+    if (String(h.id) === String(homeId)) {
+      if (hg > ag) wins++;
+      else if (ag > hg) losses++;
       else draws++;
     } else {
-      if (awayWon) wins++;
-      else if (homeWon) losses++;
+      if (ag > hg) wins++;
+      else if (hg > ag) losses++;
       else draws++;
     }
   });
 
-  return {
-    wins,
-    draws,
-    losses,
-    totalGoals,
-    count: wins + draws + losses
-  };
+  return { wins, draws, losses, totalGoals, count: wins + draws + losses };
 }
 
 function renderH2H(data, home, away) {
   const matches = Array.isArray(data?.matches) ? data.matches : [];
 
   if (!matches.length) {
-    return `
-      <div style="padding:13px;background:#f8fafc;border-radius:9px">
-        <p>Bu komandaların əvvəlki qarşılaşmaları tapılmadı.</p>
-      </div>
-    `;
+    return '<p>Bu komandaların əvvəlki qarşılaşmaları tapılmadı.</p>';
   }
 
-  const stats = getH2HStats(matches, home.id);
+  const s = getH2HStats(matches, home.id);
 
   return `
     <div style="padding:12px;border:1px solid #e3e8ef;border-radius:10px">
       <h4>Qarşılıqlı oyunların nəticələri</h4>
-
       <div style="display:flex;gap:7px;text-align:center;margin:12px 0">
         <div style="flex:1;background:#dcfce7;padding:10px 4px;border-radius:8px">
-          <b style="font-size:20px">${stats.wins}</b>
-          <div style="font-size:12px">Qələbə</div>
-          <small>${esc(home.name)}</small>
+          <b style="font-size:20px">${s.wins}</b>
+          <div>Qələbə</div><small>${esc(home.name)}</small>
         </div>
-
         <div style="flex:1;background:#e2e8f0;padding:10px 4px;border-radius:8px">
-          <b style="font-size:20px">${stats.draws}</b>
-          <div style="font-size:12px">Heç-heçə</div>
+          <b style="font-size:20px">${s.draws}</b>
+          <div>Heç-heçə</div>
         </div>
-
         <div style="flex:1;background:#fee2e2;padding:10px 4px;border-radius:8px">
-          <b style="font-size:20px">${stats.losses}</b>
-          <div style="font-size:12px">Qələbə</div>
-          <small>${esc(away.name)}</small>
+          <b style="font-size:20px">${s.losses}</b>
+          <div>Məğlubiyyət</div><small>${esc(away.name)}</small>
         </div>
       </div>
 
-      <p style="font-size:13px;color:#64748b">
-        Göstərilən oyun sayı: ${stats.count} · Ümumi qollar: ${stats.totalGoals}
-      </p>
-
-      <h4 style="margin-top:18px">Son qarşılaşmalar</h4>
+      <p>Oyun sayı: ${s.count} · Ümumi qollar: ${s.totalGoals}</p>
+      <h4>Son qarşılaşmalar</h4>
 
       ${matches.map(match => {
         const h = match.teams?.home || {};
@@ -641,25 +640,21 @@ function renderH2H(data, home, away) {
         const g = match.goals || {};
 
         return `
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid #eee;font-size:13px">
+          <div style="display:flex;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid #eee;font-size:13px">
             <div style="flex:1">
               <div>${esc(h.name)}</div>
               <div style="color:#64748b;margin-top:4px">${esc(a.name)}</div>
             </div>
-
-            <strong style="white-space:nowrap;font-size:16px">
-              ${g.home ?? '-'} : ${g.away ?? '-'}
-            </strong>
-
-            <small style="color:#64748b;white-space:nowrap">
-              ${formatMatchDate(match.fixture?.date)}
-            </small>
+            <strong>${g.home ?? '-'} : ${g.away ?? '-'}</strong>
+            <small>${formatMatchDate(match.fixture?.date)}</small>
           </div>
         `;
       }).join('')}
     </div>
   `;
 }
+
+/* KOMANDA FORMASI + EV/SƏFƏR + PROQNOZ */
 
 async function loadTeamForm(home, away) {
   const box = document.getElementById('team-form-content');
@@ -670,42 +665,35 @@ async function loadTeamForm(home, away) {
     return;
   }
 
-  box.innerHTML = '<p>Son oyunlar və qarşılıqlı nəticələr yüklənir...</p>';
+  box.innerHTML = '<p>Komanda statistikaları yüklənir...</p>';
 
   try {
     const responses = await Promise.all([
       fetch(`/api/team-form/${home.id}`),
-      fetch(`/api/team-form/${away.id}`)
+      fetch(`/api/team-form/${away.id}`),
+      fetch(`/api/team-splits/${home.id}`),
+      fetch(`/api/team-splits/${away.id}`)
     ]);
 
-    if (!responses.every(r => r.ok)) {
-      throw new Error('Form məlumatı yoxdur');
+    if (!responses[0].ok || !responses[1].ok) {
+      throw new Error('Komanda forması yüklənmədi');
     }
 
-    const [h, a] = await Promise.all(
-      responses.map(r => r.json())
+    const [h, a, homeSplits, awaySplits] = await Promise.all(
+      responses.map(r => r.ok ? r.json() : Promise.resolve(null))
     );
-
-    /* H2H sorğusu ayrıca icra olunur.
-       H2H işləməsə, digər proqnozlar yenə göstəriləcək. */
 
     let h2hData = null;
 
     try {
-      const h2hResponse = await fetch(
-        `/api/h2h/${home.id}/${away.id}`
-      );
-
-      if (h2hResponse.ok) {
-        h2hData = await h2hResponse.json();
-      }
+      const response = await fetch(`/api/h2h/${home.id}/${away.id}`);
+      if (response.ok) h2hData = await response.json();
     } catch (e) {
       h2hData = null;
     }
 
-    const points = data => (data.matches || []).reduce(
-      (sum, m) =>
-        sum + (m.result === 'W' ? 3 : m.result === 'D' ? 1 : 0),
+    const points = data => (data?.matches || []).reduce(
+      (sum, m) => sum + (m.result === 'W' ? 3 : m.result === 'D' ? 1 : 0),
       0
     );
 
@@ -717,12 +705,10 @@ async function loadTeamForm(home, away) {
       analysis = `${a.team || away.name} son oyunların nəticələrinə görə daha yaxşı formadadır.`;
     }
 
-    const prediction = calculatePrediction(
-      h.matches || [],
-      a.matches || []
-    );
+    const prediction = calculatePrediction(h.matches || [], a.matches || []);
 
     box.innerHTML = `
+      <h3>📊 Son 5 oyun</h3>
       ${renderTeamForm(h, home.name)}
       ${renderTeamForm(a, away.name)}
 
@@ -732,8 +718,20 @@ async function loadTeamForm(home, away) {
         <small>Analiz son oyunların nəticələrinə əsaslanır.</small>
       </div>
 
+      <h3>🏟️ Ev və səfər statistikası</h3>
+
+      ${renderSplitStats(
+        `${home.name} — ev oyunları`,
+        homeSplits?.home
+      )}
+
+      ${renderSplitStats(
+        `${away.name} — səfər oyunları`,
+        awaySplits?.away
+      )}
+
       <div style="padding:14px;background:#fff;border:1px solid #e3e8ef;border-radius:10px;margin-bottom:14px">
-        <h3 style="margin-top:0">⚔️ H2H — Qarşılıqlı oyunlar</h3>
+        <h3>⚔️ H2H — Qarşılıqlı oyunlar</h3>
         ${h2hData
           ? renderH2H(h2hData, home, away)
           : '<p>Qarşılıqlı oyun məlumatı hazırda əldə edilə bilmədi.</p>'}
@@ -742,7 +740,7 @@ async function loadTeamForm(home, away) {
       ${renderPrediction(prediction, home.name, away.name)}
     `;
   } catch (error) {
-    box.innerHTML = '<p>Son 5 oyun məlumatı hazırda əldə edilə bilmədi.</p>';
+    box.innerHTML = '<p>Komanda statistikalarını hazırda əldə etmək mümkün olmadı.</p>';
   }
 }
 
@@ -783,7 +781,7 @@ function renderDetails(data) {
     </div>
 
     <div class="league-group" style="padding:16px;margin-top:14px">
-      <h3>📊 Komandaların son 5 oyunu və analiz</h3>
+      <h3>📊 Komandaların statistikası və analiz</h3>
       <div id="team-form-content">Yüklənir...</div>
     </div>
   `;
@@ -806,7 +804,6 @@ async function loadMatchDetails(id) {
     const data = await response.json();
 
     if (current !== requestNumber) return;
-
     renderDetails(data);
   } catch (error) {
     if (current !== requestNumber) return;
@@ -828,7 +825,6 @@ async function loadMatches() {
     if (!response.ok) throw new Error('Server xətası');
 
     const matches = await response.json();
-
     renderMatches(matches);
 
     statusBox.textContent = `${selectedDate} · ${matches.length} oyun`;
@@ -862,7 +858,6 @@ matchesBox.addEventListener('click', event => {
   }
 
   const card = event.target.closest('.match');
-
   if (card) loadMatchDetails(card.dataset.matchId);
 });
 
