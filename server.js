@@ -50,10 +50,12 @@ async function sportmonks(endpoint, params = {}) {
 function requireSupabase(res) {
   if (!supabase) {
     res.status(503).json({
+      ok: false,
       error: 'Supabase konfigurasiya edilmeyib.'
     });
     return false;
   }
+
   return true;
 }
 
@@ -66,6 +68,8 @@ app.get('/api/health', (req, res) => {
     databaseConfigured: Boolean(supabase)
   });
 });
+
+/* OYUN MELUMATLARININ CEKILMESI */
 
 function convertMatch(match) {
   const participants = match.participants || [];
@@ -328,7 +332,7 @@ app.get('/api/team-form/:id', async (req, res) => {
   }
 });
 
-/* QARŞILIQLI OYUNLAR - H2H */
+/* QARSHILIQLI OYUNLAR - H2H */
 
 const h2hCache = new Map();
 
@@ -784,11 +788,13 @@ app.get('/api/predictions/stats', async (req, res) => {
       }
 
       const actualOver = home + away > 2.5;
+
       if (actualOver === match.predicted_over_25) {
         overCorrect++;
       }
 
       const actualBtts = home > 0 && away > 0;
+
       if (actualBtts === match.predicted_btts) {
         bttsCorrect++;
       }
@@ -834,6 +840,164 @@ app.get('/api/predictions/stats', async (req, res) => {
   }
 });
 
+/* SON 7 VE 30 GUNUN ANALITIKASI */
+
+app.get('/api/predictions/analytics', async (req, res) => {
+  try {
+    if (!requireSupabase(res)) return;
+
+    const days = Number(req.query.days || 30);
+
+    if (![7, 30].includes(days)) {
+      return res.status(400).json({
+        ok: false,
+        error: 'Gun sayi 7 ve ya 30 olmalidir.'
+      });
+    }
+
+    const startDate = new Date();
+    startDate.setUTCHours(0, 0, 0, 0);
+    startDate.setUTCDate(startDate.getUTCDate() - (days - 1));
+
+    const { data, error } = await supabase
+      .from('predictions')
+      .select('*')
+      .eq('settled', true)
+      .gte('kickoff', startDate.toISOString())
+      .order('kickoff', { ascending: true });
+
+    if (error) throw error;
+
+    const matches = data || [];
+    const total = matches.length;
+
+    let resultCorrect = 0;
+    let overCorrect = 0;
+    let bttsCorrect = 0;
+
+    const daily = {};
+
+    for (let i = days - 1; i >= 0; i--) {
+      const date = new Date();
+      date.setUTCHours(0, 0, 0, 0);
+      date.setUTCDate(date.getUTCDate() - i);
+
+      const key = date.toISOString().slice(0, 10);
+
+      daily[key] = {
+        date: key,
+        total: 0,
+        correct: 0,
+        accuracy: 0
+      };
+    }
+
+    matches.forEach(match => {
+      const home = Number(match.actual_home_goals);
+      const away = Number(match.actual_away_goals);
+
+      const actualResult =
+        home > away ? '1' :
+        home < away ? '2' : 'X';
+
+      const actualOver = home + away > 2.5;
+      const actualBTTS = home > 0 && away > 0;
+
+      const resultOK =
+        actualResult === match.predicted_result;
+
+      const overOK =
+        actualOver === match.predicted_over_25;
+
+      const bttsOK =
+        actualBTTS === match.predicted_btts;
+
+      if (resultOK) resultCorrect++;
+      if (overOK) overCorrect++;
+      if (bttsOK) bttsCorrect++;
+
+      const date = new Date(match.kickoff)
+        .toISOString()
+        .slice(0, 10);
+
+      if (daily[date]) {
+        daily[date].total++;
+
+        if (resultOK) {
+          daily[date].correct++;
+        }
+      }
+    });
+
+    function accuracy(correct, count) {
+      return count
+        ? Number((correct / count * 100).toFixed(1))
+        : 0;
+    }
+
+    const types = [
+      {
+        name: '1X2',
+        correct: resultCorrect,
+        wrong: total - resultCorrect,
+        accuracy: accuracy(resultCorrect, total)
+      },
+      {
+        name: '2.5 Üst/Alt',
+        correct: overCorrect,
+        wrong: total - overCorrect,
+        accuracy: accuracy(overCorrect, total)
+      },
+      {
+        name: 'BTTS',
+        correct: bttsCorrect,
+        wrong: total - bttsCorrect,
+        accuracy: accuracy(bttsCorrect, total)
+      }
+    ];
+
+    const bestType = total
+      ? [...types].sort((a, b) => b.accuracy - a.accuracy)[0]
+      : null;
+
+    const dailyResults = Object.values(daily).map(item => ({
+      ...item,
+      accuracy: accuracy(item.correct, item.total)
+    }));
+
+    res.json({
+      ok: true,
+      period: days,
+      total,
+      result: {
+        correct: resultCorrect,
+        wrong: total - resultCorrect,
+        accuracy: accuracy(resultCorrect, total)
+      },
+      over25: {
+        correct: overCorrect,
+        wrong: total - overCorrect,
+        accuracy: accuracy(overCorrect, total)
+      },
+      btts: {
+        correct: bttsCorrect,
+        wrong: total - bttsCorrect,
+        accuracy: accuracy(bttsCorrect, total)
+      },
+      bestType,
+      daily: dailyResults
+    });
+
+  } catch (error) {
+    console.error('PREDICTION ANALYTICS ERROR:', error.message);
+
+    res.status(500).json({
+      ok: false,
+      error: 'Analitika melumatlari hesablana bilmedi.'
+    });
+  }
+});
+
 /* PROQNOZ TARIXCESI */
 
 app.get('/api/predictions/history', async (req, res) => {
@@ -855,6 +1019,7 @@ app.get('/api/predictions/history', async (req, res) => {
 
   } catch (error) {
     console.error('PREDICTION HISTORY ERROR:', error.message);
+
     res.status(500).json({
       error: 'Proqnoz tarixcesi alina bilmedi.'
     });
@@ -866,14 +1031,12 @@ app.get('/api/predictions/history', async (req, res) => {
 app.listen(PORT, () => {
   console.log(`BOLQOL listening on port ${PORT}`);
 
-  // Server acildiqdan 15 saniye sonra ilk yoxlama
   setTimeout(() => {
     settleFinishedPredictions().catch(error => {
       console.error('AUTO SETTLEMENT ERROR:', error.message);
     });
   }, 15000);
 
-  // Her 5 deqiqeden bir avtomatik yoxlama
   setInterval(() => {
     settleFinishedPredictions().catch(error => {
       console.error('AUTO SETTLEMENT ERROR:', error.message);
