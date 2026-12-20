@@ -1,4 +1,3 @@
-
 const matchesBox = document.getElementById('matches');
 const statusBox = document.getElementById('status');
 const refreshButton = document.getElementById('refresh');
@@ -9,6 +8,8 @@ let selectedDate = getDate(0);
 let showingDetails = false;
 let refreshTimer = null;
 let requestNumber = 0;
+
+const savedPredictionRequests = new Set();
 
 function getDate(offset = 0) {
   const d = new Date();
@@ -470,7 +471,7 @@ function getH2HGoalAverages(matches, homeId, awayId) {
   };
 }
 
-/* YENİLƏNMİŞ PROQNOZ ALQORİTMİ */
+/* PROQNOZ ALQORITMI */
 
 function calculatePrediction(
   homeMatches,
@@ -487,7 +488,6 @@ function calculatePrediction(
   const candidatesHome = [];
   const candidatesAway = [];
 
-  // Son oyun forması: 30% çəki
   if (h && a) {
     candidatesHome.push({
       value: (h.scored + a.conceded) / 2,
@@ -500,7 +500,6 @@ function calculatePrediction(
     });
   }
 
-  // Ev və səfər statistikası: 55% çəki
   const homeScored = validAverage(homeSplit?.averageScored);
   const awayConceded = validAverage(awaySplit?.averageConceded);
   const awayScored = validAverage(awaySplit?.averageScored);
@@ -520,7 +519,6 @@ function calculatePrediction(
     });
   }
 
-  // Qarşılıqlı oyunlar: 15% çəki
   const h2h = getH2HGoalAverages(h2hMatches, homeId, awayId);
 
   if (h2h) {
@@ -607,6 +605,82 @@ function calculatePrediction(
     h2hCount: h2h?.count || 0,
     usedSplit: candidatesHome.some(x => x.weight === 0.55)
   };
+}
+
+/* PROQNOZU SUPABASE BAZASINA YAZ */
+
+async function savePrediction(prediction, home, away, fixture) {
+  if (!prediction || !home?.name || !away?.name || !fixture?.id || !fixture?.date) {
+    return;
+  }
+
+  const kickoffTime = new Date(fixture.date).getTime();
+
+  // Yalnız gələcək oyunlar üçün proqnoz yazılır.
+  if (!Number.isFinite(kickoffTime) || kickoffTime <= Date.now()) {
+    return;
+  }
+
+  const fixtureId = Number(fixture.id);
+
+  if (!Number.isInteger(fixtureId) || fixtureId <= 0) {
+    return;
+  }
+
+  // Eyni oyun üçün brauzerdə təkrar sorğunun qarşısını alır.
+  if (savedPredictionRequests.has(fixtureId)) {
+    return;
+  }
+
+  const results = [
+    { value: '1', probability: prediction.home },
+    { value: 'X', probability: prediction.draw },
+    { value: '2', probability: prediction.away }
+  ];
+
+  results.sort((a, b) => b.probability - a.probability);
+
+  const payload = {
+    fixture_id: fixtureId,
+    home_team: home.name,
+    away_team: away.name,
+    kickoff: new Date(fixture.date).toISOString(),
+    predicted_home_goals: Number(prediction.homeGoals),
+    predicted_away_goals: Number(prediction.awayGoals),
+    predicted_result: results[0].value,
+    predicted_over_25: prediction.over25 > prediction.under25,
+    predicted_btts: prediction.bttsYes > prediction.bttsNo
+  };
+
+  savedPredictionRequests.add(fixtureId);
+
+  try {
+    const response = await fetch('/api/predictions', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(payload)
+    });
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      savedPredictionRequests.delete(fixtureId);
+      console.error('Proqnoz bazaya yazilmadi:', result.error || response.status);
+      return;
+    }
+
+    console.log(
+      result.saved
+        ? 'BOLQOL: Proqnoz bazaya yazildi.'
+        : 'BOLQOL: Bu oyunun proqnozu artiq movcuddur.'
+    );
+
+  } catch (error) {
+    savedPredictionRequests.delete(fixtureId);
+    console.error('Proqnoz yadda saxlanilarken xeta:', error);
+  }
 }
 
 function probabilityRow(title, over, under, overLabel, underLabel) {
@@ -783,7 +857,7 @@ function renderH2H(data, home, away) {
 
 /* KOMANDA FORMASI + EV/SƏFƏR + PROQNOZ */
 
-async function loadTeamForm(home, away) {
+async function loadTeamForm(home, away, fixture) {
   const box = document.getElementById('team-form-content');
   if (!box) return;
 
@@ -841,6 +915,11 @@ async function loadTeamForm(home, away) {
       home.id,
       away.id
     );
+
+    // Hesablanmış proqnozu oyun başlamadan bazaya yaz.
+    if (prediction && fixture) {
+      savePrediction(prediction, home, away, fixture);
+    }
 
     box.innerHTML = `
       <h3>📊 Son 5 oyun</h3>
@@ -922,7 +1001,8 @@ function renderDetails(data) {
     </div>
   `;
 
-  loadTeamForm(home, away);
+  // Oyun ID-si və başlama vaxtı proqnoz funksiyasına ötürülür.
+  loadTeamForm(home, away, data.fixture);
 }
 
 async function loadMatchDetails(id) {
