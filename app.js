@@ -27,9 +27,10 @@ async function load() {
   isLoading = true;
 
   try {
-    statusEl.textContent = 'Yenilənir…';
+    const r = await fetch(
+      `/api/fixtures?date=${dateFor(dayOffset)}&_=${Date.now()}`
+    );
 
-    const r = await fetch(`/api/fixtures?date=${dateFor(dayOffset)}`);
     const data = await r.json();
 
     if (!r.ok) {
@@ -37,7 +38,8 @@ async function load() {
     }
 
     if (!data.length) {
-      matchesEl.innerHTML = '<div class="empty">Bu tarix üçün oyun tapılmadı.</div>';
+      matchesEl.innerHTML =
+        '<div class="empty">Bu tarix üçün oyun tapılmadı.</div>';
     } else {
       matchesEl.innerHTML = data.map(x => {
         const f = x.fixture || {};
@@ -45,9 +47,22 @@ async function load() {
         const g = x.goals || {};
         const l = x.league || {};
 
-        const live = ['1H', 'HT', '2H', 'ET', 'P', 'LIVE'].includes(
-          String(f.status?.short || '').toUpperCase()
-        );
+        const short = String(f.status?.short || '').toUpperCase();
+        const long = String(f.status?.long || '');
+
+        const live =
+          ['1H', 'HT', '2H', 'ET', 'P', 'LIVE'].includes(short) ||
+          /live|in play|1st half|2nd half|first half|second half|extra time/i.test(long);
+
+        const minute = f.status?.minute;
+
+        let gameStatus = esc(long);
+
+        if (live) {
+          gameStatus = minute !== null && minute !== undefined
+            ? `${esc(minute)}' · 🔴 CANLI`
+            : '🔴 CANLI';
+        }
 
         return `
           <article class="match">
@@ -58,7 +73,7 @@ async function load() {
 
             <div class="score">
               ${g.home ?? '-'} : ${g.away ?? '-'}
-              <div class="meta">${live ? '🔴 CANLI' : esc(f.status?.long || '')}</div>
+              <div class="meta">${gameStatus}</div>
             </div>
 
             <div class="team">
@@ -75,10 +90,12 @@ async function load() {
       }).join('');
     }
 
-    statusEl.textContent = `${data.length} oyun tapıldı · Son yenilənmə: ${new Date().toLocaleTimeString('az-AZ')}`;
+    statusEl.textContent =
+      `${data.length} oyun tapıldı · Son yenilənmə: ${new Date().toLocaleTimeString('az-AZ')}`;
 
   } catch (e) {
     statusEl.textContent = 'Məlumat əlçatan deyil';
+
     matchesEl.innerHTML = `
       <div class="empty">
         ${esc(e.message)}
@@ -115,7 +132,6 @@ document.querySelector('#year').textContent = new Date().getFullYear();
 setActive();
 load();
 
-// Hər 30 saniyədən bir avtomatik yenilənmə
 setInterval(() => {
   if (!document.hidden) {
     load();
