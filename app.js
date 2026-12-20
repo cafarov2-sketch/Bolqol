@@ -1,3 +1,4 @@
+
 const matchesBox = document.getElementById('matches');
 const statusBox = document.getElementById('status');
 const refreshButton = document.getElementById('refresh');
@@ -310,6 +311,175 @@ function renderTeamForm(data, fallbackName) {
   `;
 }
 
+/* YENİ: QOL EHTİMALLARININ HESABLANMASI */
+
+function poisson(k, lambda) {
+  let p = Math.exp(-lambda);
+
+  for (let i = 1; i <= k; i++) {
+    p *= lambda / i;
+  }
+
+  return p;
+}
+
+function getFormGoals(matches) {
+  const valid = (matches || []).filter(m =>
+    typeof m.score === 'string' &&
+    /^\s*\d+\s*[-:–]\s*\d+\s*$/.test(m.score)
+  );
+
+  if (!valid.length) return null;
+
+  let scored = 0;
+  let conceded = 0;
+
+  valid.forEach(m => {
+    const parts = m.score.split(/[-:–]/).map(x => Number(x.trim()));
+
+    if (parts.length === 2 && parts.every(Number.isFinite)) {
+      scored += parts[0];
+      conceded += parts[1];
+    }
+  });
+
+  return {
+    scored: scored / valid.length,
+    conceded: conceded / valid.length,
+    count: valid.length
+  };
+}
+
+function calculatePrediction(homeMatches, awayMatches) {
+  const h = getFormGoals(homeMatches);
+  const a = getFormGoals(awayMatches);
+
+  if (!h || !a) return null;
+
+  const homeGoals = Math.max(
+    0.2,
+    Math.min(3.5, (h.scored + a.conceded) / 2)
+  );
+
+  const awayGoals = Math.max(
+    0.2,
+    Math.min(3.5, (a.scored + h.conceded) / 2)
+  );
+
+  let home = 0;
+  let draw = 0;
+  let away = 0;
+  let bestScore = '';
+  let bestProbability = 0;
+
+  for (let x = 0; x <= 7; x++) {
+    for (let y = 0; y <= 7; y++) {
+      const probability =
+        poisson(x, homeGoals) * poisson(y, awayGoals);
+
+      if (x > y) home += probability;
+      else if (x === y) draw += probability;
+      else away += probability;
+
+      if (probability > bestProbability) {
+        bestProbability = probability;
+        bestScore = `${x} : ${y}`;
+      }
+    }
+  }
+
+  const total = home + draw + away;
+
+  home = home / total * 100;
+  draw = draw / total * 100;
+  away = away / total * 100;
+
+  const totalLambda = homeGoals + awayGoals;
+
+  const under =
+    poisson(0, totalLambda) +
+    poisson(1, totalLambda) +
+    poisson(2, totalLambda);
+
+  return {
+    home: Math.round(home),
+    draw: Math.round(draw),
+    away: Math.round(away),
+    over: Math.round((1 - under) * 100),
+    under: Math.round(under * 100),
+    bestScore,
+    homeGoals: homeGoals.toFixed(2),
+    awayGoals: awayGoals.toFixed(2),
+    sample: Math.min(h.count, a.count)
+  };
+}
+
+function renderPrediction(prediction, homeName, awayName) {
+  if (!prediction) {
+    return `
+      <div style="padding:14px;background:#f1f5f9;border-radius:10px;margin-top:15px">
+        <h3>🤖 BOLQOL avtomatik proqnozu</h3>
+        <p>Proqnoz üçün kifayət qədər qol statistikası yoxdur.</p>
+      </div>
+    `;
+  }
+
+  return `
+    <div style="padding:16px;background:#f1f5f9;border-radius:12px;color:#172033;margin-top:15px">
+      <h3 style="margin:0 0 15px">🤖 BOLQOL avtomatik proqnozu</h3>
+
+      <p><b>1X2 ehtimalları</b></p>
+
+      <div style="display:flex;gap:7px;text-align:center">
+        <div style="flex:1;background:#dbeafe;padding:11px 5px;border-radius:8px">
+          <b style="font-size:19px">${prediction.home}%</b>
+          <div>1</div>
+          <small>${esc(homeName)}</small>
+        </div>
+
+        <div style="flex:1;background:#e2e8f0;padding:11px 5px;border-radius:8px">
+          <b style="font-size:19px">${prediction.draw}%</b>
+          <div>X</div>
+          <small>Heç-heçə</small>
+        </div>
+
+        <div style="flex:1;background:#dcfce7;padding:11px 5px;border-radius:8px">
+          <b style="font-size:19px">${prediction.away}%</b>
+          <div>2</div>
+          <small>${esc(awayName)}</small>
+        </div>
+      </div>
+
+      <p style="margin-top:18px"><b>2.5 qol ehtimalı</b></p>
+
+      <div style="display:flex;gap:7px;text-align:center">
+        <div style="flex:1;background:#dbeafe;padding:12px;border-radius:8px">
+          <b style="font-size:19px">${prediction.over}%</b>
+          <div>ÜST 2.5</div>
+        </div>
+
+        <div style="flex:1;background:#fef3c7;padding:12px;border-radius:8px">
+          <b style="font-size:19px">${prediction.under}%</b>
+          <div>ALT 2.5</div>
+        </div>
+      </div>
+
+      <div style="margin-top:17px;padding:13px;background:#fff;border-radius:9px">
+        <div style="font-size:13px;color:#64748b">Ən ehtimallı hesab</div>
+        <strong style="font-size:25px">${prediction.bestScore}</strong>
+        <p style="margin:5px 0 0;font-size:13px">
+          Gözlənilən qollar: ${prediction.homeGoals} - ${prediction.awayGoals}
+        </p>
+      </div>
+
+      <p style="font-size:12px;color:#64748b;margin-bottom:0">
+        Hesablama komandaların son ${prediction.sample} oyunundakı qol göstəricilərinə əsaslanır.
+        Faizlər statistik ehtimallardır, nəticəyə zəmanət vermir.
+      </p>
+    </div>
+  `;
+}
+
 async function loadTeamForm(home, away) {
   const box = document.getElementById('team-form-content');
   if (!box) return;
@@ -327,28 +497,44 @@ async function loadTeamForm(home, away) {
       fetch(`/api/team-form/${away.id}`)
     ]);
 
-    if (!responses.every(r => r.ok)) throw new Error('Form məlumatı yoxdur');
+    if (!responses.every(r => r.ok)) {
+      throw new Error('Form məlumatı yoxdur');
+    }
 
-    const [h, a] = await Promise.all(responses.map(r => r.json()));
+    const [h, a] = await Promise.all(
+      responses.map(r => r.json())
+    );
 
-    const points = data => (data.matches || []).reduce((sum, m) =>
-      sum + (m.result === 'W' ? 3 : m.result === 'D' ? 1 : 0), 0);
+    const points = data => (data.matches || []).reduce(
+      (sum, m) =>
+        sum + (m.result === 'W' ? 3 : m.result === 'D' ? 1 : 0),
+      0
+    );
 
     let analysis = 'Komandaların son oyun forması bir-birinə yaxındır.';
+
     if (points(h) > points(a) + 3) {
-      analysis = `${h.team} son oyunların nəticələrinə görə daha yaxşı formadadır.`;
+      analysis = `${h.team || home.name} son oyunların nəticələrinə görə daha yaxşı formadadır.`;
     } else if (points(a) > points(h) + 3) {
-      analysis = `${a.team} son oyunların nəticələrinə görə daha yaxşı formadadır.`;
+      analysis = `${a.team || away.name} son oyunların nəticələrinə görə daha yaxşı formadadır.`;
     }
+
+    const prediction = calculatePrediction(
+      h.matches || [],
+      a.matches || []
+    );
 
     box.innerHTML = `
       ${renderTeamForm(h, home.name)}
       ${renderTeamForm(a, away.name)}
+
       <div style="padding:14px;background:#edf2f8;border-radius:10px">
         <h4>🤖 Avtomatik forma analizi</h4>
         <p>${esc(analysis)}</p>
-        <small>Bu analiz yalnız son oyunların nəticələrinə əsaslanır, proqnoz zəmanəti deyil.</small>
+        <small>Analiz son oyunların nəticələrinə əsaslanır.</small>
       </div>
+
+      ${renderPrediction(prediction, home.name, away.name)}
     `;
   } catch (error) {
     box.innerHTML = '<p>Son 5 oyun məlumatı hazırda əldə edilə bilmədi.</p>';
@@ -369,11 +555,13 @@ function renderDetails(data) {
       <div style="text-align:center;color:#718096;font-size:13px">
         ${esc(data.league?.country)} · ${esc(data.league?.name)}
       </div>
+
       <div style="display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;text-align:center;padding:18px 0">
         <div>${teamHTML(home)}</div>
         <strong style="font-size:25px">${goals.home ?? '-'} : ${goals.away ?? '-'}</strong>
         <div>${teamHTML(away)}</div>
       </div>
+
       <div style="text-align:center;color:#718096;font-size:12px">
         ${esc(data.fixture?.status?.long || 'Matç statistikası')}
       </div>
@@ -416,6 +604,7 @@ async function loadMatchDetails(id) {
     renderDetails(data);
   } catch (error) {
     if (current !== requestNumber) return;
+
     matchesBox.innerHTML = `
       <button id="back-to-matches">← Oyunlara qayıt</button>
       <div class="empty">Matç məlumatlarını yükləmək mümkün olmadı.</div>
@@ -456,6 +645,7 @@ matchesBox.addEventListener('click', event => {
 
   if (toggle) {
     const target = document.getElementById(toggle.dataset.target);
+
     if (target) {
       target.hidden = !target.hidden;
       toggle.classList.toggle('collapsed', target.hidden);
@@ -492,6 +682,7 @@ if (year) year.textContent = new Date().getFullYear();
 loadMatches();
 
 if (refreshTimer) clearInterval(refreshTimer);
+
 refreshTimer = setInterval(() => {
   if (!document.hidden && !showingDetails) loadMatches();
 }, 30000);
