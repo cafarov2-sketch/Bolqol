@@ -315,6 +315,71 @@ app.get('/api/team-form/:id', async (req, res) => {
   }
 });
 
+/* YENI: QARŞILIQLI OYUNLAR - H2H */
+
+const h2hCache = new Map();
+
+app.get('/api/h2h/:homeId/:awayId', async (req, res) => {
+  try {
+    const homeId = Number(req.params.homeId);
+    const awayId = Number(req.params.awayId);
+
+    if (
+      !Number.isInteger(homeId) ||
+      !Number.isInteger(awayId) ||
+      homeId <= 0 ||
+      awayId <= 0 ||
+      homeId === awayId
+    ) {
+      return res.status(400).json({
+        error: 'Komanda ID-leri yanlisdir.'
+      });
+    }
+
+    const cacheKey = `${homeId}-${awayId}`;
+    const cached = h2hCache.get(cacheKey);
+
+    if (cached && Date.now() - cached.time < 3600000) {
+      return res.json(cached.data);
+    }
+
+    const fixtures = await sportmonks(
+      `/fixtures/head-to-head/${homeId}/${awayId}`,
+      {
+        include: 'participants;scores;state;league.country;periods',
+        per_page: 10
+      }
+    );
+
+    const matches = (Array.isArray(fixtures) ? fixtures : [])
+      .map(convertMatch)
+      .filter(match =>
+        match.goals.home !== null &&
+        match.goals.away !== null
+      )
+      .slice(0, 10);
+
+    const data = {
+      home_id: homeId,
+      away_id: awayId,
+      total: matches.length,
+      matches
+    };
+
+    h2hCache.set(cacheKey, {
+      time: Date.now(),
+      data
+    });
+
+    res.set('Cache-Control', 'public, max-age=3600');
+    res.json(data);
+
+  } catch (error) {
+    console.error('H2H ERROR:', error.message);
+    res.status(503).json({ error: error.message });
+  }
+});
+
 /* TURNIR CEDVELI */
 
 app.get('/api/standings/:seasonId', async (req, res) => {
