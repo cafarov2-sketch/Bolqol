@@ -119,10 +119,17 @@ function renderMatches(data) {
       return Number(isLive(b)) - Number(isLive(a));
     });
 
+    const flag = matches[0]?.league?.flag;
+    const country = matches[0]?.league?.country || '';
+
+    const flagHTML = flag
+      ? `<img src="${esc(flag)}" alt="${esc(country)}" style="width:22px;height:16px;object-fit:cover;border-radius:3px;vertical-align:middle;margin-right:8px;">`
+      : '';
+
     return `
       <section class="league-group">
         <div class="league-title">
-          <span>${esc(league)}</span>
+          <span>${flagHTML}${esc(league)}</span>
           <span class="league-count">${matches.length} oyun</span>
         </div>
 
