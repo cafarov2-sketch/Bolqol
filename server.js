@@ -3,8 +3,9 @@ const path = require('path');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
-const API_KEY = process.env.API_FOOTBALL_KEY;
-const API_BASE = 'https://v3.football.api-sports.io';
+const API_TOKEN = process.env.SPORTMONKS_API_KEY;
+
+const API_BASE = 'https://api.sportmonks.com/v3/football';
 
 app.use(express.static(__dirname));
 
@@ -12,64 +13,113 @@ app.get('/api/health', (req, res) => {
   res.json({
     ok: true,
     service: 'BOLQOL',
-    apiKeyConfigured: Boolean(API_KEY)
+    provider: 'Sportmonks',
+    tokenConfigured: Boolean(API_TOKEN)
   });
 });
 
-async function api(pathname) {
-  if (!API_KEY) {
-    throw new Error('API_FOOTBALL_KEY is not configured');
+async function sportmonks(endpoint) {
+  if (!API_TOKEN) {
+    throw new Error('SPORTMONKS_API_KEY tapilmadi. Render Environment yoxlayin.');
   }
 
-  const response = await fetch(`${API_BASE}${pathname}`, {
-    headers: {
-      'x-apisports-key': API_KEY
-    }
-  });
+  const url = new URL(`${API_BASE}${endpoint}`);
+  url.searchParams.set('api_token', API_TOKEN);
 
+  const response = await fetch(url);
   const data = await response.json();
 
-  if (!response.ok || (data.errors && Object.keys(data.errors).length > 0)) {
+  if (!response.ok || data.message || data.errors) {
     throw new Error(JSON.stringify({
-      httpStatus: response.status,
-      errors: data.errors,
-      message: data.message
+      status: response.status,
+      message: data.message || data.errors || 'API xetasi'
     }));
   }
 
-  return data;
+  return data.data || [];
 }
 
-app.get('/api/leagues', async (req, res) => {
-  try {
-    const data = await api('/leagues?current=true');
-    res.json(data.response || []);
-  } catch (error) {
-    console.error('LEAGUES API ERROR:', error.message);
-    res.status(503).json({
-      ok: false,
-      error: error.message
-    });
+function convertMatch(match) {
+  const participants = match.participants || [];
+  const home = participants.find(
+    p => p.meta?.location === 'home'
+  );
+  const away = participants.find(
+    p => p.meta?.location === 'away'
+  );
+
+  const scores = match.scores || [];
+
+  function getScore(side) {
+    const item = scores.find(
+      s => s.score?.participant === side
+    );
+    return item?.score?.goals ?? null;
   }
-});
+
+  const state = match.state || {};
+  const stateName =
+    state.name || state.developer_name || 'Naməlum';
+
+  let shortStatus =
+    state.short_name || state.code || stateName.toUpperCase();
+
+  if (/live|progress|in play/i.test(stateName)) {
+    shortStatus = 'LIVE';
+  }
+
+  return {
+    fixture: {
+      id: match.id,
+      date: match.starting_at,
+      status: {
+        short: shortStatus,
+        long: stateName
+      }
+    },
+    teams: {
+      home: { name: home?.name || 'Ev sahibi' },
+      away: { name: away?.name || 'Qonaq' }
+    },
+    goals: {
+      home: getScore('home'),
+      away: getScore('away')
+    },
+    league: {
+      name: match.league?.name || ''
+    }
+  };
+}
 
 app.get('/api/fixtures', async (req, res) => {
   try {
-    const date = req.query.date || new Date().toISOString().slice(0, 10);
-    const data = await api(
-      `/fixtures?date=${encodeURIComponent(date)}&timezone=Asia/Baku`
+    const date = req.query.date ||
+      new Date().toISOString().slice(0, 10);
+
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+      return res.status(400).json({
+        error: 'Tarix YYYY-MM-DD formatinda olmalidir.'
+      });
+    }
+
+    const matches = await sportmonks(
+      `/fixtures/date/${date}?include=participants;scores;state;league`
     );
+
+    const result = matches.map(convertMatch);
+
     res.set('Cache-Control', 'public, max-age=60');
-    res.json(data.response || []);
+    res.json(result);
+
   } catch (error) {
-    console.error('FIXTURES API ERROR:', error.message);
+    console.error('SPORTMONKS ERROR:', error.message);
+
     res.status(503).json({
-      ok: false,
       error: error.message
     });
   }
 });
 
 app.listen(PORT, () => {
-  console.log(`BOLQOL listening on ${PORT}`);
+  console.log(`BOLQOL listening on port ${PORT}`);
 });
