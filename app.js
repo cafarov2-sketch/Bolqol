@@ -423,21 +423,143 @@ function probabilityAtMost(limit, lambda) {
   return result;
 }
 
-function calculatePrediction(homeMatches, awayMatches) {
+function validAverage(value) {
+  const n = Number(value);
+  return Number.isFinite(n) && n >= 0 ? n : null;
+}
+
+/* H2H QOLLARINI DÜZGÜN KOMANDAYA AİD ET */
+
+function getH2HGoalAverages(matches, homeId, awayId) {
+  let homeGoals = 0;
+  let awayGoals = 0;
+  let count = 0;
+
+  (matches || []).forEach(match => {
+    const matchHomeId = String(match.teams?.home?.id ?? '');
+    const matchAwayId = String(match.teams?.away?.id ?? '');
+    const hg = Number(match.goals?.home);
+    const ag = Number(match.goals?.away);
+
+    if (!matchHomeId || !matchAwayId) return;
+    if (!Number.isFinite(hg) || !Number.isFinite(ag)) return;
+
+    if (
+      matchHomeId === String(homeId) &&
+      matchAwayId === String(awayId)
+    ) {
+      homeGoals += hg;
+      awayGoals += ag;
+      count++;
+    } else if (
+      matchHomeId === String(awayId) &&
+      matchAwayId === String(homeId)
+    ) {
+      homeGoals += ag;
+      awayGoals += hg;
+      count++;
+    }
+  });
+
+  if (!count) return null;
+
+  return {
+    home: homeGoals / count,
+    away: awayGoals / count,
+    count
+  };
+}
+
+/* YENİLƏNMİŞ PROQNOZ ALQORİTMİ */
+
+function calculatePrediction(
+  homeMatches,
+  awayMatches,
+  homeSplit,
+  awaySplit,
+  h2hMatches,
+  homeId,
+  awayId
+) {
   const h = getFormGoals(homeMatches);
   const a = getFormGoals(awayMatches);
 
-  if (!h || !a) return null;
+  const candidatesHome = [];
+  const candidatesAway = [];
 
-  const homeGoals = Math.max(0.2, Math.min(3.5, (h.scored + a.conceded) / 2));
-  const awayGoals = Math.max(0.2, Math.min(3.5, (a.scored + h.conceded) / 2));
+  // Son oyun forması: 30% çəki
+  if (h && a) {
+    candidatesHome.push({
+      value: (h.scored + a.conceded) / 2,
+      weight: 0.30
+    });
+
+    candidatesAway.push({
+      value: (a.scored + h.conceded) / 2,
+      weight: 0.30
+    });
+  }
+
+  // Ev və səfər statistikası: 55% çəki
+  const homeScored = validAverage(homeSplit?.averageScored);
+  const awayConceded = validAverage(awaySplit?.averageConceded);
+  const awayScored = validAverage(awaySplit?.averageScored);
+  const homeConceded = validAverage(homeSplit?.averageConceded);
+
+  if (homeScored !== null && awayConceded !== null) {
+    candidatesHome.push({
+      value: (homeScored + awayConceded) / 2,
+      weight: 0.55
+    });
+  }
+
+  if (awayScored !== null && homeConceded !== null) {
+    candidatesAway.push({
+      value: (awayScored + homeConceded) / 2,
+      weight: 0.55
+    });
+  }
+
+  // Qarşılıqlı oyunlar: 15% çəki
+  const h2h = getH2HGoalAverages(h2hMatches, homeId, awayId);
+
+  if (h2h) {
+    candidatesHome.push({
+      value: h2h.home,
+      weight: 0.15
+    });
+
+    candidatesAway.push({
+      value: h2h.away,
+      weight: 0.15
+    });
+  }
+
+  function weightedAverage(items) {
+    if (!items.length) return null;
+
+    const totalWeight = items.reduce((s, x) => s + x.weight, 0);
+    if (!totalWeight) return null;
+
+    return items.reduce((s, x) =>
+      s + x.value * x.weight, 0
+    ) / totalWeight;
+  }
+
+  const rawHome = weightedAverage(candidatesHome);
+  const rawAway = weightedAverage(candidatesAway);
+
+  if (rawHome === null || rawAway === null) return null;
+
+  const homeGoals = Math.max(0.2, Math.min(3.5, rawHome));
+  const awayGoals = Math.max(0.2, Math.min(3.5, rawAway));
 
   let home = 0, draw = 0, away = 0;
   let bestScore = '';
   let bestProbability = 0;
 
-  for (let x = 0; x <= 7; x++) {
-    for (let y = 0; y <= 7; y++) {
+  for (let x = 0; x <= 8; x++) {
+    for (let y = 0; y <= 8; y++) {
       const probability = poisson(x, homeGoals) * poisson(y, awayGoals);
 
       if (x > y) home += probability;
@@ -452,6 +574,7 @@ function calculatePrediction(homeMatches, awayMatches) {
   }
 
   const total = home + draw + away;
+
   home = home / total * 100;
   draw = draw / total * 100;
   away = away / total * 100;
@@ -480,7 +603,9 @@ function calculatePrediction(homeMatches, awayMatches) {
     bestScore,
     homeGoals: homeGoals.toFixed(2),
     awayGoals: awayGoals.toFixed(2),
-    sample: Math.min(h.count, a.count)
+    sample: Math.min(h?.count || 0, a?.count || 0),
+    h2hCount: h2h?.count || 0,
+    usedSplit: candidatesHome.some(x => x.weight === 0.55)
   };
 }
 
@@ -555,8 +680,10 @@ function renderPrediction(p, homeName, awayName) {
       </div>
 
       <p style="font-size:12px;color:#64748b">
-        Hesablama son ${p.sample} oyundakı qol göstəricilərinə əsaslanır.
-        Faizlər statistik ehtimallardır, nəticəyə zəmanət vermir.
+        Hesablama son forma, ev-səfər göstəriciləri
+        ${p.h2hCount ? `və ${p.h2hCount} qarşılıqlı oyun` : ''}
+        əsasında aparılır.
+        Bu faizlər statistik ehtimallardır, nəticəyə zəmanət vermir.
       </p>
     </div>
   `;
@@ -594,7 +721,7 @@ function getH2HStats(matches, homeId) {
       if (hg > ag) wins++;
       else if (ag > hg) losses++;
       else draws++;
-    } else {
+    } else if (String(a.id) === String(homeId)) {
       if (ag > hg) wins++;
       else if (hg > ag) losses++;
       else draws++;
@@ -705,7 +832,15 @@ async function loadTeamForm(home, away) {
       analysis = `${a.team || away.name} son oyunların nəticələrinə görə daha yaxşı formadadır.`;
     }
 
-    const prediction = calculatePrediction(h.matches || [], a.matches || []);
+    const prediction = calculatePrediction(
+      h.matches || [],
+      a.matches || [],
+      homeSplits?.home,
+      awaySplits?.away,
+      h2hData?.matches || [],
+      home.id,
+      away.id
+    );
 
     box.innerHTML = `
       <h3>📊 Son 5 oyun</h3>
@@ -740,6 +875,7 @@ async function loadTeamForm(home, away) {
       ${renderPrediction(prediction, home.name, away.name)}
     `;
   } catch (error) {
+    console.error('Komanda statistikası xətası:', error);
     box.innerHTML = '<p>Komanda statistikalarını hazırda əldə etmək mümkün olmadı.</p>';
   }
 }
