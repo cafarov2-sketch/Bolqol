@@ -1,5 +1,123 @@
-const matchesEl=document.querySelector('#matches'),statusEl=document.querySelector('#status');let dayOffset=0;
-const dateFor=(offset)=>{const d=new Date();d.setDate(d.getDate()+offset);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
-function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-async function load(){statusEl.textContent='Yüklənir…';matchesEl.innerHTML='<div class="empty">Oyunlar yüklənir…</div>';try{const r=await fetch(`/api/fixtures?date=${dateFor(dayOffset)}`);const data=await r.json();if(!r.ok)throw new Error(data.error||'API bağlantısı alınmadı');if(!data.length){matchesEl.innerHTML='<div class="empty">Bu tarix üçün oyun tapılmadı.</div>'}else{matchesEl.innerHTML=data.map(x=>{const f=x.fixture||{},t=x.teams||{},g=x.goals||{},l=x.league||{};const live=['1H','HT','2H','ET','P','LIVE'].includes(f.status?.short);return `<article class="match"><div class="team">${esc(t.home?.name)}<div class="meta">${esc(l.name||'')}</div></div><div class="score">${g.home??'-'} : ${g.away??'-'}<div class="meta">${live?'CANLI':esc(f.status?.long||'')}</div></div><div class="team">${esc(t.away?.name)}<div class="meta">${f.date?new Date(f.date).toLocaleTimeString('az-AZ',{hour:'2-digit',minute:'2-digit'}):''}</div></div></article>`}).join('')}statusEl.textContent=`${data.length} oyun tapıldı`}catch(e){matchesEl.innerHTML=`<div class="empty">${esc(e.message)}<br><small>API açarının serverdə qurulduğunu yoxlayın.</small></div>`;statusEl.textContent='Məlumat əlçatan deyil'}}
-document.querySelector('#today').onclick=()=>{dayOffset=0;setActive();load()};document.querySelector('#tomorrow').onclick=()=>{dayOffset=1;setActive();load()};document.querySelector('#refresh').onclick=load;function setActive(){document.querySelector('#today').classList.toggle('active',dayOffset===0);document.querySelector('#tomorrow').classList.toggle('active',dayOffset===1)}document.querySelector('#year').textContent=new Date().getFullYear();load();
+
+const matchesEl = document.querySelector('#matches');
+const statusEl = document.querySelector('#status');
+
+let dayOffset = 0;
+let isLoading = false;
+
+const dateFor = (offset) => {
+  const d = new Date();
+  d.setDate(d.getDate() + offset);
+
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
+
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  }[c]));
+}
+
+async function load() {
+  if (isLoading) return;
+  isLoading = true;
+
+  try {
+    statusEl.textContent = 'Yenilənir…';
+
+    const r = await fetch(`/api/fixtures?date=${dateFor(dayOffset)}`);
+    const data = await r.json();
+
+    if (!r.ok) {
+      throw new Error(data.error || 'API bağlantısı alınmadı');
+    }
+
+    if (!data.length) {
+      matchesEl.innerHTML = '<div class="empty">Bu tarix üçün oyun tapılmadı.</div>';
+    } else {
+      matchesEl.innerHTML = data.map(x => {
+        const f = x.fixture || {};
+        const t = x.teams || {};
+        const g = x.goals || {};
+        const l = x.league || {};
+
+        const live = ['1H', 'HT', '2H', 'ET', 'P', 'LIVE'].includes(
+          String(f.status?.short || '').toUpperCase()
+        );
+
+        return `
+          <article class="match">
+            <div class="team">
+              ${esc(t.home?.name)}
+              <div class="meta">${esc(l.name || '')}</div>
+            </div>
+
+            <div class="score">
+              ${g.home ?? '-'} : ${g.away ?? '-'}
+              <div class="meta">${live ? '🔴 CANLI' : esc(f.status?.long || '')}</div>
+            </div>
+
+            <div class="team">
+              ${esc(t.away?.name)}
+              <div class="meta">
+                ${f.date ? new Date(f.date).toLocaleTimeString('az-AZ', {
+                  hour: '2-digit',
+                  minute: '2-digit'
+                }) : ''}
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    statusEl.textContent = `${data.length} oyun tapıldı · Son yenilənmə: ${new Date().toLocaleTimeString('az-AZ')}`;
+
+  } catch (e) {
+    statusEl.textContent = 'Məlumat əlçatan deyil';
+    matchesEl.innerHTML = `
+      <div class="empty">
+        ${esc(e.message)}
+        <br>
+        <small>Bir az sonra yenidən yoxlayın.</small>
+      </div>
+    `;
+  } finally {
+    isLoading = false;
+  }
+}
+
+document.querySelector('#today').onclick = () => {
+  dayOffset = 0;
+  setActive();
+  load();
+};
+
+document.querySelector('#tomorrow').onclick = () => {
+  dayOffset = 1;
+  setActive();
+  load();
+};
+
+document.querySelector('#refresh').onclick = load;
+
+function setActive() {
+  document.querySelector('#today').classList.toggle('active', dayOffset === 0);
+  document.querySelector('#tomorrow').classList.toggle('active', dayOffset === 1);
+}
+
+document.querySelector('#year').textContent = new Date().getFullYear();
+
+setActive();
+load();
+
+// Hər 30 saniyədən bir avtomatik yenilənmə
+setInterval(() => {
+  if (!document.hidden) {
+    load();
+  }
+}, 30000);
