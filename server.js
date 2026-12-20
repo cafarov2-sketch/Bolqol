@@ -22,6 +22,8 @@ const supabase = SUPABASE_URL && SUPABASE_KEY
 app.use(express.json({ limit: '100kb' }));
 app.use(express.static(__dirname));
 
+/* SPORTMONKS API */
+
 async function sportmonks(endpoint, params = {}) {
   if (!API_TOKEN) {
     throw new Error('SPORTMONKS_API_KEY tapilmadi.');
@@ -55,9 +57,10 @@ function requireSupabase(res) {
     });
     return false;
   }
-
   return true;
 }
+
+/* HEALTH */
 
 app.get('/api/health', (req, res) => {
   res.json({
@@ -69,7 +72,7 @@ app.get('/api/health', (req, res) => {
   });
 });
 
-/* OYUN MELUMATLARININ CEKILMESI */
+/* MATCH CONVERTER */
 
 function convertMatch(match) {
   const participants = match.participants || [];
@@ -92,11 +95,11 @@ function convertMatch(match) {
 
     if (current) return current.score?.goals ?? null;
 
-    const item = scores.find(
+    const fallback = scores.find(
       s => s.score?.participant === side
     );
 
-    return item?.score?.goals ?? null;
+    return fallback?.score?.goals ?? null;
   }
 
   const state = match.state || {};
@@ -150,7 +153,7 @@ function convertMatch(match) {
   };
 }
 
-/* OYUNLAR */
+/* FIXTURES */
 
 app.get('/api/fixtures', async (req, res) => {
   try {
@@ -179,7 +182,7 @@ app.get('/api/fixtures', async (req, res) => {
   }
 });
 
-/* MATC STATISTIKASI VE HADISELERI */
+/* MATCH DETAILS */
 
 app.get('/api/match/:id', async (req, res) => {
   try {
@@ -239,7 +242,7 @@ app.get('/api/match/:id', async (req, res) => {
   }
 });
 
-/* KOMANDANIN SON 5 OYUNU */
+/* TEAM FORM */
 
 const formCache = new Map();
 
@@ -332,7 +335,7 @@ app.get('/api/team-form/:id', async (req, res) => {
   }
 });
 
-/* QARSHILIQLI OYUNLAR - H2H */
+/* HEAD TO HEAD */
 
 const h2hCache = new Map();
 
@@ -394,7 +397,7 @@ app.get('/api/h2h/:homeId/:awayId', async (req, res) => {
   }
 });
 
-/* EV VE SEFER STATISTIKASI */
+/* TEAM HOME / AWAY SPLITS */
 
 const splitCache = new Map();
 
@@ -524,7 +527,7 @@ app.get('/api/team-splits/:id', async (req, res) => {
   }
 });
 
-/* TURNIR CEDVELI */
+/* STANDINGS */
 
 app.get('/api/standings/:seasonId', async (req, res) => {
   try {
@@ -565,7 +568,7 @@ app.get('/api/standings/:seasonId', async (req, res) => {
   }
 });
 
-/* PROQNOZLARIN BAZAYA YAZILMASI */
+/* SAVE PREDICTION */
 
 app.post('/api/predictions', async (req, res) => {
   try {
@@ -666,14 +669,92 @@ app.post('/api/predictions', async (req, res) => {
   }
 });
 
-/* BITMIS OYUNLARIN NETICELERINI YOХLA */
+/* AUTOMATIC RESULT SETTLEMENT */
 
 let settlementInProgress = false;
+let lastSettlementTime = null;
+let lastSettlementError = null;
+let lastSettlementCount = 0;
+
+function isFinishedMatch(match) {
+  const state = match.state || {};
+
+  const stateId = Number(state.id ?? state.state_id);
+  const stateText = [
+    state.name,
+    state.developer_name,
+    state.short_name,
+    state.code
+  ].filter(Boolean).join(' ').toLowerCase();
+
+  // Sportmonks Full Time state.
+  if (stateId === 5) return true;
+
+  // Explicit final statuses only.
+  if (
+    /\b(full time|fulltime|finished|ended|ft|aet|after extra time|penalties finished|penalty shootout finished)\b/i
+      .test(stateText)
+  ) {
+    return true;
+  }
+
+  // Cancelled, abandoned, postponed and suspended games
+  // must never be treated as normally finished.
+  if (
+    /cancel|abandon|postpon|suspend|interrupt|not started|scheduled|live|progress|extra time|penalty shootout/i
+      .test(stateText)
+  ) {
+    return false;
+  }
+
+  return false;
+}
+
+function getFinalScore(match) {
+  const scores = match.scores || [];
+
+  const currentHome = scores.find(
+    s => s.description === 'CURRENT' &&
+      s.score?.participant === 'home'
+  );
+
+  const currentAway = scores.find(
+    s => s.description === 'CURRENT' &&
+      s.score?.participant === 'away'
+  );
+
+  if (
+    currentHome?.score?.goals !== undefined &&
+    currentAway?.score?.goals !== undefined
+  ) {
+    return {
+      home: Number(currentHome.score.goals),
+      away: Number(currentAway.score.goals)
+    };
+  }
+
+  // Fallback to the converter's score values.
+  const converted = convertMatch(match);
+
+  if (
+    converted.goals.home !== null &&
+    converted.goals.away !== null
+  ) {
+    return {
+      home: Number(converted.goals.home),
+      away: Number(converted.goals.away)
+    };
+  }
+
+  return null;
+}
 
 async function settleFinishedPredictions() {
   if (!supabase || settlementInProgress) return;
 
   settlementInProgress = true;
+  lastSettlementError = null;
+  lastSettlementCount = 0;
 
   try {
     const { data: pending, error } = await supabase
@@ -691,55 +772,66 @@ async function settleFinishedPredictions() {
         const match = await sportmonks(
           `/fixtures/${prediction.fixture_id}`,
           {
-            include: 'participants;scores;state'
+            include: 'participants;scores;state;periods'
           }
         );
 
-        if (!match || !match.id) continue;
+        if (!match || !match.id) {
+          console.log(
+            'SETTLEMENT: Matc tapilmadi:',
+            prediction.fixture_id
+          );
+          continue;
+        }
 
-        const state = match.state || {};
-        const stateText = [
-          state.name,
-          state.developer_name,
-          state.short_name,
-          state.code
-        ].filter(Boolean).join(' ').toLowerCase();
+        if (!isFinishedMatch(match)) {
+          console.log(
+            'SETTLEMENT: Oyun hele bitmeyib:',
+            prediction.fixture_id,
+            match.state?.name || match.state?.developer_name || 'Naməlum'
+          );
+          continue;
+        }
 
-        const finished =
-          /finished|full.?time|complete|ended|\bft\b/.test(stateText);
-
-        if (!finished) continue;
-
-        const converted = convertMatch(match);
-        const homeScore = converted.goals.home;
-        const awayScore = converted.goals.away;
+        const finalScore = getFinalScore(match);
 
         if (
-          homeScore === null ||
-          awayScore === null ||
-          !Number.isFinite(Number(homeScore)) ||
-          !Number.isFinite(Number(awayScore))
-        ) continue;
+          !finalScore ||
+          !Number.isFinite(finalScore.home) ||
+          !Number.isFinite(finalScore.away) ||
+          finalScore.home < 0 ||
+          finalScore.away < 0
+        ) {
+          console.log(
+            'SETTLEMENT: Yekun hesab yoxdur:',
+            prediction.fixture_id
+          );
+          continue;
+        }
 
-        const { error: updateError } = await supabase
+        const { data: updated, error: updateError } = await supabase
           .from('predictions')
           .update({
-            actual_home_goals: Number(homeScore),
-            actual_away_goals: Number(awayScore),
+            actual_home_goals: finalScore.home,
+            actual_away_goals: finalScore.away,
             settled: true
           })
           .eq('id', prediction.id)
-          .eq('settled', false);
+          .eq('settled', false)
+          .select('id');
 
-        if (updateError) {
-          console.error('SETTLE UPDATE ERROR:', updateError.message);
-        } else {
+        if (updateError) throw updateError;
+
+        if (updated && updated.length > 0) {
+          lastSettlementCount++;
+
           console.log(
             'PREDICTION SETTLED:',
             prediction.fixture_id,
-            `${homeScore}-${awayScore}`
+            `${finalScore.home}-${finalScore.away}`
           );
         }
+
       } catch (error) {
         console.error(
           'SETTLE MATCH ERROR:',
@@ -748,12 +840,31 @@ async function settleFinishedPredictions() {
         );
       }
     }
+
+    lastSettlementTime = new Date().toISOString();
+
+  } catch (error) {
+    lastSettlementError = error.message;
+    console.error('SETTLEMENT ERROR:', error.message);
+
   } finally {
     settlementInProgress = false;
   }
 }
 
-/* PROQNOZ DEQIQLIYI */
+/* SETTLEMENT STATUS */
+
+app.get('/api/predictions/settlement-status', (req, res) => {
+  res.json({
+    ok: true,
+    running: settlementInProgress,
+    lastCheck: lastSettlementTime,
+    lastError: lastSettlementError,
+    settledInLastCheck: lastSettlementCount
+  });
+});
+
+/* PREDICTION STATS */
 
 app.get('/api/predictions/stats', async (req, res) => {
   try {
@@ -840,7 +951,7 @@ app.get('/api/predictions/stats', async (req, res) => {
   }
 });
 
-/* SON 7 VE 30 GUNUN ANALITIKASI */
+/* ANALYTICS */
 
 app.get('/api/predictions/analytics', async (req, res) => {
   try {
@@ -922,10 +1033,7 @@ app.get('/api/predictions/analytics', async (req, res) => {
 
       if (daily[date]) {
         daily[date].total++;
-
-        if (resultOK) {
-          daily[date].correct++;
-        }
+        if (resultOK) daily[date].correct++;
       }
     });
 
@@ -998,7 +1106,7 @@ app.get('/api/predictions/analytics', async (req, res) => {
   }
 });
 
-/* PROQNOZ TARIXCESI */
+/* PREDICTION HISTORY */
 
 app.get('/api/predictions/history', async (req, res) => {
   try {
@@ -1026,20 +1134,18 @@ app.get('/api/predictions/history', async (req, res) => {
   }
 });
 
-/* SERVERI ISHE SAL */
+/* START SERVER */
 
 app.listen(PORT, () => {
   console.log(`BOLQOL listening on port ${PORT}`);
 
+  // First check shortly after server starts.
   setTimeout(() => {
-    settleFinishedPredictions().catch(error => {
-      console.error('AUTO SETTLEMENT ERROR:', error.message);
-    });
+    settleFinishedPredictions();
   }, 15000);
 
+  // Repeat every five minutes while server is awake.
   setInterval(() => {
-    settleFinishedPredictions().catch(error => {
-      console.error('AUTO SETTLEMENT ERROR:', error.message);
-    });
+    settleFinishedPredictions();
   }, 5 * 60 * 1000);
 });
