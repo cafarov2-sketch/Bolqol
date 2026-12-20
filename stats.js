@@ -3,6 +3,9 @@ const statsBox = document.getElementById('prediction-stats-content');
 const statsRefresh = document.getElementById('refresh-prediction-stats');
 const historyBox = document.getElementById('prediction-history-content');
 
+let refreshInProgress = false;
+let refreshTimer = null;
+
 function statCard(title, value, subtitle) {
   return `
     <div style="background:#18242d;border:1px solid #293944;border-radius:12px;padding:18px">
@@ -56,7 +59,9 @@ function resultLabel(result) {
 
 function loadHistoryCard(item) {
   const hasScore = item.actual_home_goals !== null &&
-                   item.actual_away_goals !== null;
+                   item.actual_home_goals !== undefined &&
+                   item.actual_away_goals !== null &&
+                   item.actual_away_goals !== undefined;
 
   const actualResult = hasScore
     ? item.actual_home_goals > item.actual_away_goals ? '1'
@@ -131,10 +136,11 @@ function loadHistoryCard(item) {
 async function loadPredictionStats() {
   if (!statsBox) return;
 
-  statsBox.innerHTML = '<div class="empty">Statistika yüklənir…</div>';
-
   try {
-    const response = await fetch('/api/predictions/stats', { cache: 'no-store' });
+    const response = await fetch('/api/predictions/stats', {
+      cache: 'no-store'
+    });
+
     if (!response.ok) throw new Error('Statistika alınmadı');
 
     const data = await response.json();
@@ -161,7 +167,7 @@ async function loadPredictionStats() {
       </p>
     `;
   } catch (error) {
-    console.error(error);
+    console.error('Statistika xətası:', error);
     statsBox.innerHTML = '<div class="empty">Statistika yüklənmədi. Yenidən cəhd et.</div>';
   }
 }
@@ -169,10 +175,11 @@ async function loadPredictionStats() {
 async function loadPredictionHistory() {
   if (!historyBox) return;
 
-  historyBox.innerHTML = '<div class="empty">Proqnoz tarixçəsi yüklənir…</div>';
-
   try {
-    const response = await fetch('/api/predictions/history', { cache: 'no-store' });
+    const response = await fetch('/api/predictions/history', {
+      cache: 'no-store'
+    });
+
     if (!response.ok) throw new Error('Tarixçə alınmadı');
 
     const data = await response.json();
@@ -187,18 +194,53 @@ async function loadPredictionHistory() {
 
     historyBox.innerHTML = predictions.map(loadHistoryCard).join('');
   } catch (error) {
-    console.error(error);
+    console.error('Tarixçə xətası:', error);
     historyBox.innerHTML = '<div class="empty">Proqnoz tarixçəsi yüklənmədi.</div>';
   }
 }
 
 async function refreshPredictionData() {
-  await loadPredictionStats();
-  await loadPredictionHistory();
+  if (refreshInProgress) return;
+
+  refreshInProgress = true;
+
+  if (statsRefresh) {
+    statsRefresh.disabled = true;
+    statsRefresh.style.opacity = '0.6';
+  }
+
+  try {
+    await loadPredictionStats();
+    await loadPredictionHistory();
+  } finally {
+    refreshInProgress = false;
+
+    if (statsRefresh) {
+      statsRefresh.disabled = false;
+      statsRefresh.style.opacity = '1';
+    }
+  }
+}
+
+function startAutoRefresh() {
+  if (refreshTimer) clearInterval(refreshTimer);
+
+  refreshTimer = setInterval(() => {
+    if (!document.hidden) {
+      refreshPredictionData();
+    }
+  }, 60000);
 }
 
 if (statsRefresh) {
   statsRefresh.addEventListener('click', refreshPredictionData);
 }
 
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) {
+    refreshPredictionData();
+  }
+});
+
 refreshPredictionData();
+startAutoRefresh();
