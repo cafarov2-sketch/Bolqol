@@ -33,6 +33,45 @@ function isLive(match) {
   );
 }
 
+function teamHTML(team, side) {
+  const name = team?.name || 'Komanda';
+  const logo = team?.logo || '';
+  const initials = name.trim().slice(0, 2).toUpperCase();
+
+  const image = logo
+    ? `<img src="${esc(logo)}"
+        alt="${esc(name)}"
+        style="width:30px;height:30px;object-fit:contain;flex-shrink:0;"
+        onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">`
+    : '';
+
+  return `
+    <div class="team-line" style="
+      display:flex;
+      align-items:center;
+      gap:8px;
+      justify-content:${side === 'home' ? 'flex-start' : 'flex-end'};
+    ">
+      ${side === 'home' ? image : ''}
+      <span class="team-fallback" style="
+        width:30px;
+        height:30px;
+        border-radius:50%;
+        background:#e9eef5;
+        color:#1769e0;
+        align-items:center;
+        justify-content:center;
+        font-size:11px;
+        font-weight:900;
+        flex-shrink:0;
+        display:${logo ? 'none' : 'flex'};
+      ">${esc(initials)}</span>
+      <span>${esc(name)}</span>
+      ${side === 'away' ? image : ''}
+    </div>
+  `;
+}
+
 function renderMatch(x) {
   const f = x.fixture || {};
   const t = x.teams || {};
@@ -51,7 +90,9 @@ function renderMatch(x) {
 
   return `
     <article class="match">
-      <div class="team">${esc(t.home?.name)}</div>
+      <div class="team">
+        ${teamHTML(t.home, 'home')}
+      </div>
 
       <div class="score">
         ${g.home ?? '-'} : ${g.away ?? '-'}
@@ -59,7 +100,7 @@ function renderMatch(x) {
       </div>
 
       <div class="team">
-        ${esc(t.away?.name)}
+        ${teamHTML(t.away, 'away')}
         <div class="meta">
           ${f.date ? new Date(f.date).toLocaleTimeString('az-AZ', {
             hour: '2-digit',
@@ -120,7 +161,8 @@ function renderMatches(data) {
     const country = matches[0]?.league?.country || '';
 
     const flagHTML = flag
-      ? `<img src="${esc(flag)}" alt="${esc(country)}" style="width:22px;height:16px;object-fit:cover;border-radius:3px;vertical-align:middle;margin-right:8px;">`
+      ? `<img src="${esc(flag)}" alt="${esc(country)}"
+          style="width:22px;height:16px;object-fit:cover;border-radius:3px;vertical-align:middle;margin-right:8px;">`
       : '';
 
     const id = `league-${index}`;
