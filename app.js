@@ -22,6 +22,86 @@ function esc(s) {
   }[c]));
 }
 
+function renderMatches(data) {
+  if (!data.length) {
+    matchesEl.innerHTML =
+      '<div class="empty">Bu tarix üçün oyun tapılmadı.</div>';
+    return;
+  }
+
+  const groups = new Map();
+
+  data.forEach(match => {
+    const league = match.league?.name || 'Digər oyunlar';
+
+    if (!groups.has(league)) {
+      groups.set(league, []);
+    }
+
+    groups.get(league).push(match);
+  });
+
+  const sortedGroups = [...groups.entries()]
+    .sort((a, b) => a[0].localeCompare(b[0]));
+
+  matchesEl.innerHTML = sortedGroups.map(([league, matches]) => `
+    <section class="league-group">
+      <div class="league-title">
+        <span>${esc(league)}</span>
+        <span class="league-count">${matches.length} oyun</span>
+      </div>
+
+      <div class="league-matches">
+        ${matches.map(x => {
+          const f = x.fixture || {};
+          const t = x.teams || {};
+          const g = x.goals || {};
+
+          const short = String(f.status?.short || '').toUpperCase();
+          const long = String(f.status?.long || '');
+
+          const live =
+            ['1H', 'HT', '2H', 'ET', 'P', 'LIVE'].includes(short) ||
+            /live|in play|1st half|2nd half|first half|second half|extra time/i.test(long);
+
+          const minute = f.status?.minute;
+
+          let gameStatus = esc(long);
+
+          if (live) {
+            gameStatus = minute !== null && minute !== undefined
+              ? `${esc(minute)}' · 🔴 CANLI`
+              : '🔴 CANLI';
+          }
+
+          return `
+            <article class="match">
+              <div class="team">
+                ${esc(t.home?.name)}
+              </div>
+
+              <div class="score">
+                ${g.home ?? '-'} : ${g.away ?? '-'}
+                <div class="meta">${gameStatus}</div>
+              </div>
+
+              <div class="team">
+                ${esc(t.away?.name)}
+                <div class="meta">
+                  ${f.date ? new Date(f.date).toLocaleTimeString('az-AZ', {
+                    hour: '2-digit',
+                    minute: '2-digit'
+                  }) : ''}
+                </div>
+              </div>
+            </article>
+          `;
+        }).join('')}
+      </div>
+    </section>
+  `).join('');
+}
+
 async function load() {
   if (isLoading) return;
   isLoading = true;
@@ -37,58 +117,7 @@ async function load() {
       throw new Error(data.error || 'API bağlantısı alınmadı');
     }
 
-    if (!data.length) {
-      matchesEl.innerHTML =
-        '<div class="empty">Bu tarix üçün oyun tapılmadı.</div>';
-    } else {
-      matchesEl.innerHTML = data.map(x => {
-        const f = x.fixture || {};
-        const t = x.teams || {};
-        const g = x.goals || {};
-        const l = x.league || {};
-
-        const short = String(f.status?.short || '').toUpperCase();
-        const long = String(f.status?.long || '');
-
-        const live =
-          ['1H', 'HT', '2H', 'ET', 'P', 'LIVE'].includes(short) ||
-          /live|in play|1st half|2nd half|first half|second half|extra time/i.test(long);
-
-        const minute = f.status?.minute;
-
-        let gameStatus = esc(long);
-
-        if (live) {
-          gameStatus = minute !== null && minute !== undefined
-            ? `${esc(minute)}' · 🔴 CANLI`
-            : '🔴 CANLI';
-        }
-
-        return `
-          <article class="match">
-            <div class="team">
-              ${esc(t.home?.name)}
-              <div class="meta">${esc(l.name || '')}</div>
-            </div>
-
-            <div class="score">
-              ${g.home ?? '-'} : ${g.away ?? '-'}
-              <div class="meta">${gameStatus}</div>
-            </div>
-
-            <div class="team">
-              ${esc(t.away?.name)}
-              <div class="meta">
-                ${f.date ? new Date(f.date).toLocaleTimeString('az-AZ', {
-                  hour: '2-digit',
-                  minute: '2-digit'
-                }) : ''}
-              </div>
-            </div>
-          </article>
-        `;
-      }).join('');
-    }
+    renderMatches(data);
 
     statusEl.textContent =
       `${data.length} oyun tapıldı · Son yenilənmə: ${new Date().toLocaleTimeString('az-AZ')}`;
