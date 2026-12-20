@@ -388,3 +388,100 @@ footer {
     font-size: 11px;
   }
 }
+/* BOLQOL KART VE BAYRAQ OLCHU DUZELISHI */
+
+.match-card {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px 14px;
+  border-radius: 12px;
+}
+
+.match-content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 10px;
+}
+
+.match-teams {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.team {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: 14px;
+}
+
+.team span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.team-logo {
+  width: 23px !important;
+  height: 23px !important;
+  max-width: 23px !important;
+  max-height: 23px !important;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.match-score {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  text-align: center;
+  font-size: 16px;
+  min-width: 22px;
+}
+
+.match-status {
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.match-league {
+  font-size: 11px;
+  margin-bottom: 9px;
+}
+
+.match-more {
+  font-size: 11px;
+  margin-top: 8px;
+}
+
+.league-title {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.league-title span {
+  font-size: 13px;
+}
+
+.details-score .team-logo {
+  width: 32px !important;
+  height: 32px !important;
+}
+
+@media (max-width: 380px) {
+  .match-content {
+    gap: 6px;
+  }
+
+  .team {
+    font-size: 12px;
+  }
+
+  .match-score {
+    font-size: 14px;
+  }
+}
