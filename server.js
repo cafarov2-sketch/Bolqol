@@ -77,6 +77,8 @@ function convertMatch(match) {
   const minute = activePeriod?.minutes ?? null;
   const seconds = activePeriod?.seconds ?? null;
 
+  const country = match.league?.country || {};
+
   return {
     fixture: {
       id: match.id,
@@ -97,7 +99,9 @@ function convertMatch(match) {
       away: getScore('away')
     },
     league: {
-      name: match.league?.name || ''
+      name: match.league?.name || '',
+      country: country.name || '',
+      flag: country.image_path || ''
     }
   };
 }
@@ -114,7 +118,7 @@ app.get('/api/fixtures', async (req, res) => {
     }
 
     const matches = await sportmonks(
-      `/fixtures/date/${date}?include=participants;scores;state;league;periods`
+      `/fixtures/date/${date}?include=participants;scores;state;league.country;periods`
     );
 
     const result = matches.map(convertMatch);
