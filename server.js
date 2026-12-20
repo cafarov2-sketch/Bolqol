@@ -664,74 +664,88 @@ app.post('/api/predictions', async (req, res) => {
 
 /* BITMIS OYUNLARIN NETICELERINI YOХLA */
 
+let settlementInProgress = false;
+
 async function settleFinishedPredictions() {
-  if (!supabase) return;
+  if (!supabase || settlementInProgress) return;
 
-  const { data: pending, error } = await supabase
-    .from('predictions')
-    .select('*')
-    .eq('settled', false)
-    .lt('kickoff', new Date().toISOString())
-    .order('kickoff', { ascending: true })
-    .limit(30);
+  settlementInProgress = true;
 
-  if (error) throw error;
+  try {
+    const { data: pending, error } = await supabase
+      .from('predictions')
+      .select('*')
+      .eq('settled', false)
+      .lt('kickoff', new Date().toISOString())
+      .order('kickoff', { ascending: true })
+      .limit(30);
 
-  for (const prediction of pending || []) {
-    try {
-      const match = await sportmonks(
-        `/fixtures/${prediction.fixture_id}`,
-        {
-          include: 'participants;scores;state'
+    if (error) throw error;
+
+    for (const prediction of pending || []) {
+      try {
+        const match = await sportmonks(
+          `/fixtures/${prediction.fixture_id}`,
+          {
+            include: 'participants;scores;state'
+          }
+        );
+
+        if (!match || !match.id) continue;
+
+        const state = match.state || {};
+        const stateText = [
+          state.name,
+          state.developer_name,
+          state.short_name,
+          state.code
+        ].filter(Boolean).join(' ').toLowerCase();
+
+        const finished =
+          /finished|full.?time|complete|ended|\bft\b/.test(stateText);
+
+        if (!finished) continue;
+
+        const converted = convertMatch(match);
+        const homeScore = converted.goals.home;
+        const awayScore = converted.goals.away;
+
+        if (
+          homeScore === null ||
+          awayScore === null ||
+          !Number.isFinite(Number(homeScore)) ||
+          !Number.isFinite(Number(awayScore))
+        ) continue;
+
+        const { error: updateError } = await supabase
+          .from('predictions')
+          .update({
+            actual_home_goals: Number(homeScore),
+            actual_away_goals: Number(awayScore),
+            settled: true
+          })
+          .eq('id', prediction.id)
+          .eq('settled', false);
+
+        if (updateError) {
+          console.error('SETTLE UPDATE ERROR:', updateError.message);
+        } else {
+          console.log(
+            'PREDICTION SETTLED:',
+            prediction.fixture_id,
+            `${homeScore}-${awayScore}`
+          );
         }
-      );
-
-      if (!match || !match.id) continue;
-
-      const state = match.state || {};
-      const stateText = [
-        state.name,
-        state.developer_name,
-        state.short_name,
-        state.code
-      ].filter(Boolean).join(' ').toLowerCase();
-
-      const finished =
-        /finished|full.?time|complete|ended|\bft\b/.test(stateText);
-
-      if (!finished) continue;
-
-      const converted = convertMatch(match);
-      const homeScore = converted.goals.home;
-      const awayScore = converted.goals.away;
-
-      if (
-        homeScore === null ||
-        awayScore === null ||
-        !Number.isFinite(Number(homeScore)) ||
-        !Number.isFinite(Number(awayScore))
-      ) continue;
-
-      const { error: updateError } = await supabase
-        .from('predictions')
-        .update({
-          actual_home_goals: Number(homeScore),
-          actual_away_goals: Number(awayScore),
-          settled: true
-        })
-        .eq('id', prediction.id)
-        .eq('settled', false);
-
-      if (updateError) {
-        console.error('SETTLE UPDATE ERROR:', updateError.message);
+      } catch (error) {
+        console.error(
+          'SETTLE MATCH ERROR:',
+          prediction.fixture_id,
+          error.message
+        );
       }
-    } catch (error) {
-      console.error(
-        'SETTLE MATCH ERROR:',
-        prediction.fixture_id,
-        error.message
-      );
     }
+  } finally {
+    settlementInProgress = false;
   }
 }
 
@@ -851,4 +865,18 @@ app.get('/api/predictions/history', async (req, res) => {
 
 app.listen(PORT, () => {
   console.log(`BOLQOL listening on port ${PORT}`);
+
+  // Server acildiqdan 15 saniye sonra ilk yoxlama
+  setTimeout(() => {
+    settleFinishedPredictions().catch(error => {
+      console.error('AUTO SETTLEMENT ERROR:', error.message);
+    });
+  }, 15000);
+
+  // Her 5 deqiqeden bir avtomatik yoxlama
+  setInterval(() => {
+    settleFinishedPredictions().catch(error => {
+      console.error('AUTO SETTLEMENT ERROR:', error.message);
+    });
+  }, 5 * 60 * 1000);
 });
