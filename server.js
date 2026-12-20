@@ -9,13 +9,17 @@ const API_BASE = 'https://api.sportmonks.com/v3/football';
 
 app.use(express.static(__dirname));
 
-async function sportmonks(endpoint) {
+async function sportmonks(endpoint, params = {}) {
   if (!API_TOKEN) {
     throw new Error('SPORTMONKS_API_KEY tapilmadi.');
   }
 
   const url = new URL(`${API_BASE}${endpoint}`);
   url.searchParams.set('api_token', API_TOKEN);
+
+  Object.entries(params).forEach(([key, value]) => {
+    url.searchParams.set(key, value);
+  });
 
   const response = await fetch(url);
   const data = await response.json();
@@ -53,6 +57,13 @@ function convertMatch(match) {
   const scores = match.scores || [];
 
   function getScore(side) {
+    const current = scores.find(
+      s => s.description === 'CURRENT' &&
+        s.score?.participant === side
+    );
+
+    if (current) return current.score?.goals ?? null;
+
     const item = scores.find(
       s => s.score?.participant === side
     );
@@ -72,10 +83,7 @@ function convertMatch(match) {
   }
 
   const periods = match.periods || [];
-  const activePeriod = periods.find(
-    p => p.ticking === true
-  );
-
+  const activePeriod = periods.find(p => p.ticking === true);
   const country = match.league?.country || {};
 
   return {
@@ -89,7 +97,6 @@ function convertMatch(match) {
         seconds: activePeriod?.seconds ?? null
       }
     },
-
     teams: {
       home: {
         id: home?.id ?? null,
@@ -102,12 +109,10 @@ function convertMatch(match) {
         logo: away?.image_path || ''
       }
     },
-
     goals: {
       home: getScore('home'),
       away: getScore('away')
     },
-
     league: {
       id: match.league?.id ?? null,
       name: match.league?.name || '',
@@ -131,7 +136,10 @@ app.get('/api/fixtures', async (req, res) => {
     }
 
     const matches = await sportmonks(
-      `/fixtures/date/${date}?include=participants;scores;state;league.country;periods`
+      `/fixtures/date/${date}`,
+      {
+        include: 'participants;scores;state;league.country;periods'
+      }
     );
 
     res.set('Cache-Control', 'public, max-age=10');
@@ -139,10 +147,7 @@ app.get('/api/fixtures', async (req, res) => {
 
   } catch (error) {
     console.error('FIXTURES ERROR:', error.message);
-
-    res.status(503).json({
-      error: error.message
-    });
+    res.status(503).json({ error: error.message });
   }
 });
 
@@ -158,9 +163,9 @@ app.get('/api/match/:id', async (req, res) => {
       });
     }
 
-    const match = await sportmonks(
-      `/fixtures/${id}?include=participants;scores;state;league.country;periods;statistics.type;events.type`
-    );
+    const match = await sportmonks(`/fixtures/${id}`, {
+      include: 'participants;scores;state;league.country;periods;statistics.type;events.type'
+    });
 
     if (!match || !match.id) {
       return res.status(404).json({
@@ -202,10 +207,111 @@ app.get('/api/match/:id', async (req, res) => {
 
   } catch (error) {
     console.error('MATCH ERROR:', error.message);
+    res.status(503).json({ error: error.message });
+  }
+});
 
-    res.status(503).json({
-      error: error.message
+/* KOMANDANIN SON 5 OYUNU */
+
+const formCache = new Map();
+
+app.get('/api/team-form/:id', async (req, res) => {
+  try {
+    const teamId = Number(req.params.id);
+
+    if (!Number.isInteger(teamId) || teamId <= 0) {
+      return res.status(400).json({
+        error: 'Komanda ID-si yanlisdir.'
+      });
+    }
+
+    const cached = formCache.get(teamId);
+
+    if (cached && Date.now() - cached.time < 600000) {
+      return res.json(cached.data);
+    }
+
+    const end = new Date().toISOString().slice(0, 10);
+
+    const startDate = new Date();
+    startDate.setUTCDate(startDate.getUTCDate() - 180);
+    const start = startDate.toISOString().slice(0, 10);
+
+    const fixtures = await sportmonks(
+      `/fixtures/between/${start}/${end}/${teamId}`,
+      {
+        include: 'participants;scores;league',
+        filters: 'fixtureStates:5',
+        order: 'desc',
+        per_page: 5
+      }
+    );
+
+    const matches = fixtures.map(fixture => {
+      const participants = fixture.participants || [];
+
+      const team = participants.find(
+        p => Number(p.id) === teamId
+      );
+
+      const opponent = participants.find(
+        p => Number(p.id) !== teamId
+      );
+
+      const side = team?.meta?.location;
+      const opponentSide = side === 'home' ? 'away' : 'home';
+
+      function goalsFor(location) {
+        const score = (fixture.scores || []).find(
+          s => s.description === 'CURRENT' &&
+            s.score?.participant === location
+        );
+
+        if (score) return Number(score.score.goals ?? 0);
+
+        const fallback = (fixture.scores || []).find(
+          s => s.score?.participant === location
+        );
+
+        return Number(fallback?.score?.goals ?? 0);
+      }
+
+      const scored = goalsFor(side);
+      const conceded = goalsFor(opponentSide);
+
+      const result = scored > conceded
+        ? 'W'
+        : scored < conceded ? 'L' : 'D';
+
+      return {
+        date: fixture.starting_at,
+        opponent: opponent?.name || 'Naməlum',
+        opponentLogo: opponent?.image_path || '',
+        score: `${scored}-${conceded}`,
+        result,
+        league: fixture.league?.name || ''
+      };
     });
+
+    const data = {
+      team: fixtures[0]?.participants?.find(
+        p => Number(p.id) === teamId
+      )?.name || 'Komanda',
+      team_id: teamId,
+      matches
+    };
+
+    formCache.set(teamId, {
+      time: Date.now(),
+      data
+    });
+
+    res.set('Cache-Control', 'public, max-age=600');
+    res.json(data);
+
+  } catch (error) {
+    console.error('TEAM FORM ERROR:', error.message);
+    res.status(503).json({ error: error.message });
   }
 });
 
@@ -222,7 +328,10 @@ app.get('/api/standings/:seasonId', async (req, res) => {
     }
 
     const rows = await sportmonks(
-      `/standings/seasons/${seasonId}?include=participant;details.type;form`
+      `/standings/seasons/${seasonId}`,
+      {
+        include: 'participant;details.type;form'
+      }
     );
 
     const standings = rows.map(row => ({
@@ -243,10 +352,7 @@ app.get('/api/standings/:seasonId', async (req, res) => {
 
   } catch (error) {
     console.error('STANDINGS ERROR:', error.message);
-
-    res.status(503).json({
-      error: error.message
-    });
+    res.status(503).json({ error: error.message });
   }
 });
 
