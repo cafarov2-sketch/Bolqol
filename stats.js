@@ -5,6 +5,7 @@ const historyBox = document.getElementById('prediction-history-content');
 
 let refreshInProgress = false;
 let refreshTimer = null;
+let analyticsPeriod = 7;
 
 function statCard(title, value, subtitle) {
   return `
@@ -19,7 +20,7 @@ function statCard(title, value, subtitle) {
 function accuracyCard(title, data, total) {
   const correct = Number(data?.correct || 0);
   const accuracy = Number(data?.accuracy || 0);
-  const wrong = Math.max(0, total - correct);
+  const wrong = Number(data?.wrong ?? Math.max(0, total - correct));
 
   return `
     <div style="background:#18242d;border:1px solid #293944;border-radius:12px;padding:18px">
@@ -133,6 +134,103 @@ function loadHistoryCard(item) {
   `;
 }
 
+function bestTypeLabel(value) {
+  if (!value) return 'Hələ müəyyən edilməyib';
+
+  const raw = typeof value === 'object'
+    ? value.name || value.type || value.label || ''
+    : value;
+
+  const labels = {
+    result: '1X2',
+    '1x2': '1X2',
+    over25: '2.5 üst/alt',
+    over_25: '2.5 üst/alt',
+    btts: 'Hər iki komanda qol',
+    'Hər iki komanda qol': 'Hər iki komanda qol'
+  };
+
+  return labels[String(raw).toLowerCase()] || String(raw);
+}
+
+function renderDailyChart(daily) {
+  if (!Array.isArray(daily) || !daily.length) {
+    return '<p style="color:#9aaab5">Qrafik üçün məlumat yoxdur.</p>';
+  }
+
+  return daily.map(day => {
+    const accuracy = Math.max(0, Math.min(100, Number(day.accuracy || 0)));
+    const total = Number(day.total || 0);
+    const correct = Number(day.correct || 0);
+
+    const date = new Date(day.date + 'T00:00:00').toLocaleDateString('az-AZ', {
+      day: '2-digit',
+      month: '2-digit'
+    });
+
+    return `
+      <div style="display:grid;grid-template-columns:48px 1fr 75px;align-items:center;gap:10px;margin:12px 0">
+        <span style="color:#aab8c2;font-size:12px">${date}</span>
+        <div style="height:12px;background:#30404b;border-radius:10px;overflow:hidden">
+          <div style="height:100%;width:${accuracy}%;background:#42d392;border-radius:10px"></div>
+        </div>
+        <span style="color:#dce5eb;font-size:12px;text-align:right">${accuracy.toFixed(0)}% (${correct}/${total})</span>
+      </div>
+    `;
+  }).join('');
+}
+
+async function loadAnalytics() {
+  if (!statsBox) return;
+
+  const response = await fetch(`/api/predictions/analytics?days=${analyticsPeriod}`, {
+    cache: 'no-store'
+  });
+
+  if (!response.ok) throw new Error('Analitika yüklənmədi');
+
+  const data = await response.json();
+  if (!data.ok) throw new Error(data.error || 'Analitika xətası');
+
+  const total = Number(data.total || 0);
+
+  statsBox.innerHTML += `
+    <div style="margin-top:28px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px">
+        <h3 style="color:#fff;margin:0;font-size:19px">Ətraflı statistika</h3>
+        <div style="display:flex;gap:8px">
+          <button type="button" data-period="7" style="padding:9px 16px;border:1px solid ${analyticsPeriod === 7 ? '#42d392' : '#40515e'};background:${analyticsPeriod === 7 ? '#245c49' : '#18242d'};color:#fff;border-radius:8px;cursor:pointer">7 gün</button>
+          <button type="button" data-period="30" style="padding:9px 16px;border:1px solid ${analyticsPeriod === 30 ? '#42d392' : '#40515e'};background:${analyticsPeriod === 30 ? '#245c49' : '#18242d'};color:#fff;border-radius:8px;cursor:pointer">30 gün</button>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px;margin-bottom:14px">
+        ${statCard('Dövr üzrə oyun', total, `${analyticsPeriod} günlük statistika`)}
+        ${statCard('Ən uğurlu növ', escapeHTML(bestTypeLabel(data.bestType)), 'Dəqiqliyə görə')}
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px">
+        ${accuracyCard('1X2 dəqiqliyi', data.result, total)}
+        ${accuracyCard('2.5 üst/alt dəqiqliyi', data.over25, total)}
+        ${accuracyCard('Hər iki komanda qol', data.btts, total)}
+      </div>
+
+      <div style="background:#18242d;border:1px solid #293944;border-radius:12px;padding:18px;margin-top:16px">
+        <h3 style="color:#fff;font-size:16px;margin:0 0 18px">Günlər üzrə dəqiqlik</h3>
+        ${renderDailyChart(data.daily)}
+        <p style="color:#9aaab5;font-size:11px;margin:16px 0 0">
+          Qrafikdə düzgün proqnozların ümumi proqnozlara nisbəti göstərilir.
+        </p>
+      </div>
+    </div>
+  `;
+
+  const note = document.createElement('p');
+  note.style.cssText = 'color:#9aaab5;font-size:12px;margin-top:12px';
+  note.textContent = 'Dəqiqlik yalnız nəticəsi müəyyənləşdirilmiş oyunlar əsasında hesablanır.';
+  statsBox.appendChild(note);
+}
+
 async function loadPredictionStats() {
   if (!statsBox) return;
 
@@ -161,11 +259,14 @@ async function loadPredictionStats() {
         ${accuracyCard('2.5 üst/alt dəqiqliyi', data.over25, total)}
         ${accuracyCard('Hər iki komanda qol vuracaq', data.btts, total)}
       </div>
-
-      <p style="color:#9aaab5;font-size:12px">
-        Dəqiqlik yalnız nəticəsi müəyyənləşdirilmiş oyunlar əsasında hesablanır.
-      </p>
     `;
+
+    try {
+      await loadAnalytics();
+    } catch (error) {
+      console.error('Analitika xətası:', error);
+      statsBox.innerHTML += '<p style="color:#ff6b6b">Ətraflı statistika yüklənmədi.</p>';
+    }
   } catch (error) {
     console.error('Statistika xətası:', error);
     statsBox.innerHTML = '<div class="empty">Statistika yüklənmədi. Yenidən cəhd et.</div>';
@@ -220,6 +321,19 @@ async function refreshPredictionData() {
       statsRefresh.style.opacity = '1';
     }
   }
+}
+
+if (statsBox) {
+  statsBox.addEventListener('click', event => {
+    const button = event.target.closest('[data-period]');
+    if (!button) return;
+
+    const period = Number(button.dataset.period);
+    if (![7, 30].includes(period) || period === analyticsPeriod) return;
+
+    analyticsPeriod = period;
+    refreshPredictionData();
+  });
 }
 
 function startAutoRefresh() {
