@@ -1,6 +1,7 @@
 
 const statsBox = document.getElementById('prediction-stats-content');
 const statsRefresh = document.getElementById('refresh-prediction-stats');
+const historyBox = document.getElementById('prediction-history-content');
 
 function statCard(title, value, subtitle) {
   return `
@@ -20,9 +21,7 @@ function accuracyCard(title, data, total) {
   return `
     <div style="background:#18242d;border:1px solid #293944;border-radius:12px;padding:18px">
       <div style="font-size:15px;color:#dce5eb;font-weight:700">${title}</div>
-      <div style="font-size:30px;font-weight:800;color:#42d392;margin:12px 0">
-        ${accuracy.toFixed(1)}%
-      </div>
+      <div style="font-size:30px;font-weight:800;color:#42d392;margin:12px 0">${accuracy.toFixed(1)}%</div>
       <div style="height:7px;background:#30404b;border-radius:10px;overflow:hidden">
         <div style="width:${Math.max(0,Math.min(100,accuracy))}%;height:100%;background:#42d392"></div>
       </div>
@@ -44,36 +43,89 @@ function escapeHTML(value) {
   })[char]);
 }
 
-function outcomeLabel(value) {
-  return value === '1' ? '1 (Ev sahibi)' :
-         value === 'X' ? 'X (Heç-heçə)' :
-         value === '2' ? '2 (Qonaq)' : '—';
+function outcomeLabel(predicted, actual) {
+  if (actual === null || actual === undefined) return 'Gözləyir';
+  return predicted === actual ? 'Düzgün' : 'Səhv';
 }
 
-function compareResult(prediction, home, away) {
-  if (home == null || away == null) return null;
-  const actual = home > away ? '1' : home < away ? '2' : 'X';
-  return prediction === actual;
+function resultLabel(result) {
+  return result === '1' ? 'Ev sahibi qalib' :
+         result === 'X' ? 'Heç-heçə' :
+         result === '2' ? 'Qonaq qalib' : 'Naməlum';
 }
 
-function compareOver(prediction, home, away) {
-  if (home == null || away == null) return null;
-  return prediction === (home + away > 2);
-}
+function loadHistoryCard(item) {
+  const hasScore = item.actual_home_goals !== null &&
+                   item.actual_away_goals !== null;
 
-function compareBTTS(prediction, home, away) {
-  if (home == null || away == null) return null;
-  return prediction === (home > 0 && away > 0);
-}
+  const actualResult = hasScore
+    ? item.actual_home_goals > item.actual_away_goals ? '1'
+      : item.actual_home_goals < item.actual_away_goals ? '2' : 'X'
+    : null;
 
-function resultBadge(value) {
-  if (value === null) {
-    return '<span style="color:#e5b95c">Gözləyir</span>';
-  }
+  const actualOver = hasScore
+    ? item.actual_home_goals + item.actual_away_goals > 2
+    : null;
 
-  return value
-    ? '<span style="color:#42d392;font-weight:700">Düzgün ✓</span>'
-    : '<span style="color:#ff7777;font-weight:700">Səhv ✕</span>';
+  const actualBTTS = hasScore
+    ? item.actual_home_goals > 0 && item.actual_away_goals > 0
+    : null;
+
+  const resultStatus = outcomeLabel(item.predicted_result, actualResult);
+  const overStatus = outcomeLabel(item.predicted_over_25, actualOver);
+  const bttsStatus = outcomeLabel(item.predicted_btts, actualBTTS);
+
+  const date = new Date(item.kickoff).toLocaleString('az-AZ', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit'
+  });
+
+  const statusColor = status =>
+    status === 'Düzgün' ? '#42d392' :
+    status === 'Səhv' ? '#ff6b6b' : '#e8b85b';
+
+  return `
+    <div style="background:#18242d;border:1px solid #293944;border-radius:12px;padding:16px;margin-bottom:12px">
+      <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:#9aaab5;font-size:12px">
+        <span>${escapeHTML(date)}</span>
+        <span>${hasScore ? 'Matç bitib' : 'Nəticə gözlənilir'}</span>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin:14px 0">
+        <strong style="color:#fff">${escapeHTML(item.home_team)}</strong>
+        <strong style="font-size:20px;color:#fff">
+          ${hasScore
+            ? `${item.actual_home_goals} : ${item.actual_away_goals}`
+            : `${Number(item.predicted_home_goals).toFixed(1)} : ${Number(item.predicted_away_goals).toFixed(1)}`
+          }
+        </strong>
+        <strong style="color:#fff;text-align:right">${escapeHTML(item.away_team)}</strong>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px">
+        <div style="background:#101820;padding:10px;border-radius:8px">
+          <div style="font-size:12px;color:#aab8c2">1X2 proqnozu</div>
+          <strong style="color:#fff">${resultLabel(item.predicted_result)}</strong>
+          <div style="color:${statusColor(resultStatus)};font-size:12px;margin-top:5px">${resultStatus}</div>
+        </div>
+
+        <div style="background:#101820;padding:10px;border-radius:8px">
+          <div style="font-size:12px;color:#aab8c2">2.5 qol</div>
+          <strong style="color:#fff">${item.predicted_over_25 ? 'Üst' : 'Alt'}</strong>
+          <div style="color:${statusColor(overStatus)};font-size:12px;margin-top:5px">${overStatus}</div>
+        </div>
+
+        <div style="background:#101820;padding:10px;border-radius:8px">
+          <div style="font-size:12px;color:#aab8c2">Hər iki komanda qol</div>
+          <strong style="color:#fff">${item.predicted_btts ? 'Bəli' : 'Xeyr'}</strong>
+          <div style="color:${statusColor(bttsStatus)};font-size:12px;margin-top:5px">${bttsStatus}</div>
+        </div>
+      </div>
+    </div>
+  `;
 }
 
 async function loadPredictionStats() {
@@ -82,10 +134,7 @@ async function loadPredictionStats() {
   statsBox.innerHTML = '<div class="empty">Statistika yüklənir…</div>';
 
   try {
-    const response = await fetch('/api/predictions/stats', {
-      cache: 'no-store'
-    });
-
+    const response = await fetch('/api/predictions/stats', { cache: 'no-store' });
     if (!response.ok) throw new Error('Statistika alınmadı');
 
     const data = await response.json();
@@ -93,11 +142,10 @@ async function loadPredictionStats() {
 
     const total = Number(data.total || 0);
     const pending = Number(data.pending || 0);
-    const allPredictions = total + pending;
 
     statsBox.innerHTML = `
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px;margin:22px 0">
-        ${statCard('Ümumi proqnoz', allPredictions, 'Bütün qeydə alınmış oyunlar')}
+        ${statCard('Ümumi proqnoz', total + pending, 'Bütün qeydə alınmış oyunlar')}
         ${statCard('Hesablanmış', total, 'Nəticəsi yoxlanılmış oyunlar')}
         ${statCard('Gözləyən', pending, 'Hələ bitməmiş oyunlar')}
       </div>
@@ -108,27 +156,23 @@ async function loadPredictionStats() {
         ${accuracyCard('Hər iki komanda qol vuracaq', data.btts, total)}
       </div>
 
-      <p style="color:#9aaab5;font-size:12px;margin-top:12px">
+      <p style="color:#9aaab5;font-size:12px">
         Dəqiqlik yalnız nəticəsi müəyyənləşdirilmiş oyunlar əsasında hesablanır.
       </p>
     `;
   } catch (error) {
-    console.error('BOLQOL statistikası:', error);
+    console.error(error);
     statsBox.innerHTML = '<div class="empty">Statistika yüklənmədi. Yenidən cəhd et.</div>';
   }
 }
 
 async function loadPredictionHistory() {
-  const box = document.getElementById('prediction-history-content');
-  if (!box) return;
+  if (!historyBox) return;
 
-  box.innerHTML = '<div class="empty">Proqnoz tarixçəsi yüklənir…</div>';
+  historyBox.innerHTML = '<div class="empty">Proqnoz tarixçəsi yüklənir…</div>';
 
   try {
-    const response = await fetch('/api/predictions/history', {
-      cache: 'no-store'
-    });
-
+    const response = await fetch('/api/predictions/history', { cache: 'no-store' });
     if (!response.ok) throw new Error('Tarixçə alınmadı');
 
     const data = await response.json();
@@ -137,104 +181,24 @@ async function loadPredictionHistory() {
     const predictions = data.predictions || [];
 
     if (!predictions.length) {
-      box.innerHTML = '<div class="empty">Hələ qeydə alınmış proqnoz yoxdur.</div>';
+      historyBox.innerHTML = '<div class="empty">Hələ proqnoz qeydə alınmayıb.</div>';
       return;
     }
 
-    box.innerHTML = predictions.map(item => {
-      const homeGoals = item.actual_home_goals;
-      const awayGoals = item.actual_away_goals;
-      const settled = item.settled === true;
-
-      const resultCheck = settled
-        ? compareResult(item.predicted_result, homeGoals, awayGoals)
-        : null;
-
-      const overCheck = settled
-        ? compareOver(item.predicted_over_25, homeGoals, awayGoals)
-        : null;
-
-      const bttsCheck = settled
-        ? compareBTTS(item.predicted_btts, homeGoals, awayGoals)
-        : null;
-
-      const kickoff = item.kickoff
-        ? new Date(item.kickoff).toLocaleString('az-AZ', {
-            day: '2-digit',
-            month: '2-digit',
-            year: 'numeric',
-            hour: '2-digit',
-            minute: '2-digit'
-          })
-        : 'Tarix göstərilməyib';
-
-      const predictedHome = Number(item.predicted_home_goals);
-      const predictedAway = Number(item.predicted_away_goals);
-
-      return `
-        <article style="background:#18242d;border:1px solid #293944;border-radius:13px;padding:17px;margin-bottom:12px">
-
-          <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:#9aaab5;font-size:12px">
-            <span>${escapeHTML(kickoff)}</span>
-            <span>${settled
-              ? '<span style="color:#42d392">Oyun bitib</span>'
-              : '<span style="color:#e5b95c">Nəticə gözlənilir</span>'}
-            </span>
-          </div>
-
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin:17px 0">
-            <strong style="color:#fff;flex:1">${escapeHTML(item.home_team)}</strong>
-
-            <div style="text-align:center;min-width:90px">
-              <div style="color:#9aaab5;font-size:11px">Proqnoz</div>
-              <strong style="color:#fff;font-size:18px">
-                ${Number.isFinite(predictedHome) ? predictedHome.toFixed(1) : '—'} :
-                ${Number.isFinite(predictedAway) ? predictedAway.toFixed(1) : '—'}
-              </strong>
-
-              <div style="color:#9aaab5;font-size:11px;margin-top:5px">Faktiki</div>
-              <strong style="color:#42d392;font-size:18px">
-                ${settled ? `${homeGoals} : ${awayGoals}` : '— : —'}
-              </strong>
-            </div>
-
-            <strong style="color:#fff;flex:1;text-align:right">${escapeHTML(item.away_team)}</strong>
-          </div>
-
-          <div style="border-top:1px solid #30404b;padding-top:13px;display:grid;gap:9px;font-size:13px">
-
-            <div style="display:flex;justify-content:space-between;gap:8px">
-              <span style="color:#aab8c2">1X2: ${outcomeLabel(item.predicted_result)}</span>
-              ${resultBadge(resultCheck)}
-            </div>
-
-            <div style="display:flex;justify-content:space-between;gap:8px">
-              <span style="color:#aab8c2">2.5 üst/alt: ${item.predicted_over_25 ? 'Üst' : 'Alt'}</span>
-              ${resultBadge(overCheck)}
-            </div>
-
-            <div style="display:flex;justify-content:space-between;gap:8px">
-              <span style="color:#aab8c2">Hər iki komanda qol vuracaq: ${item.predicted_btts ? 'Bəli' : 'Xeyr'}</span>
-              ${resultBadge(bttsCheck)}
-            </div>
-
-          </div>
-        </article>
-      `;
-    }).join('');
-
+    historyBox.innerHTML = predictions.map(loadHistoryCard).join('');
   } catch (error) {
-    console.error('BOLQOL tarixçə:', error);
-    box.innerHTML = '<div class="empty">Proqnoz tarixçəsi yüklənmədi. Yenidən cəhd et.</div>';
+    console.error(error);
+    historyBox.innerHTML = '<div class="empty">Proqnoz tarixçəsi yüklənmədi.</div>';
   }
 }
 
-if (statsRefresh) {
-  statsRefresh.addEventListener('click', async () => {
-    await loadPredictionStats();
-    await loadPredictionHistory();
-  });
+async function refreshPredictionData() {
+  await loadPredictionStats();
+  await loadPredictionHistory();
 }
 
-loadPredictionStats();
-loadPredictionHistory();
+if (statsRefresh) {
+  statsRefresh.addEventListener('click', refreshPredictionData);
+}
+
+refreshPredictionData();
