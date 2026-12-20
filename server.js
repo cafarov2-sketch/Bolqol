@@ -90,14 +90,23 @@ function convertMatch(match) {
         seconds
       }
     },
+
     teams: {
-      home: { name: home?.name || 'Ev sahibi' },
-      away: { name: away?.name || 'Qonaq' }
+      home: {
+        name: home?.name || 'Ev sahibi',
+        logo: home?.image_path || ''
+      },
+      away: {
+        name: away?.name || 'Qonaq',
+        logo: away?.image_path || ''
+      }
     },
+
     goals: {
       home: getScore('home'),
       away: getScore('away')
     },
+
     league: {
       name: match.league?.name || '',
       country: country.name || '',
