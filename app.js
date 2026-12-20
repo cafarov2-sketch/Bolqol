@@ -1,3 +1,4 @@
+
 const matchesBox = document.getElementById('matches');
 const statusBox = document.getElementById('status');
 const refreshButton = document.getElementById('refresh');
@@ -616,7 +617,6 @@ async function savePrediction(prediction, home, away, fixture) {
 
   const kickoffTime = new Date(fixture.date).getTime();
 
-  // Yalnız gələcək oyunlar üçün proqnoz yazılır.
   if (!Number.isFinite(kickoffTime) || kickoffTime <= Date.now()) {
     return;
   }
@@ -627,7 +627,6 @@ async function savePrediction(prediction, home, away, fixture) {
     return;
   }
 
-  // Eyni oyun üçün brauzerdə təkrar sorğunun qarşısını alır.
   if (savedPredictionRequests.has(fixtureId)) {
     return;
   }
@@ -855,107 +854,265 @@ function renderH2H(data, home, away) {
   `;
 }
 
-/* KOMANDA FORMASI + EV/SƏFƏR + PROQNOZ */
+/* KOMANDA FORMASI + EV/SƏFƏR + İZAHLI PROQNOZ */
 
 async function loadTeamForm(home, away, fixture) {
   const box = document.getElementById('team-form-content');
   if (!box) return;
 
   if (!home?.id || !away?.id) {
-    box.innerHTML = '<p>Komanda məlumatı mövcud deyil.</p>';
+    box.innerHTML = '<p>Komanda məlumatları tapılmadı.</p>';
     return;
   }
 
   box.innerHTML = '<p>Komanda statistikaları yüklənir...</p>';
 
   try {
-    const responses = await Promise.all([
-      fetch(`/api/team-form/${home.id}`),
-      fetch(`/api/team-form/${away.id}`),
-      fetch(`/api/team-splits/${home.id}`),
-      fetch(`/api/team-splits/${away.id}`)
-    ]);
+    const urls = [
+      `/api/team-form/${home.id}`,
+      `/api/team-form/${away.id}`,
+      `/api/team-splits/${home.id}`,
+      `/api/team-splits/${away.id}`,
+      `/api/h2h/${home.id}/${away.id}`
+    ];
 
-    if (!responses[0].ok || !responses[1].ok) {
+    const responses = await Promise.all(
+      urls.map(url => fetch(url))
+    );
+
+    const data = await Promise.all(
+      responses.map(async response => {
+        if (!response.ok) return null;
+        return response.json();
+      })
+    );
+
+    const h = data[0];
+    const a = data[1];
+    const homeSplits = data[2];
+    const awaySplits = data[3];
+    const h2hData = data[4];
+
+    if (!h || !a) {
       throw new Error('Komanda forması yüklənmədi');
     }
 
-    const [h, a, homeSplits, awaySplits] = await Promise.all(
-      responses.map(r => r.ok ? r.json() : Promise.resolve(null))
-    );
+    const homeMatches = h.matches || [];
+    const awayMatches = a.matches || [];
+    const h2hMatches = h2hData?.matches || [];
 
-    let h2hData = null;
+    const homeSplit = homeSplits?.home || null;
+    const awaySplit = awaySplits?.away || null;
 
-    try {
-      const response = await fetch(`/api/h2h/${home.id}/${away.id}`);
-      if (response.ok) h2hData = await response.json();
-    } catch (e) {
-      h2hData = null;
-    }
+    const homeGoals = getFormGoals(homeMatches);
+    const awayGoals = getFormGoals(awayMatches);
 
-    const points = data => (data?.matches || []).reduce(
-      (sum, m) => sum + (m.result === 'W' ? 3 : m.result === 'D' ? 1 : 0),
-      0
-    );
-
-    let analysis = 'Komandaların son oyun forması bir-birinə yaxındır.';
-
-    if (points(h) > points(a) + 3) {
-      analysis = `${h.team || home.name} son oyunların nəticələrinə görə daha yaxşı formadadır.`;
-    } else if (points(a) > points(h) + 3) {
-      analysis = `${a.team || away.name} son oyunların nəticələrinə görə daha yaxşı formadadır.`;
-    }
-
-    const prediction = calculatePrediction(
-      h.matches || [],
-      a.matches || [],
-      homeSplits?.home,
-      awaySplits?.away,
-      h2hData?.matches || [],
+    const h2h = getH2HGoalAverages(
+      h2hMatches,
       home.id,
       away.id
     );
 
-    // Hesablanmış proqnozu oyun başlamadan bazaya yaz.
+    const points = matches => (matches || []).reduce(
+      (sum, match) => sum +
+        (match.result === 'W' ? 3 :
+         match.result === 'D' ? 1 : 0),
+      0
+    );
+
+    const homePoints = points(homeMatches);
+    const awayPoints = points(awayMatches);
+
+    const prediction = calculatePrediction(
+      homeMatches,
+      awayMatches,
+      homeSplit,
+      awaySplit,
+      h2hMatches,
+      home.id,
+      away.id
+    );
+
     if (prediction && fixture) {
       savePrediction(prediction, home, away, fixture);
     }
 
+    const explanations = [];
+
+    if (homePoints > awayPoints + 2) {
+      explanations.push(
+        `${home.name} son oyunlarda daha yaxşı nəticə göstərib. Ev sahibi son oyunlardan ${homePoints} xal, qonaq komanda isə ${awayPoints} xal toplayıb.`
+      );
+    } else if (awayPoints > homePoints + 2) {
+      explanations.push(
+        `${away.name} son oyunlarda daha yaxşı nəticə göstərib. Qonaq komanda son oyunlardan ${awayPoints} xal, ev sahibi isə ${homePoints} xal toplayıb.`
+      );
+    } else {
+      explanations.push(
+        `Son oyunların nəticələrinə əsasən komandaların forması yaxındır. ${home.name} ${homePoints}, ${away.name} isə ${awayPoints} xal toplayıb.`
+      );
+    }
+
+    if (homeGoals && awayGoals) {
+      explanations.push(
+        `${home.name} son ${homeGoals.count} oyunda orta hesabla ${homeGoals.scored.toFixed(2)} qol vurub və ${homeGoals.conceded.toFixed(2)} qol buraxıb. ${away.name} son ${awayGoals.count} oyunda orta hesabla ${awayGoals.scored.toFixed(2)} qol vurub və ${awayGoals.conceded.toFixed(2)} qol buraxıb.`
+      );
+    } else {
+      explanations.push(
+        'Komandaların son oyunları üzrə qol statistikası tam deyil.'
+      );
+    }
+
+    if (homeSplit?.played) {
+      explanations.push(
+        `${home.name} öz meydanında ${homeSplit.played} oyun keçirib: ${homeSplit.wins} qələbə, ${homeSplit.draws} heç-heçə və ${homeSplit.losses} məğlubiyyət. Orta vurduğu qol: ${Number(homeSplit.averageScored).toFixed(2)}.`
+      );
+    } else {
+      explanations.push(
+        `${home.name} komandasının ev oyunları üzrə statistik məlumatı kifayət deyil.`
+      );
+    }
+
+    if (awaySplit?.played) {
+      explanations.push(
+        `${away.name} səfərdə ${awaySplit.played} oyun keçirib: ${awaySplit.wins} qələbə, ${awaySplit.draws} heç-heçə və ${awaySplit.losses} məğlubiyyət. Orta vurduğu qol: ${Number(awaySplit.averageScored).toFixed(2)}.`
+      );
+    } else {
+      explanations.push(
+        `${away.name} komandasının səfər oyunları üzrə statistik məlumatı kifayət deyil.`
+      );
+    }
+
+    if (h2h) {
+      explanations.push(
+        `Komandaların ${h2h.count} qarşılıqlı oyununda orta qol göstəricisi ${h2h.home.toFixed(2)} : ${h2h.away.toFixed(2)} olub.`
+      );
+    } else {
+      explanations.push(
+        'Qarşılıqlı oyunlar üzrə kifayət qədər statistik məlumat yoxdur.'
+      );
+    }
+
+    let finalExplanation =
+      'Proqnoz üçün kifayət qədər statistik məlumat yoxdur.';
+
+    if (prediction) {
+      const outcomes = [
+        { label: '1', name: home.name, value: prediction.home },
+        { label: 'X', name: 'Heç-heçə', value: prediction.draw },
+        { label: '2', name: away.name, value: prediction.away }
+      ].sort((x, y) => y.value - x.value);
+
+      finalExplanation =
+        `Ən yüksək ehtimal ${outcomes[0].label} — ${outcomes[0].name} nəticəsinə verilir. Ehtimal: ${outcomes[0].value}%.`;
+
+      explanations.push(
+        `Modelin hesabladığı ən ehtimallı hesab ${prediction.bestScore}-dir. Gözlənilən qollar ${prediction.homeGoals} : ${prediction.awayGoals}-dir.`
+      );
+
+      explanations.push(
+        `2.5 qol üzrə ÜST ehtimalı ${prediction.over25}%, ALT ehtimalı ${prediction.under25}%-dir. Hər iki komandanın qol vurması ehtimalı ${prediction.bttsYes}%-dir.`
+      );
+    }
+
+    const sourceCount = [
+      homeGoals && awayGoals,
+      homeSplit?.played,
+      awaySplit?.played,
+      h2h
+    ].filter(Boolean).length;
+
+    const coverage = sourceCount >= 4
+      ? 'Geniş statistik məlumat'
+      : sourceCount === 3
+        ? 'Yaxşı statistik məlumat'
+        : sourceCount === 2
+          ? 'Məhdud statistik məlumat'
+          : 'Az statistik məlumat';
+
     box.innerHTML = `
       <h3>📊 Son 5 oyun</h3>
+
       ${renderTeamForm(h, home.name)}
       ${renderTeamForm(a, away.name)}
-
-      <div style="padding:14px;background:#edf2f8;border-radius:10px;margin-bottom:14px">
-        <h4>🤖 Avtomatik forma analizi</h4>
-        <p>${esc(analysis)}</p>
-        <small>Analiz son oyunların nəticələrinə əsaslanır.</small>
-      </div>
 
       <h3>🏟️ Ev və səfər statistikası</h3>
 
       ${renderSplitStats(
         `${home.name} — ev oyunları`,
-        homeSplits?.home
+        homeSplit
       )}
 
       ${renderSplitStats(
         `${away.name} — səfər oyunları`,
-        awaySplits?.away
+        awaySplit
       )}
 
-      <div style="padding:14px;background:#fff;border:1px solid #e3e8ef;border-radius:10px;margin-bottom:14px">
+      <div style="
+        padding:14px;
+        background:#fff;
+        border:1px solid #e3e8ef;
+        border-radius:10px;
+        margin-bottom:14px
+      ">
         <h3>⚔️ H2H — Qarşılıqlı oyunlar</h3>
         ${h2hData
           ? renderH2H(h2hData, home, away)
-          : '<p>Qarşılıqlı oyun məlumatı hazırda əldə edilə bilmədi.</p>'}
+          : '<p>Qarşılıqlı oyun məlumatı əldə edilmədi.</p>'}
       </div>
 
       ${renderPrediction(prediction, home.name, away.name)}
+
+      <section style="
+        margin-top:18px;
+        padding:16px;
+        background:#fff;
+        border:1px solid #dce4ee;
+        border-radius:12px;
+      ">
+        <h3>🧠 BOLQOL — İzahlı proqnoz</h3>
+
+        <p style="font-size:13px;color:#64748b">
+          ${coverage} · ${sourceCount}/4 statistik göstərici
+        </p>
+
+        ${explanations.map((item, index) => `
+          <div style="
+            padding:11px 0;
+            border-bottom:1px solid #edf0f4;
+            line-height:1.6;
+          ">
+            <strong>${index + 1}.</strong>
+            ${esc(item)}
+          </div>
+        `).join('')}
+
+        <div style="
+          margin-top:15px;
+          padding:14px;
+          background:#edf4ff;
+          border-radius:9px;
+        ">
+          <strong>Yekun qiymətləndirmə</strong>
+          <p style="margin:8px 0 0">
+            ${esc(finalExplanation)}
+          </p>
+        </div>
+
+        <p style="margin-top:12px;font-size:12px;color:#64748b">
+          Təhlil mövcud statistik məlumatlara əsaslanır.
+          Proqnoz nəticəyə zəmanət vermir.
+        </p>
+      </section>
     `;
+
   } catch (error) {
-    console.error('Komanda statistikası xətası:', error);
-    box.innerHTML = '<p>Komanda statistikalarını hazırda əldə etmək mümkün olmadı.</p>';
+    console.error('İzahlı proqnoz xətası:', error);
+
+    box.innerHTML = `
+      <p>Komanda statistikalarını hazırda əldə etmək mümkün olmadı.</p>
+      <small>Bir qədər sonra yenidən yoxlayın.</small>
+    `;
   }
 }
 
@@ -1001,7 +1158,6 @@ function renderDetails(data) {
     </div>
   `;
 
-  // Oyun ID-si və başlama vaxtı proqnoz funksiyasına ötürülür.
   loadTeamForm(home, away, data.fixture);
 }
 
