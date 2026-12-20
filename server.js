@@ -1,3 +1,4 @@
+
 const express = require('express');
 const path = require('path');
 
@@ -20,7 +21,7 @@ app.get('/api/health', (req, res) => {
 
 async function sportmonks(endpoint) {
   if (!API_TOKEN) {
-    throw new Error('SPORTMONKS_API_KEY tapilmadi. Render Environment yoxlayin.');
+    throw new Error('SPORTMONKS_API_KEY tapilmadi.');
   }
 
   const url = new URL(`${API_BASE}${endpoint}`);
@@ -41,9 +42,11 @@ async function sportmonks(endpoint) {
 
 function convertMatch(match) {
   const participants = match.participants || [];
+
   const home = participants.find(
     p => p.meta?.location === 'home'
   );
+
   const away = participants.find(
     p => p.meta?.location === 'away'
   );
@@ -68,13 +71,21 @@ function convertMatch(match) {
     shortStatus = 'LIVE';
   }
 
+  const periods = match.periods || [];
+  const activePeriod = periods.find(p => p.ticking === true);
+
+  const minute = activePeriod?.minutes ?? null;
+  const seconds = activePeriod?.seconds ?? null;
+
   return {
     fixture: {
       id: match.id,
       date: match.starting_at,
       status: {
         short: shortStatus,
-        long: stateName
+        long: stateName,
+        minute,
+        seconds
       }
     },
     teams: {
@@ -103,12 +114,12 @@ app.get('/api/fixtures', async (req, res) => {
     }
 
     const matches = await sportmonks(
-      `/fixtures/date/${date}?include=participants;scores;state;league`
+      `/fixtures/date/${date}?include=participants;scores;state;league;periods`
     );
 
     const result = matches.map(convertMatch);
 
-    res.set('Cache-Control', 'public, max-age=60');
+    res.set('Cache-Control', 'public, max-age=10');
     res.json(result);
 
   } catch (error) {
