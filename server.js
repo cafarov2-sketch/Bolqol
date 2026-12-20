@@ -1,6 +1,5 @@
 
 const express = require('express');
-const path = require('path');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -315,7 +314,7 @@ app.get('/api/team-form/:id', async (req, res) => {
   }
 });
 
-/* YENI: QARŞILIQLI OYUNLAR - H2H */
+/* QARŞILIQLI OYUNLAR - H2H */
 
 const h2hCache = new Map();
 
@@ -376,6 +375,155 @@ app.get('/api/h2h/:homeId/:awayId', async (req, res) => {
 
   } catch (error) {
     console.error('H2H ERROR:', error.message);
+    res.status(503).json({ error: error.message });
+  }
+});
+
+/* EV VE SEF ER STATISTIKASI */
+
+const splitCache = new Map();
+
+function makeSplitStats(fixtures, teamId, location) {
+  const matches = [];
+
+  fixtures.forEach(fixture => {
+    const participants = fixture.participants || [];
+
+    const team = participants.find(
+      p => Number(p.id) === teamId
+    );
+
+    if (!team || team.meta?.location !== location) return;
+
+    const opponent = participants.find(
+      p => Number(p.id) !== teamId
+    );
+
+    const opponentLocation = location === 'home' ? 'away' : 'home';
+
+    function goalsFor(side) {
+      const current = (fixture.scores || []).find(
+        s => s.description === 'CURRENT' &&
+          s.score?.participant === side
+      );
+
+      if (current) return Number(current.score.goals ?? 0);
+
+      const fallback = (fixture.scores || []).find(
+        s => s.score?.participant === side
+      );
+
+      return Number(fallback?.score?.goals ?? 0);
+    }
+
+    const scored = goalsFor(location);
+    const conceded = goalsFor(opponentLocation);
+
+    const result = scored > conceded
+      ? 'W'
+      : scored < conceded ? 'L' : 'D';
+
+    matches.push({
+      date: fixture.starting_at,
+      opponent: opponent?.name || 'Naməlum',
+      opponentLogo: opponent?.image_path || '',
+      score: `${scored}-${conceded}`,
+      scored,
+      conceded,
+      result,
+      league: fixture.league?.name || ''
+    });
+  });
+
+  const wins = matches.filter(m => m.result === 'W').length;
+  const draws = matches.filter(m => m.result === 'D').length;
+  const losses = matches.filter(m => m.result === 'L').length;
+
+  const goalsScored = matches.reduce((sum, m) => sum + m.scored, 0);
+  const goalsConceded = matches.reduce((sum, m) => sum + m.conceded, 0);
+
+  return {
+    played: matches.length,
+    wins,
+    draws,
+    losses,
+    goalsScored,
+    goalsConceded,
+    averageScored: matches.length
+      ? Number((goalsScored / matches.length).toFixed(2))
+      : 0,
+    averageConceded: matches.length
+      ? Number((goalsConceded / matches.length).toFixed(2))
+      : 0,
+    matches: matches.slice(0, 5)
+  };
+}
+
+app.get('/api/team-splits/:id', async (req, res) => {
+  try {
+    const teamId = Number(req.params.id);
+
+    if (!Number.isInteger(teamId) || teamId <= 0) {
+      return res.status(400).json({
+        error: 'Komanda ID-si yanlisdir.'
+      });
+    }
+
+    const cached = splitCache.get(teamId);
+
+    if (cached && Date.now() - cached.time < 600000) {
+      return res.json(cached.data);
+    }
+
+    const end = new Date().toISOString().slice(0, 10);
+
+    const startDate = new Date();
+    startDate.setUTCDate(startDate.getUTCDate() - 365);
+    const start = startDate.toISOString().slice(0, 10);
+
+    const fixtures = await sportmonks(
+      `/fixtures/between/${start}/${end}/${teamId}`,
+      {
+        include: 'participants;scores;league',
+        filters: 'fixtureStates:5',
+        order: 'desc',
+        per_page: 50
+      }
+    );
+
+    const homeMatches = makeSplitStats(
+      fixtures,
+      teamId,
+      'home'
+    );
+
+    const awayMatches = makeSplitStats(
+      fixtures,
+      teamId,
+      'away'
+    );
+
+    const team = fixtures[0]?.participants?.find(
+      p => Number(p.id) === teamId
+    );
+
+    const data = {
+      team: team?.name || 'Komanda',
+      team_id: teamId,
+      home: homeMatches,
+      away: awayMatches
+    };
+
+    splitCache.set(teamId, {
+      time: Date.now(),
+      data
+    });
+
+    res.set('Cache-Control', 'public, max-age=600');
+    res.json(data);
+
+  } catch (error) {
+    console.error('TEAM SPLITS ERROR:', error.message);
     res.status(503).json({ error: error.message });
   }
 });
