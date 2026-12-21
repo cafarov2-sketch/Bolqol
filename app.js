@@ -71,8 +71,16 @@ function getStatus(match) {
 }
 
 function isLive(match) {
-  const s = String(match.fixture?.status?.short || '').toUpperCase();
-  return ['LIVE', '1H', '2H', 'HT', 'ET', 'P', 'BT'].includes(s);
+  const status = match.fixture?.status || {};
+  const short = String(status.short || '').trim().toUpperCase();
+  const long = String(status.long || '').trim().toLowerCase();
+  const liveCodes = ['LIVE', '1H', '2H', 'HT', 'ET', 'P', 'BT', 'INPLAY', 'IN_PLAY'];
+
+  if (liveCodes.includes(short)) return true;
+
+  // Müxtəlif provayderlərin canlı oyun üçün istifadə etdiyi status adları.
+  const liveWords = /live|in[ -]?play|progress|first half|1st half|second half|2nd half|half[ -]?time|extra[ -]?time|penalt|break time|overtime/i;
+  return liveWords.test(short) || liveWords.test(long);
 }
 
 function isFinished(match) {
