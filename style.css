@@ -1894,3 +1894,16 @@ footer {
 .key-match-card .key-match-open{background:rgba(255,255,255,.48);border-color:rgba(45,60,85,.3)}
 .key-match-card .key-prediction-stats>div{background:rgba(255,255,255,.48)}
 .key-match-card .key-match-teams{border-top-color:rgba(65,80,105,.16);border-bottom-color:rgba(65,80,105,.16)}
+
+
+/* Nümunə palitrası — yumşaq, amma ağ fonda seçilən rənglər */
+.key-match-card.tone-0{background:#d7e7ff;border-color:#a9c9f5}
+.key-match-card.tone-1{background:#d8f0df;border-color:#a8d9b7}
+.key-match-card.tone-2{background:#e8dcff;border-color:#c7b1ef}
+.key-match-card.tone-3{background:#ffebc9;border-color:#e9ca91}
+.key-match-card.tone-4{background:#ffdde2;border-color:#eab0b9}
+.key-match-card.tone-5{background:#d2f0ed;border-color:#9ed5cf}
+.key-match-card.tone-6{background:#e1e6ed;border-color:#b8c2d0}
+.key-match-card.tone-7{background:#f6dced;border-color:#e2b4d1}
+.key-match-card .key-match-open{background:rgba(255,255,255,.62);border-color:rgba(45,60,85,.22)}
+.key-match-card .key-prediction-stats>div{background:rgba(255,255,255,.58)}
