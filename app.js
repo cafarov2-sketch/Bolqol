@@ -185,7 +185,7 @@ function renderKeyMatchPrediction(data, match = {}) {
       <div class="bolqol-analysis bolqol-analysis-unavailable">
         <div class="bolqol-analysis-top">
           <div>
-            <button class="bolqol-about-toggle" type="button" data-toggle-about aria-expanded="false">OYUN HAQQINDA <span>＋</span></button>
+            <span class="bolqol-about-toggle">OYUN HAQQINDA</span>
             <strong class="bolqol-analysis-choice">${status}</strong>
           </div>
           <div class="bolqol-analysis-confidence">
@@ -193,7 +193,7 @@ function renderKeyMatchPrediction(data, match = {}) {
             <span>${isLive(match) || isFinished(match) ? 'cari hesab' : 'oyun hesabı'}</span>
           </div>
         </div>
-        <div class="bolqol-about-content" hidden><p class="key-prediction-explanation">${detail}. Matçın təhlili üçün əlavə statistika gözlənilir.</p></div>
+        <div class="bolqol-about-content"><p class="key-prediction-explanation">${detail}. Matçın təhlili üçün əlavə statistika gözlənilir.</p></div>
       </div>
     `;
   }
@@ -205,10 +205,10 @@ function renderKeyMatchPrediction(data, match = {}) {
       <div class="bolqol-analysis-top">
         <div>
           <span class="bolqol-analysis-kicker">BOLQOL MATÇ TƏHLİLİ</span>
-          <button class="bolqol-about-toggle" type="button" data-toggle-about aria-expanded="false">OYUN HAQQINDA <span>＋</span></button>
+          <span class="bolqol-about-toggle">OYUN HAQQINDA</span>
         </div>
       </div>
-      <div class="bolqol-about-content" hidden>
+      <div class="bolqol-about-content">
         <div class="key-prediction-explanation bolqol-match-story">${esc([explanation, liveScore].filter(Boolean).join(' '))}</div>
         <div class="bolqol-analysis-footnote">Təhlil komandaların son oyunları, ev-səfər göstəriciləri və qarşılıqlı görüşləri əsasında hazırlanır.</div>
       </div>
@@ -323,19 +323,6 @@ function renderKeyMatches(matches) {
 
 if (keyMatchesGrid) {
   keyMatchesGrid.addEventListener('click', event => {
-    const aboutToggle = event.target.closest('[data-toggle-about]');
-    if (aboutToggle) {
-      const content = aboutToggle.closest('.bolqol-analysis')?.querySelector('.bolqol-about-content');
-      if (!content) return;
-      const expanded = aboutToggle.getAttribute('aria-expanded') !== 'true';
-      content.hidden = !expanded;
-      aboutToggle.setAttribute('aria-expanded', String(expanded));
-      aboutToggle.innerHTML = expanded
-        ? 'OYUN HAQQINDA <span>−</span>'
-        : 'OYUN HAQQINDA <span>＋</span>';
-      return;
-    }
-
     const analysisToggle = event.target.closest('[data-toggle-analysis]');
     if (analysisToggle) {
       const card = analysisToggle.closest('.key-match-card');
