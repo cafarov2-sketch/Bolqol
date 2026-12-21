@@ -147,20 +147,26 @@ function renderMatches(matches) {
   }
 
   const live = matches.filter(isLive);
-  const groups = {};
+  const groups = new Map();
 
   matches.filter(m => !isLive(m)).forEach(match => {
-    const name = match.league?.name || 'Digər oyunlar';
+    const leagueName = match.league?.name || 'Digər oyunlar';
+    const country = match.league?.country || '';
+    // Eyni adlı turnirlər fərqli ölkələrdə keçirilirsə, ayrı qruplarda göstər.
+    const key = `${country.toLocaleLowerCase('az')}::${leagueName.toLocaleLowerCase('az')}`;
 
-    if (!groups[name]) {
-      groups[name] = {
-        country: match.league?.country || '',
+    if (!groups.has(key)) {
+      groups.set(key, {
+        country,
+        name: leagueName,
         flag: match.league?.flag || '',
         matches: []
-      };
+      });
     }
 
-    groups[name].matches.push(match);
+    const group = groups.get(key);
+    if (!group.flag && match.league?.flag) group.flag = match.league.flag;
+    group.matches.push(match);
   });
 
   let html = '';
@@ -168,7 +174,7 @@ function renderMatches(matches) {
   if (live.length) {
     html += `
       <div class="league-group live-section">
-        <div class="league-title">🔴 CANLI OYUNLAR</div>
+        <div class="league-title">🔴 CANLI OYUNLAR <span class="league-count">${live.length} oyun</span></div>
         <div class="league-matches">
           ${live.map(renderMatch).join('')}
         </div>
@@ -176,18 +182,24 @@ function renderMatches(matches) {
     `;
   }
 
-  Object.keys(groups).sort((a, b) => a.localeCompare(b, 'az')).forEach((name, index) => {
+  const sortedGroups = [...groups.values()].sort((a, b) => {
+    const countryOrder = a.country.localeCompare(b.country, 'az');
+    return countryOrder || a.name.localeCompare(b.name, 'az');
+  });
+
+  sortedGroups.forEach((group, index) => {
     const id = `league-${index}`;
-    const group = groups[name];
+    const title = [group.country, group.name].filter(Boolean).join(' · ');
 
     html += `
       <div class="league-group">
-        <button class="league-title league-toggle" data-target="${id}">
-          <span>
-            ${group.flag ? `<img src="${esc(group.flag)}" width="18" alt=""> ` : ''}
-            ${esc(group.country)} ${esc(name)}
+        <button class="league-title league-toggle" type="button"
+          data-target="${id}" aria-controls="${id}" aria-expanded="true">
+          <span class="league-name">
+            ${group.flag ? `<img src="${esc(group.flag)}" width="18" height="18" alt="" loading="lazy"> ` : ''}
+            ${esc(title)}
           </span>
-          <span class="league-count">${group.matches.length} oyun　⌄</span>
+          <span class="league-count">${group.matches.length} oyun <span class="league-chevron">⌄</span></span>
         </button>
 
         <div class="league-matches" id="${id}">
@@ -1731,6 +1743,7 @@ matchesBox.addEventListener('click', event => {
     if (target) {
       target.hidden = !target.hidden;
       toggle.classList.toggle('collapsed', target.hidden);
+      toggle.setAttribute('aria-expanded', String(!target.hidden));
     }
 
     return;
