@@ -205,11 +205,11 @@ function renderKeyMatchPrediction(data, match = {}) {
       <div class="bolqol-analysis-top">
         <div>
           <span class="bolqol-analysis-kicker">BOLQOL MATÇ TƏHLİLİ</span>
-          <strong class="bolqol-analysis-choice">OYUN HAQQINDA</strong>
+          <button class="bolqol-analysis-choice bolqol-about-trigger" type="button" data-toggle-about-analysis aria-expanded="false">OYUN HAQQINDA</button>
         </div>
       </div>
-      <div class="key-prediction-explanation bolqol-match-story">${esc([explanation, liveScore].filter(Boolean).join(' '))}</div>
-      <div class="bolqol-analysis-footnote">Təhlil komandaların son oyunları, ev-səfər göstəriciləri və qarşılıqlı görüşləri əsasında hazırlanır.</div>
+      <div class="bolqol-analysis-details" data-about-analysis hidden><div class="key-prediction-explanation bolqol-match-story">${esc([explanation, liveScore].filter(Boolean).join(' '))}</div>
+      <div class="bolqol-analysis-footnote">Təhlil komandaların son oyunları, ev-səfər göstəriciləri və qarşılıqlı görüşləri əsasında hazırlanır.</div></div>
     </div>
   `;
 }
@@ -321,6 +321,16 @@ function renderKeyMatches(matches) {
 
 if (keyMatchesGrid) {
   keyMatchesGrid.addEventListener('click', event => {
+    const aboutTrigger = event.target.closest('[data-toggle-about-analysis]');
+    if (aboutTrigger) {
+      const details = aboutTrigger.closest('.bolqol-analysis')?.querySelector('[data-about-analysis]');
+      if (details) {
+        details.hidden = !details.hidden;
+        aboutTrigger.setAttribute('aria-expanded', String(!details.hidden));
+      }
+      return;
+    }
+
     const analysisToggle = event.target.closest('[data-toggle-analysis]');
     if (analysisToggle) {
       const card = analysisToggle.closest('.key-match-card');
