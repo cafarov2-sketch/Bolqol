@@ -1804,7 +1804,17 @@ app.get('/api/sportapi/matches', async (req, res) => {
       });
     }
 
-    const matches = (result.data || []).map(match => {
+    // Saytda yalniz secilmis 30 esas milli liqa ve esas qitelerarasi turnirler gosterilir.
+    const allowedSportApiLeagues = new Set([
+      24, 1, 2, 3, 9, 13, 8, 5, 16, 88,
+      68101, 4, 15, 10, 19, 11, 21, 12, 7, 6,
+      14, 17, 36, 68090, 89, 87, 100, 83, 65, 92,
+      18, 22, 23, 94, 68113
+    ]);
+
+    const matches = (result.data || [])
+      .filter(match => allowedSportApiLeagues.has(Number(match.league_id)))
+      .map(match => {
       const status = String(match.status || 'Scheduled');
       const statusUpper = status.toUpperCase();
       const short = /LIVE|IN.?PLAY|1ST HALF|2ND HALF|HALF.?TIME/.test(statusUpper)
