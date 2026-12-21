@@ -1797,7 +1797,7 @@ app.get('/api/sportapi/matches', async (req, res) => {
       });
     }
 
-    const cacheKey = `${date}:${req.query.all === '1' ? 'all' : 'main'}`;
+    const cacheKey = `${date}:${req.query.scope === 'all' ? 'all' : 'main'}`;
     const cached = sportApiMatchesCache.get(cacheKey);
     if (cached && Date.now() - cached.time < 60000) {
       return res.json(cached.data);
@@ -1848,6 +1848,8 @@ app.get('/api/sportapi/matches', async (req, res) => {
         if (isExcluded) return false;
 
         // Canli merkezde yalniz secilmis esas turnirler gosterilir.
+        if (req.query.scope === 'all') return true;
+
         if (req.query.all === '1') {
           return allowedSportApiLeagues.has(Number(match.league_id));
         }
