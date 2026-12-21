@@ -332,7 +332,7 @@ function renderKeyMatches(matches) {
         </div>
         <div class="key-match-analysis-title">🧠 BOLQOL STATİSTİK TƏHLİLİ</div>
         ${canPredict
-          ? '<div id="key-prediction-' + esc(fixtureId) + '" class="key-match-prediction">Proqnoz hesablanır…</div>'
+          ? '<div id="key-prediction-' + esc(fixtureId) + '" class="key-match-prediction" aria-live="polite"></div>'
           : '<div id="key-prediction-' + esc(fixtureId) + '" class="key-match-prediction">' +
             renderKeyMatchPrediction(null, match) + '</div>'}
         <button class="key-match-open" type="button" data-open-key-match="${esc(fixtureId)}">Oyunun təhlilinə bax <span>→</span></button>
@@ -598,6 +598,7 @@ function renderMatches(matches, keyMatches = matches) {
     renderLiveGames([]);
     renderKeyMatches(keyMatches);
     matchesBox.innerHTML = '<div class="empty">Bu tarix üçün oyun tapılmadı.</div>';
+    loadHomePredictions(keyMatches);
     return;
   }
 
@@ -697,8 +698,8 @@ function renderMatches(matches, keyMatches = matches) {
   renderLiveGames(live);
   renderKeyMatches(keyMatches);
 
-  // Ana səhifədəki proqnozları yüklə
-  loadHomePredictions(matches);
+  // Seçilmiş kartlardakı (o cümlədən qarşıdakı günlərin) proqnozlarını yüklə.
+  loadHomePredictions(keyMatches);
 }
 
 /* STATİSTİKA TƏRCÜMƏSİ */
