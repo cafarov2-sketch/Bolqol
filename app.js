@@ -94,14 +94,14 @@ function renderMatch(match) {
 
   return `
     <div class="match" data-match-id="${esc(id)}" style="cursor:pointer">
-      <div class="team">${teamHTML(home)}</div>
+      ${teamHTML(home)}
 
       <div class="score">
         ${goals.home ?? '-'} : ${goals.away ?? '-'}
         <div class="meta">${getStatus(match)}</div>
       </div>
 
-      <div class="team">${teamHTML(away)}</div>
+      ${teamHTML(away)}
 
       ${showPrediction ? `
         <div
