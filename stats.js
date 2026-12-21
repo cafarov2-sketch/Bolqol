@@ -210,7 +210,7 @@
 
       historyBox.innerHTML = predictions.map(item => {
         const date = item.kickoff
-          ? new Date(item.kickoff).toLocaleString('az-AZ')
+          ? new Date(item.kickoff).toLocaleString('az-AZ',{timeZone:'Asia/Baku',hourCycle:'h23'})
           : '';
 
         const result = item.settled
