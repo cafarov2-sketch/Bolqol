@@ -2077,3 +2077,25 @@ button:focus-visible,a:focus-visible{outline-color:#f5c451}
   .site-header,header{background:rgba(29,40,52,.98)}
   .sidebar-info{background:#2b3948}
 }
+
+
+/* BOLQOL — əsas səhifə fonu ağ saxlanılır */
+:root{
+  color-scheme:light;
+  --bg:#ffffff;
+  --text:#263445;
+}
+html,body{background:#fff!important;color:#263445}
+.site-header,header{background:rgba(255,255,255,.97);border-bottom:1px solid #e2e7ed}
+.brand{color:#253447}
+.main-nav a,nav a{color:#536174}
+.main-nav a:hover,nav a:hover{color:#bd9135}
+.hero{background:radial-gradient(ellipse at 80% 30%,rgba(245,196,81,.10),transparent 50%)}
+.hero h1,.section h2,.sidebar-info h3{color:#263445}
+.hero p,.section-description,.about p{color:#667487}
+.hero-secondary{background:#fff;border-color:#dce3eb;color:#263445}
+.section,main>.section,.history-section{border-color:#e2e7ed}
+.key-matches-section{background:#858b94}
+.site-footer,footer{background:#f3f5f7;border-color:#e0e5eb;color:#657286}
+.footer-links a{color:#536174}
+.footer-bottom{border-color:#e0e5eb}
