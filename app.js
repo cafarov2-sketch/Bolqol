@@ -257,7 +257,7 @@ function renderKeyMatches(matches) {
         </div>
         <div class="key-match-analysis-title">🧠 BOLQOL STATİSTİK TƏHLİLİ</div>
         ${canPredict
-          ? '<div id="home-prediction-' + esc(fixtureId) + '" class="key-match-prediction">Proqnoz hesablanır…</div>'
+          ? '<div id="key-prediction-' + esc(fixtureId) + '" class="key-match-prediction">Proqnoz hesablanır…</div>'
           : '<div class="key-prediction-unavailable">Bu qarşılaşma üçün statistik proqnoz mövcud deyil.</div>'}
         <button class="key-match-open" type="button" data-open-key-match="${esc(fixtureId)}">Oyunun təhlilinə bax <span>→</span></button>
       </article>
@@ -1359,45 +1359,46 @@ async function loadHomePredictions(matches) {
     new Date(match.fixture?.date).getTime() > Date.now()
   );
 
-  // Eyni anda çox sorğu göndərməmək üçün 2 oyunlu qruplar
+  // Eyni oyunun əsas siyahıdakı və seçilmiş oyunlar bölməsindəki kartlarını birlikdə yenilə.
   for (let i = 0; i < upcoming.length; i += 2) {
     const batch = upcoming.slice(i, i + 2);
 
     await Promise.all(batch.map(async match => {
       const id = match.fixture?.id;
-      const box = document.getElementById(`home-prediction-${id}`);
+      const getBoxes = () => [
+        document.getElementById(`home-prediction-${id}`),
+        document.getElementById(`key-prediction-${id}`)
+      ].filter(Boolean);
 
-      if (!box) return;
+      let boxes = getBoxes();
+      if (!boxes.length) return;
 
       if (homePredictionCache.has(id)) {
-        renderPredictionIntoBox(box, homePredictionCache.get(id));
+        boxes.forEach(box => renderPredictionIntoBox(box, homePredictionCache.get(id)));
         return;
       }
 
       try {
         const result = await buildFixturePrediction(match);
-
-        const currentBox = document.getElementById(`home-prediction-${id}`);
-        if (!currentBox) return;
+        boxes = getBoxes();
+        if (!boxes.length) return;
 
         homePredictionCache.set(id, result);
-
-        renderPredictionIntoBox(currentBox, result);
+        boxes.forEach(box => renderPredictionIntoBox(box, result));
 
       } catch (error) {
         console.error('Ana səhifə proqnoz xətası:', id, error);
-
-        const currentBox = document.getElementById(`home-prediction-${id}`);
-        if (currentBox) {
-          if (currentBox.classList.contains('key-match-prediction')) {
-            currentBox.innerHTML = '<div class="key-prediction-unavailable">Statistik məlumatı əldə etmək mümkün olmadı.</div>';
+        boxes = getBoxes();
+        boxes.forEach(box => {
+          if (box.classList.contains('key-match-prediction')) {
+            box.innerHTML = '<div class="key-prediction-unavailable">Statistik məlumatı əldə etmək mümkün olmadı.</div>';
           } else {
-            currentBox.innerHTML = `
+            box.innerHTML = `
               <div style="font-weight:700;margin-bottom:8px">🧠 BOLQOL — İzahlı proqnoz</div>
               <div style="font-size:13px;color:#64748b">Statistik məlumatı əldə etmək mümkün olmadı.</div>
             `;
           }
-        }
+        });
       }
     }));
   }
