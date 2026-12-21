@@ -1880,3 +1880,17 @@ footer {
 .key-match-card.tone-7{background:#f1dce9;border-color:#dfb2ce}
 .key-match-card .key-match-open{background:rgba(255,255,255,.58);border-color:rgba(65,80,105,.25)}
 .key-match-card .key-prediction-stats>div{background:rgba(255,255,255,.58)}
+
+
+/* Günün əsas oyunları — ağ fondan seçilən daha dolğun rənglər */
+.key-match-card.tone-0{background:#c5d9f5;border-color:#8eafe4}
+.key-match-card.tone-1{background:#c5e4d0;border-color:#83c29e}
+.key-match-card.tone-2{background:#d9c9f0;border-color:#b29ad9}
+.key-match-card.tone-3{background:#f0d7a9;border-color:#d9b66f}
+.key-match-card.tone-4{background:#efcbd1;border-color:#d99aa5}
+.key-match-card.tone-5{background:#bfe1dd;border-color:#7fbeb7}
+.key-match-card.tone-6{background:#d0d6df;border-color:#a2adbd}
+.key-match-card.tone-7{background:#eac6dc;border-color:#d49cbe}
+.key-match-card .key-match-open{background:rgba(255,255,255,.48);border-color:rgba(45,60,85,.3)}
+.key-match-card .key-prediction-stats>div{background:rgba(255,255,255,.48)}
+.key-match-card .key-match-teams{border-top-color:rgba(65,80,105,.16);border-bottom-color:rgba(65,80,105,.16)}
