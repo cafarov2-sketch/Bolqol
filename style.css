@@ -2140,3 +2140,30 @@ body{background:#fff!important}
 .key-analysis-toggle span{font-size:13px;line-height:1}
 
 
+
+
+/* BOLQOL — vizual proqnoz təhlili */
+.bolqol-analysis{padding:11px;border:1px solid rgba(55,85,125,.14);border-radius:12px;background:rgba(255,255,255,.78)}
+.bolqol-analysis-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.bolqol-analysis-top>div:first-child{display:flex;flex-direction:column;gap:3px}
+.bolqol-analysis-kicker{font-size:9px;font-weight:900;letter-spacing:.8px;color:#718096}
+.bolqol-analysis-choice{display:flex;align-items:baseline;gap:7px;color:#172b4d;font-size:23px;line-height:1.1}
+.bolqol-analysis-choice small{font-size:11px;font-weight:700;color:#53657d}
+.bolqol-analysis-confidence{display:flex;flex-direction:column;align-items:flex-end}
+.bolqol-analysis-confidence b{font-size:23px;line-height:1;color:#16834b}
+.bolqol-analysis-confidence span{margin-top:3px;color:#718096;font-size:9px;font-weight:700}
+.bolqol-probability-track{display:flex;overflow:hidden;height:9px;margin-top:12px;border-radius:99px;background:#e7edf4;gap:2px}
+.bolqol-probability-track span{display:block;height:100%;min-width:0}
+.bolqol-probability-track .prob-home{background:#2878d0}
+.bolqol-probability-track .prob-draw{background:#e3a52e}
+.bolqol-probability-track .prob-away{background:#20a36b}
+.bolqol-probability-labels{display:flex;justify-content:space-between;gap:5px;margin-top:7px}
+.bolqol-probability-labels>span{display:flex;align-items:center;gap:4px;color:#64748b;font-size:10px}
+.bolqol-probability-labels b{color:#24364d;font-size:10px}
+.prob-dot{width:7px;height:7px;border-radius:50%;display:inline-block}
+.prob-home-dot{background:#2878d0}.prob-draw-dot{background:#e3a52e}.prob-away-dot{background:#20a36b}
+.bolqol-analysis-extra{display:flex;justify-content:space-between;gap:8px;margin-top:10px;padding-top:9px;border-top:1px solid #e7edf3}
+.bolqol-analysis-extra span{display:flex;flex-direction:column;gap:3px;color:#718096;font-size:9px}
+.bolqol-analysis-extra b{color:#26384e;font-size:12px}
+.bolqol-analysis .key-prediction-explanation{margin-top:9px}
+@media(max-width:650px){.bolqol-analysis{padding:10px}.bolqol-analysis-choice{font-size:21px}.bolqol-analysis-confidence b{font-size:21px}}
