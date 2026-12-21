@@ -902,7 +902,6 @@ function renderTeamForm(data, fallbackName) {
       <div class="team-form-list">
         ${matches.map((m, index) => `
           <div class="team-form-row">
-            <span class="team-form-index">${index + 1}</span>
             <span class="team-form-opponent">${esc(m.opponent || 'Rəqib')}</span>
             <strong class="team-form-score">${esc(m.score || '-')}</strong>
             <span class="team-form-result ${resultClass(m.result)}">${resultLabel(m.result)}</span>
