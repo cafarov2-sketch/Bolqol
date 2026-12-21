@@ -2002,6 +2002,58 @@ app.get('/api/sportapi/team/:id', async (req, res) => {
   }
 });
 
+/* SPORTAPI LIVE MATCH EVENTS */
+const sportApiEventsCache = new Map();
+
+app.get('/api/sportapi/events/:id', async (req, res) => {
+  try {
+    const id = String(req.params.id || '');
+    if (!/^[0-9]+$/.test(id)) {
+      return res.status(400).json({ ok: false, error: 'Matç ID-si yanlışdır.' });
+    }
+    if (!SPORTAPI_KEY) {
+      return res.status(503).json({ ok: false, error: 'SPORTAPI_KEY tapılmadı.' });
+    }
+
+    const cached = sportApiEventsCache.get(id);
+    if (cached && Date.now() - cached.time < 10 * 60 * 1000) {
+      res.set('Cache-Control', 'public, max-age=60');
+      return res.json({ ...cached.data, cached: true });
+    }
+
+    const response = await fetch(
+      `https://sportapi.ai/api/fixtures/${id}/events`,
+      { headers: { 'X-Api-Key': SPORTAPI_KEY } }
+    );
+    const result = await response.json();
+    if (!response.ok || result.success !== true) {
+      return res.status(response.status || 502).json({
+        ok: false,
+        provider: 'SportAPI',
+        error: result.error || result.message || `HTTP ${response.status}`
+      });
+    }
+
+    const data = {
+      ok: true,
+      provider: 'SportAPI',
+      fixture_id: result.fixture_id || Number(id),
+      events: Array.isArray(result.data) ? result.data : []
+    };
+    sportApiEventsCache.set(id, { time: Date.now(), data });
+    if (sportApiEventsCache.size > 500) {
+      const oldestKey = sportApiEventsCache.keys().next().value;
+      sportApiEventsCache.delete(oldestKey);
+    }
+    res.set('Cache-Control', 'public, max-age=60');
+    res.json(data);
+  } catch (error) {
+    console.error('SPORTAPI EVENTS ERROR:', error.message);
+    res.status(503).json({ ok: false, error: 'Canlı hadisələri almaq mümkün olmadı.' });
+  }
+});
+
+
 /* SPORTAPI MATCH STATISTICS TEST */
 app.get('/api/sportapi/stats/:id', async (req, res) => {
   try {
