@@ -1779,3 +1779,30 @@ footer {
   .live-events-list { gap:5px; }
   .live-event { padding:4px 6px; font-size:9px; }
 }
+
+
+/* FUTBOL24 TIPLI SON CANLI HADISƏLƏR LENTI */
+.live-events-box { margin:0 0 12px; padding:11px; border:1px solid #f0d2d5; border-radius:9px; background:#fffafa; }
+.live-events-heading { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:8px; color:#273548; font-size:11px; font-weight:900; letter-spacing:.5px; }
+.live-events-live { display:flex; align-items:center; gap:5px; color:#d7192d; font-size:9px; }
+.live-events-live i { width:7px; height:7px; border-radius:50%; background:#e11d35; box-shadow:0 0 0 3px #e11d3520; animation:liveBlink 1s infinite; }
+.live-event-filters { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px; }
+.live-event-filters button { padding:5px 9px; border:1px solid #e5eaf0; border-radius:20px; background:#fff; color:#637184; font-size:9px; font-weight:800; }
+.live-event-filters button.active { border-color:#d7192d; background:#d7192d; color:#fff; }
+.live-latest-events { display:grid; gap:5px; }
+.live-latest-event { display:grid; grid-template-columns:35px 20px minmax(0,1fr) auto; align-items:center; gap:7px; padding:7px 8px; border:1px solid #edf0f4; border-radius:7px; background:#fff; }
+.live-latest-event.goal { border-left:3px solid #16a36a; }
+.live-latest-event.card { border-left:3px solid #e5a000; }
+.live-latest-event.sub { border-left:3px solid #1769e0; }
+.live-latest-minute { color:#d7192d; font-size:10px; font-weight:900; font-variant-numeric:tabular-nums; }
+.live-latest-icon { font-size:13px; text-align:center; }
+.live-latest-info { display:flex; flex-direction:column; min-width:0; gap:1px; }
+.live-latest-info b { overflow:hidden; color:#344256; font-size:10px; text-overflow:ellipsis; white-space:nowrap; }
+.live-latest-info span { overflow:hidden; color:#7b8796; font-size:9px; text-overflow:ellipsis; white-space:nowrap; }
+.live-latest-score { color:#263548; font-size:11px; font-variant-numeric:tabular-nums; white-space:nowrap; }
+@media(max-width:650px) {
+  .live-events-box { padding:8px; }
+  .live-latest-event { grid-template-columns:30px 17px minmax(0,1fr) auto; gap:5px; padding:6px; }
+  .live-latest-info b { font-size:9px; }
+  .live-latest-score { font-size:10px; }
+}
