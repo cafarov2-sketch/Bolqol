@@ -1848,265 +1848,33 @@ footer {
 @media(max-width:650px){.key-matches-section{margin:18px auto 25px;padding:0 13px}.key-matches-heading h2{font-size:21px}.key-matches-heading p{font-size:11px}.key-matches-grid{grid-template-columns:1fr;gap:10px}.key-match-card{padding:13px}.key-match-teams{grid-template-columns:minmax(0,1fr) 58px minmax(0,1fr)}.key-match-team{flex-direction:row;justify-content:flex-start;text-align:left}.key-match-team.away{flex-direction:row-reverse;text-align:right}.key-match-team b{font-size:12px}.key-match-team img,.key-team-placeholder{flex:0 0 27px;width:27px;height:27px}.key-match-analysis-title{margin-top:1px}}
 
 
-/* Günün əsas oyunları — kartlar üçün fərqli, yumşaq rənglər */
-.key-match-card.tone-0{background:#f0f6ff;border-color:#c9dcfa}
-.key-match-card.tone-1{background:#effaf4;border-color:#c5e9d3}
-.key-match-card.tone-2{background:#f7f1ff;border-color:#dfcff8}
-.key-match-card.tone-3{background:#fff6e9;border-color:#f2dfbd}
-.key-match-card.tone-4{background:#fff0f1;border-color:#f3cdd1}
-.key-match-card.tone-5{background:#eefaFA;border-color:#c5e7e5}
-.key-match-card.tone-6{background:#f4f5f7;border-color:#d9dee6}
-.key-match-card.tone-7{background:#fdf2f8;border-color:#f0d0e2}
-.key-match-card.tone-0 .key-match-analysis-title,.key-match-card.tone-0 .key-match-open{color:#2459a6}
-.key-match-card.tone-1 .key-match-analysis-title,.key-match-card.tone-1 .key-match-open{color:#23734a}
-.key-match-card.tone-2 .key-match-analysis-title,.key-match-card.tone-2 .key-match-open{color:#7042a6}
-.key-match-card.tone-3 .key-match-analysis-title,.key-match-card.tone-3 .key-match-open{color:#93601d}
-.key-match-card.tone-4 .key-match-analysis-title,.key-match-card.tone-4 .key-match-open{color:#a83b4b}
-.key-match-card.tone-5 .key-match-analysis-title,.key-match-card.tone-5 .key-match-open{color:#24736f}
-.key-match-card.tone-6 .key-match-analysis-title,.key-match-card.tone-6 .key-match-open{color:#4b5563}
-.key-match-card.tone-7 .key-match-analysis-title,.key-match-card.tone-7 .key-match-open{color:#9d3973}
-.key-match-card .key-match-open{background:rgba(255,255,255,.72);border-color:rgba(90,110,135,.18)}
-.key-match-card.is-live{box-shadow:0 3px 14px #e5394510}
-
-
-/* Günün əsas oyunları — bir qədər daha tünd rəng palitrası */
-.key-match-card.tone-0{background:#dce9fb;border-color:#a9c5ee}
-.key-match-card.tone-1{background:#dcefe3;border-color:#a9d5ba}
-.key-match-card.tone-2{background:#e8dcf8;border-color:#c7b0eb}
-.key-match-card.tone-3{background:#f5e5c9;border-color:#e5c58e}
-.key-match-card.tone-4{background:#f5dfe2;border-color:#e7b2ba}
-.key-match-card.tone-5{background:#d9eeec;border-color:#a5d4cf}
-.key-match-card.tone-6{background:#e2e5e9;border-color:#bdc5cf}
-.key-match-card.tone-7{background:#f1dce9;border-color:#dfb2ce}
-.key-match-card .key-match-open{background:rgba(255,255,255,.58);border-color:rgba(65,80,105,.25)}
-.key-match-card .key-prediction-stats>div{background:rgba(255,255,255,.58)}
-
-
-/* Günün əsas oyunları — ağ fondan seçilən daha dolğun rənglər */
-.key-match-card.tone-0{background:#c5d9f5;border-color:#8eafe4}
-.key-match-card.tone-1{background:#c5e4d0;border-color:#83c29e}
-.key-match-card.tone-2{background:#d9c9f0;border-color:#b29ad9}
-.key-match-card.tone-3{background:#f0d7a9;border-color:#d9b66f}
-.key-match-card.tone-4{background:#efcbd1;border-color:#d99aa5}
-.key-match-card.tone-5{background:#bfe1dd;border-color:#7fbeb7}
-.key-match-card.tone-6{background:#d0d6df;border-color:#a2adbd}
-.key-match-card.tone-7{background:#eac6dc;border-color:#d49cbe}
-.key-match-card .key-match-open{background:rgba(255,255,255,.48);border-color:rgba(45,60,85,.3)}
-.key-match-card .key-prediction-stats>div{background:rgba(255,255,255,.48)}
-.key-match-card .key-match-teams{border-top-color:rgba(65,80,105,.16);border-bottom-color:rgba(65,80,105,.16)}
-
-
-/* Nümunə palitrası — yumşaq, amma ağ fonda seçilən rənglər */
-.key-match-card.tone-0{background:#d7e7ff;border-color:#a9c9f5}
-.key-match-card.tone-1{background:#d8f0df;border-color:#a8d9b7}
-.key-match-card.tone-2{background:#e8dcff;border-color:#c7b1ef}
-.key-match-card.tone-3{background:#ffebc9;border-color:#e9ca91}
-.key-match-card.tone-4{background:#ffdde2;border-color:#eab0b9}
-.key-match-card.tone-5{background:#d2f0ed;border-color:#9ed5cf}
-.key-match-card.tone-6{background:#e1e6ed;border-color:#b8c2d0}
-.key-match-card.tone-7{background:#f6dced;border-color:#e2b4d1}
-.key-match-card .key-match-open{background:rgba(255,255,255,.62);border-color:rgba(45,60,85,.22)}
-.key-match-card .key-prediction-stats>div{background:rgba(255,255,255,.58)}
-
-
-/* GÜNÜN ƏSAS OYUNLARI — qara və tünd göy premium dizayn */
-.key-matches-section{
-  background:#858b94;
-  border:1px solid #30343b;
-  border-radius:18px;
-  padding:20px 22px 22px;
-  box-shadow:0 10px 28px rgba(0,0,0,.18);
-}
-.key-matches-heading h2,
-.key-matches-heading p{color:#f5c451}
-.key-matches-date{
-  background:#292e36;
-  border-color:#5b4820;
-  color:#f5c451;
-}
-.key-match-card,
-.key-match-card.tone-0,.key-match-card.tone-1,.key-match-card.tone-2,
-.key-match-card.tone-3,.key-match-card.tone-4,.key-match-card.tone-5,
-.key-match-card.tone-6,.key-match-card.tone-7{
-  background:linear-gradient(145deg,#34465c 0%,#293849 58%,#202c3a 100%);
-  border:1px solid #52677f;
-  color:#fff;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.035),0 5px 15px rgba(0,0,0,.28);
-}
-.key-match-card.is-live{
-  border-color:#a52b39;
-  box-shadow:0 0 0 1px rgba(213,48,63,.12),0 5px 16px rgba(0,0,0,.3);
-}
-.key-match-card-head{color:#f5c451}
-.key-match-league,
-.key-match-analysis-title{color:#f5c451}
-.key-match-time{
-  background:#3a4c61;
-  border:1px solid #60758d;
-  color:#fff;
-}
-.key-match-card.is-live .key-match-time{
-  background:#4a101b;
-  border-color:#9d2939;
-  color:#fff;
-}
-.key-match-teams{
-  border-top-color:#28384e;
-  border-bottom-color:#28384e;
-}
-.key-match-team b{color:#fff}
-.key-match-score{color:#f5c451}
-.key-prediction-stats>div{
-  background:#3a4b60;
-  border:1px solid #263b59;
-}
-.key-prediction-stats small{color:#c0cada}
-.key-prediction-stats b{color:#fff}
-.key-prediction-explanation{color:#d0d7e2}
-.key-prediction-unavailable{
-  background:#111d2d;
-  border:1px solid #263b59;
-  color:#d0d7e2;
-}
-.key-match-open,
-.key-match-card .key-match-open{
-  background:#40536a;
-  border:1px solid #8a6a27;
-  color:#f5c451;
-}
-.key-match-open:hover{background:#243650}
-.key-matches-empty{
-  background:#303b49;
-  border-color:#526477;
-  color:#d0d7e2;
-}
-@media(max-width:650px){
-  .key-matches-section{padding:15px 13px 17px;border-radius:14px}
-}
-
-
-/* BOLQOL — əvvəlki rəngarəng görünüşün bərpası */
-:root{color-scheme:light}
-body{background:#f5f7fb;color:#263445}
-.site-header,header{background:rgba(255,255,255,.97)}
-.brand{color:#263445}
-.main-nav a,nav a{color:#536174}
-.main-nav a:hover,nav a:hover{color:#2f6fbd}
-.hero h1,.section h2,.sidebar-info h3{color:#263445}
-.hero p,.section-description,.about p{color:#667487}
-.site-footer,footer{background:#f1f4f8;color:#657286}
-.key-match-card.tone-0{background:#dce9fb!important;border-color:#8eafe4!important;color:#253b5a!important}
-.key-match-card.tone-1{background:#dcefe3!important;border-color:#83c29e!important;color:#244a36!important}
-.key-match-card.tone-2{background:#e8dcf8!important;border-color:#b29ad9!important;color:#493568!important}
-.key-match-card.tone-3{background:#f5e5c9!important;border-color:#d9b66f!important;color:#65491e!important}
-.key-match-card.tone-4{background:#f5dfe2!important;border-color:#d99aa5!important;color:#66333c!important}
-.key-match-card.tone-5{background:#d9eeec!important;border-color:#7fbeb7!important;color:#24534f!important}
-.key-match-card.tone-6{background:#e2e5e9!important;border-color:#a2adbd!important;color:#374151!important}
-.key-match-card.tone-7{background:#f1dce9!important;border-color:#d49cbe!important;color:#633451!important}
-.key-match-card .key-match-team b,.key-match-card .key-match-score{color:inherit!important}
-.key-match-card .key-match-analysis-title,.key-match-card .key-match-league{color:inherit!important}
-
-
-/* Rəngli kartların daxilində qara/tünd sahələri aradan qaldır */
-.key-match-card .key-prediction-stats>div{
-  background:rgba(255,255,255,.72)!important;
-  border:1px solid rgba(65,80,105,.16)!important;
-  box-shadow:none!important;
-}
-.key-match-card .key-prediction-stats small{color:#596579!important}
-.key-match-card .key-prediction-stats b{color:#263445!important}
-.key-match-card .key-prediction-explanation{color:#455468!important}
-.key-match-card .key-prediction-unavailable{
-  background:rgba(255,255,255,.72)!important;
-  border:1px solid rgba(65,80,105,.16)!important;
-  color:#596579!important;
-}
-.key-match-card .key-match-time{
-  background:rgba(255,255,255,.78)!important;
-  border:1px solid rgba(65,80,105,.2)!important;
-  color:#35445a!important;
-}
-.key-match-card .key-match-open,
-.key-match-card .key-match-card .key-match-open{
-  background:rgba(255,255,255,.78)!important;
-  border:1px solid rgba(65,80,105,.2)!important;
-  color:#35445a!important;
-}
-.key-match-card .key-match-teams{
-  border-top-color:rgba(65,80,105,.2)!important;
-  border-bottom-color:rgba(65,80,105,.2)!important;
-}
-.key-match-card .key-match-team b,
-.key-match-card .key-match-score{color:inherit!important}
-
-
-/* Ağ fon — boz ümumi və əsas oyunlar sahəsi ləğv edildi */
-body{background:#fff!important}
-.key-matches-section{
-  background:#fff!important;
-  border:1px solid #e7ebf0!important;
-  box-shadow:none!important;
-}
-.key-matches-heading h2{color:#263445!important}
-.key-matches-heading p{color:#667487!important}
-.key-matches-date{
-  background:#fff!important;
-  border-color:#e1e6ed!important;
-  color:#536174!important;
-}
-.site-footer,footer{background:#fff!important}
-
-
-/* Günün əsas oyunları — liqa adları üçün qara etiket */
-.key-match-card .key-match-league{
-  display:inline-block;
-  width:fit-content;
-  max-width:100%;
-  padding:5px 8px;
-  border-radius:5px;
-  background:#17191d!important;
-  color:#ffd34e!important;
-  font-size:10px;
-  font-weight:850;
-  line-height:1.25;
-}
-
-
-/* Liqa adları — qara fonda ağ mətn */
-.key-match-card .key-match-league{
-  color:#fff!important;
-}
-
-
-/* Günün əsas oyunları: 3-cü, 4-cü və 8-ci kartlar üçün yeni rənglər */
-.key-match-card.tone-2{
-  background:#f5edbd!important;
-  border-color:#ddcf83!important;
-  color:#5b4d19!important;
-}
-.key-match-card.tone-3{
-  background:#f5d1b8!important;
-  border-color:#dfa783!important;
-  color:#68402a!important;
-}
-.key-match-card.tone-7{
-  background:#cce7f0!important;
-  border-color:#91c5d7!important;
-  color:#285064!important;
-}
-
-
-/* 4-cü və 5-ci əsas oyun kartlarının yeni rəngləri */
-.key-match-card.tone-3{
-  background:#d9eee9!important;
-  border-color:#9bcfc3!important;
-  color:#28564d!important;
-}
-.key-match-card.tone-4{
-  background:#f2e0c9!important;
-  border-color:#d9bb91!important;
-  color:#604629!important;
-}
+/* PREMIUM — Günün əsas oyunları üçün yeni rəng palitrası */
+.key-match-card.tone-0{background:linear-gradient(145deg,#e4efff 0%,#d3e4ff 100%);border-color:#b5cef4;color:#203e67}
+.key-match-card.tone-1{background:linear-gradient(145deg,#e2f5e9 0%,#cfeedd 100%);border-color:#acd9bd;color:#24563a}
+.key-match-card.tone-2{background:linear-gradient(145deg,#f0e9ff 0%,#e2d7fa 100%);border-color:#cbb9ed;color:#4c3972}
+.key-match-card.tone-3{background:linear-gradient(145deg,#fff0dc 0%,#f8dfc0 100%);border-color:#e9c69b;color:#684a28}
+.key-match-card.tone-4{background:linear-gradient(145deg,#ffe9ec 0%,#f8d6dc 100%);border-color:#e8b8c1;color:#713b47}
+.key-match-card.tone-5{background:linear-gradient(145deg,#e0f5f3 0%,#ccebe7 100%);border-color:#a9d8d2;color:#285c58}
+.key-match-card.tone-6{background:linear-gradient(145deg,#edf1f6 0%,#dce4ed 100%);border-color:#c2ccd9;color:#3d4b5e}
+.key-match-card.tone-7{background:linear-gradient(145deg,#fbe9f4 0%,#f2d8e9 100%);border-color:#e3b9d3;color:#703d60}
+.key-match-card.tone-0 .key-match-analysis-title{color:#245da8}
+.key-match-card.tone-1 .key-match-analysis-title{color:#26734b}
+.key-match-card.tone-2 .key-match-analysis-title{color:#7049a5}
+.key-match-card.tone-3 .key-match-analysis-title{color:#95601f}
+.key-match-card.tone-4 .key-match-analysis-title{color:#a33f52}
+.key-match-card.tone-5 .key-match-analysis-title{color:#28736d}
+.key-match-card.tone-6 .key-match-analysis-title{color:#4b5c72}
+.key-match-card.tone-7 .key-match-analysis-title{color:#9a4778}
+.key-match-card .key-match-open{background:rgba(255,255,255,.78);border-color:rgba(65,85,115,.18);color:#243e5f}
+.key-match-card .key-prediction-stats>div{background:rgba(255,255,255,.72);border:1px solid rgba(65,85,115,.12)}
+.key-match-card .key-prediction-stats small{color:#617086}
+.key-match-card .key-prediction-stats b{color:#1d3048}
+.key-match-card .key-prediction-explanation{color:#4f6075}
+.key-match-card .key-match-teams{border-top-color:rgba(65,85,115,.16);border-bottom-color:rgba(65,85,115,.16)}
+.key-match-card .key-match-team b,.key-match-card .key-match-score{color:inherit}
+.key-match-card .key-match-league{display:inline-flex;width:fit-content;max-width:100%;padding:5px 8px;border-radius:6px;background:#17283d;color:#fff;font-size:10px;font-weight:850;line-height:1.25}
+.key-match-card .key-match-time{background:rgba(255,255,255,.78);border:1px solid rgba(65,85,115,.16);color:#35465d}
+.key-match-card.is-live{border-color:#df8791;box-shadow:0 0 0 1px rgba(210,55,72,.12),0 8px 22px rgba(130,35,48,.10)}
 
 
 /* Əsas oyun kartlarında təhlili yığcam göstər, istəyə görə aç */
@@ -2185,557 +1953,479 @@ body{background:#fff!important}
 }
 
 
-/* BOLQOL — təmiz, müasir ağ dizayn */
+
+
+/* =========================================================
+   BOLQOL PREMIUM UI — vahid vizual sistem
+   ========================================================= */
 :root{
-  --bg:#ffffff;
+  color-scheme:light;
+  --bg:#f3f6fb;
   --panel:#ffffff;
-  --line:#e7edf5;
-  --text:#172b4d;
-  --muted:#687991;
-  --blue:#2878e5;
-  --blue-dark:#175fc2;
+  --line:#e3eaf3;
+  --text:#17283d;
+  --muted:#6d7d91;
+  --blue:#1769e0;
+  --blue-dark:#1054bd;
+  --red:#e23d4d;
+  --green:#159765;
+  --dark:#102238;
+  --radius:16px;
 }
-body{background:#fff;color:#172b4d}
-.site-header,header{
-  min-height:74px;
-  border-bottom:1px solid #e9eef5;
-  box-shadow:0 3px 18px rgba(23,43,77,.045);
+html{scroll-behavior:smooth;scroll-padding-top:92px}
+body{
+  background:var(--bg);
+  color:var(--text);
+  -webkit-font-smoothing:antialiased;
 }
-.brand{letter-spacing:1.3px}
-.main-nav a,nav a{
-  position:relative;
-  padding:9px 0;
-  color:#53657d;
-  transition:color .2s ease;
-}
-.main-nav a::after,nav a::after{
-  content:"";
-  position:absolute;
-  left:0;right:100%;bottom:2px;
-  height:2px;border-radius:2px;
-  background:#2878e5;
-  transition:right .2s ease;
-}
-.main-nav a:hover::after,nav a:hover::after{right:0}
-.header-action,.live-nav-button,.cta{
-  border-radius:10px;
-  box-shadow:0 5px 14px rgba(40,120,229,.16);
-}
-.hero{
-  position:relative;
-  max-width:1200px;
-  min-height:360px;
-  margin:24px auto 28px;
-  padding:42px 34px;
-  border:1px solid #e6eef9;
-  border-radius:24px;
-  background:linear-gradient(112deg,#f7faff 0%,#fff 53%,#edf5ff 100%);
-  box-shadow:0 12px 34px rgba(31,65,112,.07);
-}
-.hero h1{color:#172b4d}
-.hero em{color:#2878e5}
-.hero-visual{
-  border:5px solid rgba(255,255,255,.9);
-  box-shadow:0 16px 36px rgba(23,43,77,.16);
-}
-.hero-secondary{
-  border-color:#dce6f3;
-  box-shadow:0 3px 10px rgba(23,43,77,.04);
-}
-.ad-section{margin:18px 0 30px}
-.ad-placeholder,.sidebar-ad{
-  background:#f8fafd;
-  border:1px dashed #cbd8e8;
-  border-radius:14px;
-}
-.key-matches-section{
-  max-width:1200px;
-  margin:0 auto 28px;
-  padding:23px 24px 25px;
-  border:1px solid #e5edf8!important;
-  border-top:3px solid #2878e5!important;
-  border-radius:19px;
-  background:linear-gradient(180deg,#f7faff 0%,#fff 100%)!important;
-  box-shadow:0 10px 28px rgba(35,75,125,.065)!important;
-}
-.key-matches-heading h2{color:#172b4d!important}
-.key-matches-heading p{color:#687991!important}
-.key-match-card{
-  border-radius:14px!important;
-  box-shadow:0 5px 16px rgba(35,55,85,.075)!important;
-  transition:transform .18s ease,box-shadow .18s ease;
-}
-.key-match-card:hover{
-  transform:translateY(-2px);
-  box-shadow:0 9px 22px rgba(35,55,85,.12)!important;
-}
-.page-layout{gap:28px}
-.section,main>.section{
-  border-top:1px solid #e9eef5;
-  padding:42px 0;
-}
-.section h2{
-  color:#172b4d;
-  letter-spacing:-.65px;
-}
-.section-description{color:#718198}
-.league-group,.match-card,.empty,.sidebar-info,.league-list{
-  border-color:#e5ebf3;
-  box-shadow:0 4px 14px rgba(23,43,77,.045);
-}
-.league-group{border-radius:14px}
-.league-title{
-  background:#f3f7fc;
-  color:#243b5a;
-}
-.match-card{border-radius:13px}
-.match{transition:background .16s ease}
-.match:hover{background:#f8fbff}
-.sidebar-info{
-  border-radius:14px;
-  box-shadow:0 6px 20px rgba(23,43,77,.055);
-}
-.site-footer,footer{
-  background:#f8fafd;
-  border-top:1px solid #e8eef6;
-}
+a{transition:color .18s ease}
 button{border-radius:10px}
-.datebar button{border-radius:9px}
-@media(max-width:650px){
-  .site-header,header{box-shadow:0 2px 12px rgba(23,43,77,.05)}
-  .hero{
-    margin:12px 12px 22px;
-    padding:28px 18px 20px;
-    border-radius:18px;
-    min-height:0;
-  }
-  .hero-visual{border-width:3px;border-radius:14px}
-  .key-matches-section{
-    margin:0 12px 22px;
-    padding:17px 13px 18px;
-    border-radius:16px;
-  }
-  .section,main>.section{padding:32px 0}
-  .page-layout{gap:0}
-}
+button:focus-visible,a:focus-visible{outline:3px solid #1769e055;outline-offset:3px}
 
-
-/* BOLQOL — daha aydın, seçilən və müasir görünüş */
+/* Header and navigation */
 .site-header{
   position:sticky;
   top:0;
   z-index:100;
-  background:rgba(255,255,255,.96)!important;
-  backdrop-filter:blur(14px);
-  border-bottom:1px solid #dfe8f4!important;
-  box-shadow:0 5px 22px rgba(24,52,91,.08)!important;
+  min-height:76px;
+  padding:0 22px;
+  background:rgba(255,255,255,.94);
+  border-bottom:1px solid #e3eaf3;
+  box-shadow:0 5px 22px rgba(22,48,82,.07);
+  backdrop-filter:blur(16px);
 }
 .site-header .header-inner{
-  min-height:78px;
+  max-width:1200px;
+  min-height:76px;
+  gap:20px;
 }
 .brand{
-  color:#142b4d!important;
-  font-size:29px!important;
-  font-weight:900!important;
-  letter-spacing:1.5px!important;
+  color:#102238;
+  font-size:28px;
+  font-weight:950;
+  letter-spacing:1.1px;
 }
-.brand span{color:#2878e5!important}
-.main-nav{gap:clamp(12px,1.8vw,25px)!important}
+.brand span{color:var(--blue)}
+.main-nav{gap:clamp(12px,1.6vw,23px)}
 .main-nav a{
-  color:#334b6b!important;
-  font-weight:650!important;
-  font-size:14px!important;
+  position:relative;
+  padding:9px 0;
+  color:#52647a;
+  font-size:12px;
+  font-weight:750;
 }
-.main-nav a:hover{color:#2878e5!important}
+.main-nav a::after{
+  content:"";
+  position:absolute;
+  right:100%;
+  bottom:2px;
+  left:0;
+  height:2px;
+  border-radius:4px;
+  background:var(--blue);
+  transition:right .2s ease;
+}
+.main-nav a:hover{color:var(--blue)}
+.main-nav a:hover::after{right:0}
 .live-nav-button{
-  background:#fff!important;
-  color:#d83242!important;
-  border:1px solid #f1cbd0!important;
-  box-shadow:none!important;
-  font-weight:800!important;
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  padding:9px 12px;
+  border:1px solid #f2cbd0;
+  border-radius:10px;
+  background:#fff5f6;
+  color:#d93645;
+  box-shadow:none;
+  font-size:11px;
+  font-weight:900;
 }
+.live-nav-button:hover,.live-nav-button.active{background:#d93645;color:#fff}
+.live-nav-button:hover .live-nav-dot,.live-nav-button.active .live-nav-dot{color:#fff}
+.live-nav-count{border-radius:20px}
 .header-action,.cta{
-  background:linear-gradient(135deg,#2878e5,#175fc2)!important;
-  color:#fff!important;
-  border:0!important;
-  box-shadow:0 7px 18px rgba(40,120,229,.24)!important;
-  font-weight:750!important;
+  border:1px solid var(--blue);
+  border-radius:10px;
+  background:linear-gradient(135deg,#287ded,#145fc8);
+  color:#fff;
+  box-shadow:0 7px 17px rgba(23,105,224,.20);
+  font-weight:850;
 }
+.header-action{padding:10px 14px;font-size:11px}
+.header-action:hover,.cta:hover{background:var(--blue-dark);color:#fff}
+
+/* Hero */
 .hero{
-  max-width:1240px!important;
-  min-height:390px!important;
-  margin:30px auto 32px!important;
-  padding:48px clamp(24px,4vw,58px)!important;
-  border:1px solid #dce8f8!important;
-  border-radius:26px!important;
+  position:relative;
+  width:calc(100% - 44px);
+  max-width:1200px;
+  min-height:365px;
+  margin:28px auto 30px;
+  padding:40px clamp(24px,4vw,48px);
+  gap:36px;
+  border:1px solid #dce7f5;
+  border-radius:24px;
   background:
-    radial-gradient(circle at 88% 12%,rgba(76,145,235,.13),transparent 32%),
-    linear-gradient(115deg,#f1f7ff 0%,#fff 56%,#eaf3ff 100%)!important;
-  box-shadow:0 18px 44px rgba(25,69,125,.10)!important;
+    radial-gradient(circle at 88% 14%,rgba(53,132,229,.14),transparent 31%),
+    linear-gradient(115deg,#fff 0%,#f5f9ff 56%,#e9f2ff 100%);
+  box-shadow:0 16px 40px rgba(25,62,108,.09);
 }
+.hero-content{flex:1 1 54%;max-width:620px}
+.eyebrow{color:var(--blue);font-size:10px;letter-spacing:1.55px;font-weight:900}
 .hero h1{
-  color:#142b4d!important;
-  font-size:clamp(34px,4vw,54px)!important;
-  line-height:1.12!important;
-  letter-spacing:-1.7px!important;
+  margin:14px 0;
+  color:#122842;
+  font-size:clamp(36px,4.2vw,56px);
+  line-height:1.09;
+  letter-spacing:-1.9px;
+  font-weight:950;
 }
-.hero h1 em{color:#2878e5!important}
-.hero p{
-  color:#5c6f89!important;
-  font-size:16px!important;
-  line-height:1.75!important;
-  max-width:560px;
-}
-.hero .eyebrow,.key-matches-heading .eyebrow,.section .eyebrow{
-  color:#2878e5!important;
-  font-weight:850!important;
-  letter-spacing:1.35px!important;
-}
-.hero-visual{
-  border:6px solid #fff!important;
-  border-radius:22px!important;
-  box-shadow:0 20px 42px rgba(20,43,77,.20)!important;
-}
-.key-matches-section{
-  max-width:1240px!important;
-  margin:0 auto 34px!important;
-  padding:28px!important;
-  border:1px solid #dce8f7!important;
-  border-top:4px solid #2878e5!important;
-  border-radius:22px!important;
-  background:linear-gradient(180deg,#f3f8ff 0%,#fff 75%)!important;
-  box-shadow:0 14px 34px rgba(27,68,119,.09)!important;
-}
-.key-matches-heading{
-  margin-bottom:22px!important;
-}
-.key-matches-heading h2{
-  color:#142b4d!important;
-  font-size:clamp(23px,2.4vw,30px)!important;
-  font-weight:850!important;
-  letter-spacing:-.7px!important;
-}
-.key-matches-heading p{color:#63758e!important}
-.key-matches-date{
-  color:#315d91!important;
-  background:#e7f1ff!important;
-  border:1px solid #d3e4fa!important;
-  border-radius:10px!important;
-  padding:8px 12px!important;
-  font-weight:750!important;
-}
-.key-match-card{
-  border:1px solid rgba(45,75,115,.10)!important;
-  border-radius:16px!important;
-  box-shadow:0 7px 20px rgba(28,53,86,.09)!important;
-}
-.key-match-card:hover{
-  transform:translateY(-3px)!important;
-  box-shadow:0 13px 26px rgba(28,53,86,.14)!important;
-}
-.section{
-  border-top:1px solid #e5ebf3!important;
-  padding-top:38px!important;
-}
-.section-head h2{
-  color:#142b4d!important;
-  font-weight:850!important;
-  letter-spacing:-.7px!important;
-}
-.section-description{color:#687b94!important}
-.datebar{
-  background:#f4f7fb!important;
-  border:1px solid #e1e9f3!important;
-  border-radius:13px!important;
-  padding:7px!important;
-}
-.datebar button{
-  font-weight:700!important;
-}
-.datebar button.active{
-  background:#2878e5!important;
-  color:#fff!important;
-  box-shadow:0 4px 12px rgba(40,120,229,.2)!important;
-}
-.league-group,.match-card,.sidebar-info,.league-list{
-  border:1px solid #e1e8f1!important;
-  border-radius:15px!important;
-  box-shadow:0 5px 17px rgba(24,48,80,.055)!important;
-}
-.league-title{
-  background:#edf3fb!important;
-  color:#203b60!important;
-}
-.match-card{background:#fff!important}
-.match:hover{background:#f3f8ff!important}
-.ad-placeholder,.sidebar-ad{
-  background:linear-gradient(135deg,#fafcff,#f3f7fc)!important;
-  border:1px dashed #c6d5e8!important;
-  border-radius:15px!important;
-}
-.site-footer,footer{
-  background:#f5f8fc!important;
-  border-top:1px solid #e1e8f1!important;
-}
-@media(max-width:800px){
-  .site-header .header-inner{min-height:66px}
-  .main-nav{gap:10px!important}
-  .hero{min-height:0!important}
-}
-@media(max-width:650px){
-  .site-header{position:relative}
-  .brand{font-size:25px!important}
-  .hero{
-    margin:14px 12px 24px!important;
-    padding:27px 19px!important;
-    border-radius:19px!important;
-  }
-  .hero h1{font-size:34px!important}
-  .hero p{font-size:14px!important}
-  .key-matches-section{
-    margin:0 12px 25px!important;
-    padding:19px 14px!important;
-    border-radius:17px!important;
-  }
-  .key-matches-heading h2{font-size:23px!important}
-}
-
-
-/* ===== BOLQOL PREMIUM UI — əsas vizual qat ===== */
-:root{
-  --bg:#f3f6fa!important;
-  --panel:#ffffff!important;
-  --line:#e2e8f0!important;
-  --text:#101d2b!important;
-  --muted:#687789!important;
-  --blue:#1769e0!important;
-  --blue-dark:#1054bd!important;
-}
-html{scroll-behavior:smooth}
-body{
-  background:#f3f6fa!important;
-  color:#101d2b!important;
-  -webkit-font-smoothing:antialiased;
-}
-.site-header{
-  min-height:76px!important;
-  background:rgba(255,255,255,.97)!important;
-  border-bottom:1px solid #e5eaf1!important;
-  box-shadow:0 4px 18px rgba(16,29,43,.055)!important;
-}
-.site-header .header-inner{
-  max-width:1200px!important;
-  min-height:76px!important;
-  margin:0 auto!important;
-  padding-left:22px!important;
-  padding-right:22px!important;
-}
-.brand{
-  color:#101d2b!important;
-  font-size:28px!important;
-  font-weight:900!important;
-  letter-spacing:1.1px!important;
-}
-.brand span{color:#1769e0!important}
-.main-nav a{
-  color:#42536a!important;
-  font-size:13px!important;
-  font-weight:700!important;
-}
-.main-nav a:hover{color:#1769e0!important}
-.live-nav-button{
-  background:#fff5f5!important;
-  color:#d93645!important;
-  border:1px solid #ffd9dc!important;
-  border-radius:9px!important;
-  box-shadow:none!important;
-  font-weight:800!important;
-}
-.live-nav-dot{color:#e33d4c!important}
-.header-action,.cta{
-  background:#1769e0!important;
-  color:#fff!important;
-  border:1px solid #1769e0!important;
-  border-radius:9px!important;
-  box-shadow:0 5px 13px rgba(23,105,224,.19)!important;
-  font-weight:800!important;
-}
-.header-action:hover,.cta:hover{background:#1054bd!important}
-.hero{
-  max-width:1200px!important;
-  min-height:350px!important;
-  margin:28px auto 26px!important;
-  padding:42px 44px!important;
-  border:1px solid #dce7f5!important;
-  border-radius:18px!important;
-  background:linear-gradient(115deg,#fff 0%,#f4f8ff 57%,#e8f1ff 100%)!important;
-  box-shadow:0 12px 30px rgba(16,29,43,.075)!important;
-}
-.hero h1{
-  color:#101d2b!important;
-  font-size:clamp(34px,4vw,52px)!important;
-  line-height:1.12!important;
-  font-weight:900!important;
-  letter-spacing:-1.6px!important;
-}
-.hero h1 em{color:#1769e0!important}
-.hero p{
-  color:#5c6b7e!important;
-  line-height:1.75!important;
-  font-size:15px!important;
-}
-.hero .eyebrow,.key-matches-section .eyebrow,.section .eyebrow{
-  color:#1769e0!important;
-  font-size:11px!important;
-  font-weight:900!important;
-  letter-spacing:1.5px!important;
-}
-.hero-visual{
-  border:5px solid #fff!important;
-  border-radius:16px!important;
-  box-shadow:0 14px 32px rgba(16,29,43,.17)!important;
-}
+.hero h1 em{color:var(--blue)}
+.hero p{max-width:550px;color:#5f7086;font-size:15px;line-height:1.75}
+.hero-actions{gap:11px;margin-top:22px}
+.cta{padding:12px 18px;font-size:12px}
 .hero-secondary{
-  color:#1769e0!important;
-  border:1px solid #cbdcf3!important;
-  border-radius:9px!important;
-  background:#fff!important;
+  padding:11px 15px;
+  border:1px solid #d3e0f0;
+  border-radius:10px;
+  background:rgba(255,255,255,.86);
+  color:#315274;
+  font-size:12px;
+  font-weight:800;
 }
-.ad-section{margin:18px 0 26px!important}
-.ad-placeholder,.sidebar-ad{
-  background:#fff!important;
-  border:1px dashed #cbd5e1!important;
-  border-radius:12px!important;
+.hero-secondary:hover{border-color:#9ebbe0;color:var(--blue)}
+.hero-visual{
+  flex:0 1 43%;
+  height:275px;
+  border:5px solid #fff;
+  border-radius:19px;
+  box-shadow:0 18px 38px rgba(16,36,62,.18);
 }
-.key-matches-section{
-  max-width:1200px!important;
-  margin:0 auto 28px!important;
-  padding:24px!important;
-  background:#fff!important;
-  border:1px solid #e2e8f0!important;
-  border-top:3px solid #1769e0!important;
-  border-radius:16px!important;
-  box-shadow:0 8px 24px rgba(16,29,43,.06)!important;
-}
-.key-matches-heading{margin-bottom:18px!important}
-.key-matches-heading h2{
-  color:#101d2b!important;
-  font-size:26px!important;
-  font-weight:900!important;
-  letter-spacing:-.7px!important;
-}
-.key-matches-heading p{color:#687789!important}
-.key-matches-date{
-  color:#245da8!important;
-  background:#edf4ff!important;
-  border:1px solid #d8e7fb!important;
-  border-radius:8px!important;
-  font-weight:800!important;
-}
-.key-match-card{
-  border:1px solid #e4eaf2!important;
-  border-radius:12px!important;
-  box-shadow:0 4px 13px rgba(16,29,43,.065)!important;
-  transition:transform .18s ease,box-shadow .18s ease!important;
-}
-.key-match-card:hover{
-  transform:translateY(-2px)!important;
-  box-shadow:0 9px 20px rgba(16,29,43,.11)!important;
-}
-/* Rəngli əsas oyun kartları saxlanılır */
+.hero-visual-label{letter-spacing:1.8px}
+
+/* Content layout */
 .page-layout{
-  max-width:1200px!important;
-  margin:0 auto!important;
-  gap:26px!important;
+  max-width:1200px;
+  margin:0 auto;
+  padding:0 22px 52px;
+  grid-template-columns:minmax(0,1fr) 270px;
+  gap:28px;
 }
 .main-column{min-width:0}
-.section{
-  padding:32px 0!important;
-  border-top:1px solid #e1e7ef!important;
+.section{padding:38px 0;border-top:1px solid #e2e9f2}
+.section h2,.section-head h2{
+  color:#172b45;
+  font-size:25px;
+  font-weight:900;
+  letter-spacing:-.65px;
 }
-.section-head h2,.section h2{
-  color:#101d2b!important;
-  font-weight:850!important;
-  letter-spacing:-.65px!important;
+.section-description{color:#718096;font-size:13px}
+.section-head{gap:16px}
+.section-head button{border-radius:10px}
+#refresh,#refresh-prediction-stats{
+  background:var(--blue);
+  color:#fff;
+  box-shadow:0 4px 12px rgba(23,105,224,.15);
 }
-.section-description{color:#687789!important}
-#refresh,.datebar button{
-  border-radius:8px!important;
-  font-weight:750!important;
-}
-#refresh{
-  background:#1769e0!important;
-  color:#fff!important;
-  border:1px solid #1769e0!important;
-}
+#refresh:hover,#refresh-prediction-stats:hover{background:var(--blue-dark)}
+
+/* Date selector */
 .datebar{
-  background:#fff!important;
-  border:1px solid #e2e8f0!important;
-  border-radius:10px!important;
-  padding:6px!important;
+  display:flex;
+  align-items:center;
+  gap:7px;
+  padding:6px;
+  border:1px solid #e1e8f1;
+  border-radius:12px;
+  background:#fff;
 }
-.datebar button.active{
-  background:#1769e0!important;
-  color:#fff!important;
+.datebar button{
+  padding:8px 14px;
+  border-radius:8px;
+  background:#f0f4f9;
+  color:#53657b;
+  font-size:11px;
+  font-weight:800;
 }
-.league-group,.match-card,.league-list,.sidebar-info,.empty{
-  background:#fff!important;
-  border:1px solid #e2e8f0!important;
-  border-radius:12px!important;
-  box-shadow:0 4px 14px rgba(16,29,43,.045)!important;
+.datebar button.active{background:var(--blue);color:#fff;box-shadow:0 3px 9px #1769e033}
+.datebar span{font-size:10px;color:#78879a}
+
+/* League list and compact match rows */
+.matches{display:block}
+.league-group,.league-list,.sidebar-info,.empty{
+  overflow:hidden;
+  border:1px solid #e1e8f1;
+  border-radius:14px;
+  background:#fff;
+  box-shadow:0 5px 17px rgba(25,48,78,.045);
 }
+.league-group{margin:0 0 13px}
 .league-title{
-  background:#edf2f8!important;
-  color:#20344d!important;
-  border-bottom:1px solid #e1e7ef!important;
-  font-weight:800!important;
+  min-height:46px;
+  padding:11px 14px;
+  background:#edf3fa;
+  color:#263d59;
+  font-size:12px;
+  font-weight:850;
 }
-.match-card{padding:0!important}
-.match{
-  background:#fff!important;
-  transition:background .15s ease!important;
+.league-title:hover{background:#e5eef9}
+.league-name{gap:8px}
+.league-name img{width:19px;height:19px}
+.league-count{color:#75859a;font-size:10px}
+#matches .match,.live-games-panel .match{
+  display:grid!important;
+  grid-template-columns:66px minmax(0,1fr) 68px minmax(0,1fr)!important;
+  align-items:center!important;
+  column-gap:10px!important;
+  row-gap:0!important;
+  min-height:61px;
+  padding:10px 13px;
+  border:0;
+  border-bottom:1px solid #edf1f6;
+  border-radius:0;
+  background:#fff;
+  transition:background .16s ease;
 }
-.match:hover{background:#f4f8fd!important}
+#matches .match:hover,.live-games-panel .match:hover{background:#f5f9ff}
+#matches .match:last-child,.live-games-panel .match:last-child{border-bottom:0}
+#matches .match>.match-time,.live-games-panel .match>.match-time{
+  grid-column:1!important;grid-row:1!important;justify-self:stretch!important;
+  color:#697b91;font-size:11px;font-weight:800;
+}
+#matches .match>.home-team,.live-games-panel .match>.home-team{
+  grid-column:2!important;grid-row:1!important;justify-content:flex-start!important;
+  flex-direction:row!important;text-align:left!important;
+}
+#matches .match>.score,.live-games-panel .match>.score{
+  grid-column:3!important;grid-row:1!important;justify-self:stretch!important;
+  width:100%!important;min-width:0;color:#203852;font-size:17px;font-weight:950;
+  font-variant-numeric:tabular-nums;
+}
+#matches .match>.away-team,.live-games-panel .match>.away-team{
+  grid-column:4!important;grid-row:1!important;justify-content:flex-start!important;
+  flex-direction:row-reverse!important;text-align:right!important;
+}
+#matches .match>.home-team span,#matches .match>.away-team span,
+.live-games-panel .match>.home-team span,.live-games-panel .match>.away-team span{
+  flex:1 1 auto;min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important;
+  white-space:nowrap!important;font-size:13px!important;font-weight:750!important;
+}
+#matches .match>.home-team .team-logo,#matches .match>.away-team .team-logo,
+.live-games-panel .match>.home-team .team-logo,.live-games-panel .match>.away-team .team-logo{
+  width:25px!important;height:25px!important;max-width:25px!important;max-height:25px!important;
+  flex:0 0 25px!important;
+}
+#matches .match>.match-row-footer,#matches .match>[id^="home-prediction-"],
+.live-games-panel .match>.match-row-footer{
+  grid-column:1/-1!important;grid-row:auto!important;
+}
+#matches .match>.match-row-footer{padding-top:6px;color:#8a98a9;font-size:9px}
+#matches .match>[id^="home-prediction-"]{
+  margin-top:7px!important;padding:11px 13px!important;border:1px solid #e1e9f3!important;
+  border-radius:11px!important;background:#f7faff!important;
+}
+#matches .match-live>.score,.live-match-list .score{color:#d93645}
+.match-time-live{color:#d93645;font-weight:950}
 .live-games-panel{
-  background:#fff!important;
-  border:1px solid #f2cbd0!important;
-  border-left:3px solid #e23b49!important;
-  border-radius:12px!important;
-  box-shadow:0 5px 16px rgba(16,29,43,.05)!important;
+  margin:0 0 17px;padding:13px;
+  border:1px solid #f0cbd0;border-left:3px solid #df3b4a;
+  border-radius:14px;background:#fff;
+  box-shadow:0 6px 18px rgba(150,35,50,.055);
 }
-.notice{color:#758397!important}
+.live-games-panel[hidden]{display:none!important}
+.live-panel-heading{color:#c72f40}
+.live-total{background:#fff0f2;color:#c72f40}
+.live-league{border:1px solid #e6ebf2;border-radius:10px}
+.live-league-title{background:#f5f7fb;color:#52657d}
+.live-progress-track{background:#edf1f6}
+.live-event{border-radius:8px}
+.live-events-box{border-radius:11px;background:#fff9fa}
+.empty{padding:22px 16px;color:#718096}
+.notice{color:#7a899c;font-size:10px}
+.ad-section{margin:18px 0 28px}
+.ad-placeholder,.sidebar-ad{
+  border:1px dashed #c9d6e6;
+  border-radius:14px;
+  background:linear-gradient(135deg,#fff,#f3f7fc);
+}
+.ad-placeholder strong{color:#53657b}
+.sidebar{gap:14px}
+.sidebar-ad,.sidebar-info{border-radius:14px}
+.sidebar-info{padding:18px;border:1px solid #e1e8f1;box-shadow:0 6px 18px rgba(25,48,78,.05)}
+.sidebar-info h3{color:#1b3553}
+.sidebar-info p{color:#718096}
+.history-section{border-top:1px solid #e4ebf3}
+.about p{color:#687b91;line-height:1.8}
 .site-footer,footer{
-  background:#fff!important;
-  border-top:1px solid #e2e8f0!important;
+  padding:28px 22px;
+  border-top:1px solid #e1e8f1;
+  background:#fff;
+  color:#68788d;
 }
-@media(max-width:1200px){
-  .hero,.key-matches-section{margin-left:18px!important;margin-right:18px!important}
-  .page-layout{margin-left:18px!important;margin-right:18px!important}
+.footer-inner{max-width:1200px;margin:0 auto}
+.footer-bottom{color:#8a98a9}
+
+/* Key matches — colorful premium cards */
+.key-matches-section{
+  max-width:1200px;
+  margin:0 auto 30px;
+  padding:24px;
+  border:1px solid #e0e8f2;
+  border-top:4px solid var(--blue);
+  border-radius:20px;
+  background:linear-gradient(180deg,#fff 0%,#f8fbff 100%);
+  box-shadow:0 12px 30px rgba(25,57,99,.065);
+}
+.key-matches-heading{align-items:flex-end;margin-bottom:19px}
+.key-matches-heading h2{
+  color:#172b45;font-size:27px;font-weight:950;letter-spacing:-.8px
+}
+.key-matches-heading p{color:#718096;font-size:12px}
+.key-matches-date{
+  padding:7px 11px;border:1px solid #dbe7f6;border-radius:9px;
+  background:#eef5ff;color:#315d91;font-size:10px;font-weight:850
+}
+.key-matches-grid{gap:14px}
+.key-match-card{
+  position:relative;overflow:hidden;gap:12px;
+  padding:15px;border:1px solid transparent;border-radius:16px;
+  box-shadow:0 6px 17px rgba(25,48,78,.075);
+  transition:transform .2s ease,box-shadow .2s ease;
+}
+.key-match-card::before{
+  content:"";position:absolute;top:0;left:0;right:0;height:4px;
+  background:currentColor;opacity:.26;
+}
+.key-match-card:hover{transform:translateY(-3px);box-shadow:0 12px 24px rgba(25,48,78,.13)}
+.key-match-card-head{min-height:27px}
+.key-match-card .key-match-league{
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  padding:5px 8px;border-radius:6px;background:#17283d;color:#fff;
+  font-size:9px;font-weight:900;letter-spacing:.15px
+}
+.key-match-card .key-match-time{
+  padding:5px 8px;border-radius:7px;background:rgba(255,255,255,.78);
+  border:1px solid rgba(60,80,110,.15);color:#3d5068;font-size:9px
+}
+.key-match-card.is-live .key-match-time{background:#fff0f2;border-color:#f0c5cb;color:#c92f40}
+.key-match-teams{min-height:68px;padding:10px 0}
+.key-match-team{gap:7px}
+.key-match-team img,.key-team-placeholder{width:32px;height:32px}
+.key-match-team b{font-size:11px;font-weight:850}
+.key-match-score{font-size:14px;font-weight:950;color:inherit}
+.key-match-analysis-title{font-size:9px;font-weight:950;letter-spacing:.65px}
+.key-match-prediction{min-height:94px}
+.key-prediction-stats{gap:6px}
+.key-prediction-stats>div{padding:9px 5px;border-radius:9px}
+.key-prediction-stats small{font-size:9px}
+.key-prediction-stats b{font-size:14px}
+.key-prediction-explanation{font-size:10px;line-height:1.5}
+.key-match-open{
+  padding:10px 12px;border:1px solid rgba(65,85,115,.16);
+  border-radius:9px;background:rgba(255,255,255,.8);
+  color:#263f5f;font-size:10px;font-weight:900;
+}
+.key-match-open:hover{background:#fff}
+.key-matches-empty{border-radius:12px;background:#fff;color:#718096}
+.key-match-card.is-live{box-shadow:0 0 0 1px rgba(220,55,70,.12),0 8px 22px rgba(130,35,48,.10)}
+.key-match-card .bolqol-analysis{background:rgba(255,255,255,.62);border-color:rgba(65,85,115,.14)}
+.key-match-card .bolqol-analysis-choice{font-size:20px}
+.key-match-card .bolqol-analysis-confidence b{font-size:21px}
+.key-match-card .bolqol-analysis-kicker{color:#66788f}
+
+/* Detail panels and statistics */
+.details-score,.match-details,.match-detail-panel{
+  border-radius:14px;
+}
+.event-row{border-bottom-color:#e8edf4}
+.event-icon{border:1px solid #e5ebf3}
+.sportapi-stat-row{border-bottom-color:#e6edf5}
+.team-form-row{border-bottom-color:#e8edf4}
+@media(max-width:1000px){
+  .main-nav{gap:12px}
+  .main-nav a{font-size:11px}
+  .page-layout{grid-template-columns:minmax(0,1fr) 235px;gap:20px}
+  .key-matches-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .hero{gap:24px}
 }
 @media(max-width:850px){
-  .site-header .header-inner{padding:12px 16px!important}
-  .hero{padding:30px 26px!important}
+  .site-header{padding:0 16px}
+  .site-header .header-inner{flex-wrap:wrap;gap:8px 14px;padding:10px 0}
+  .main-nav{order:5;width:100%;overflow-x:auto;gap:19px;padding:5px 0 3px;scrollbar-width:none}
+  .main-nav::-webkit-scrollbar{display:none}
+  .main-nav a{font-size:12px}
+  .header-action{margin-left:auto}
+  .page-layout{grid-template-columns:minmax(0,1fr);gap:0}
+  .sidebar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;padding-top:8px}
+  .sidebar-info{grid-column:auto}
+  .hero{min-height:0}
 }
 @media(max-width:650px){
-  body{background:#f3f6fa!important}
-  .site-header{position:relative!important}
-  .site-header .header-inner{min-height:62px!important}
-  .brand{font-size:24px!important}
-  .hero{
-    margin:14px 12px 22px!important;
-    padding:25px 18px!important;
-    min-height:0!important;
-    border-radius:14px!important;
+  html{scroll-padding-top:20px}
+  .site-header{position:sticky;padding:0 13px}
+  .site-header .header-inner{min-height:62px;gap:8px}
+  .brand{font-size:24px}
+  .live-nav-button{margin-left:auto;padding:8px 9px;font-size:10px}
+  .header-action{padding:8px 10px;font-size:10px}
+  .main-nav{gap:18px;padding:5px 0 7px}
+  .main-nav a{font-size:11px}
+  .hero{width:calc(100% - 24px);margin:13px 12px 22px;padding:25px 18px;border-radius:17px;gap:18px}
+  .hero h1{font-size:34px;letter-spacing:-1.2px}
+  .hero p{font-size:13px}
+  .hero-visual{width:100%;height:185px;flex:none;border-width:3px;border-radius:14px}
+  .hero-visual-label{left:13px;bottom:11px;font-size:9px}
+  .key-matches-section{margin:0 12px 22px;padding:17px 13px;border-radius:16px}
+  .key-matches-heading{align-items:flex-start;gap:9px}
+  .key-matches-heading h2{font-size:22px}
+  .key-matches-heading p{font-size:11px}
+  .key-matches-date{font-size:9px;padding:6px 8px}
+  .key-matches-grid{grid-template-columns:1fr;gap:11px}
+  .key-match-card{padding:13px;border-radius:14px}
+  .key-match-teams{grid-template-columns:minmax(0,1fr) 58px minmax(0,1fr);min-height:57px}
+  .key-match-team{flex-direction:row;justify-content:flex-start;text-align:left}
+  .key-match-team.away{flex-direction:row-reverse;text-align:right}
+  .key-match-team b{font-size:12px}
+  .key-match-team img,.key-team-placeholder{width:27px;height:27px;flex:0 0 27px}
+  .key-match-score{font-size:13px}
+  .page-layout{display:block;margin:0 12px;padding:0 0 35px}
+  .section{padding:28px 0}
+  .section h2,.section-head h2{font-size:21px}
+  .section-head{align-items:flex-start}
+  .section-head button{padding:8px 10px;font-size:10px}
+  .datebar{flex-wrap:wrap}
+  .datebar span{width:100%;margin-left:0;padding:2px 5px}
+  #matches .match,.live-games-panel .match{
+    grid-template-columns:42px minmax(0,1fr) 45px minmax(0,1fr)!important;
+    column-gap:5px!important;min-height:54px;padding:9px 7px;
   }
-  .hero h1{font-size:33px!important}
-  .hero p{font-size:14px!important}
-  .hero-visual{border-width:3px!important;border-radius:12px!important}
-  .key-matches-section{
-    margin:0 12px 22px!important;
-    padding:17px 13px!important;
-    border-radius:13px!important;
+  #matches .match>.home-team span,#matches .match>.away-team span,
+  .live-games-panel .match>.home-team span,.live-games-panel .match>.away-team span{font-size:11px!important}
+  #matches .match>.home-team .team-logo,#matches .match>.away-team .team-logo,
+  .live-games-panel .match>.home-team .team-logo,.live-games-panel .match>.away-team .team-logo{
+    width:19px!important;height:19px!important;max-width:19px!important;max-height:19px!important;flex-basis:19px!important
   }
-  .key-matches-heading h2{font-size:22px!important}
-  .page-layout{margin:0 12px!important;gap:0!important}
-  .section{padding:27px 0!important}
+  #matches .match>.score,.live-games-panel .match>.score{font-size:13px!important}
+  .live-match-progress{padding:0 8px 10px 55px}
+  .sidebar{grid-template-columns:1fr 1fr;gap:9px}
+  .sidebar-info{grid-column:1/-1}
+  .ad-placeholder{min-height:90px}
+  .site-footer,footer{padding:23px 14px}
+}
+@media(max-width:390px){
+  .brand{font-size:22px}
+  .header-action{font-size:9px;padding:7px 8px}
+  .main-nav{gap:14px}
+  .main-nav a{font-size:10px}
+  .hero h1{font-size:31px}
+  .key-matches-heading{flex-direction:column;align-items:flex-start}
+  #matches .match,.live-games-panel .match{grid-template-columns:37px minmax(0,1fr) 41px minmax(0,1fr)!important;column-gap:3px!important}
+  #matches .match>.home-team span,#matches .match>.away-team span,
+  .live-games-panel .match>.home-team span,.live-games-panel .match>.away-team span{font-size:10px!important}
+  #matches .match>.home-team .team-logo,#matches .match>.away-team .team-logo,
+  .live-games-panel .match>.home-team .team-logo,.live-games-panel .match>.away-team .team-logo{
+    width:17px!important;height:17px!important;max-width:17px!important;max-height:17px!important;flex-basis:17px!important
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
