@@ -2118,20 +2118,36 @@ async function loadMatches() {
   statusBox.textContent = 'Oyunlar yüklənir...';
 
   try {
+    // Provayderlərdən biri cavab verməsə, digərlərinin oyunlarını yenə göstər.
     const [sportmonksResponse, footballDataResponse, sportApiResponse] = await Promise.all([
-      fetch(`/api/fixtures?date=${selectedDate}`),
+      fetch(`/api/fixtures?date=${selectedDate}`).catch(() => null),
       fetch(`/api/football-data/matches?date=${selectedDate}`).catch(() => null),
       fetch(`/api/sportapi/matches?date=${selectedDate}`).catch(() => null)
     ]);
 
-    if (!sportmonksResponse.ok) throw new Error('Server xətası');
+    const readMatches = async response => {
+      if (!response || !response.ok) return [];
+      try {
+        const data = await response.json();
+        return Array.isArray(data) ? data : Array.isArray(data.matches) ? data.matches : [];
+      } catch (_) {
+        return [];
+      }
+    };
 
-    const sportmonksMatches = await sportmonksResponse.json();
+    const [sportmonksMatches, footballDataRaw, sportApiRaw] = await Promise.all([
+      readMatches(sportmonksResponse),
+      readMatches(footballDataResponse),
+      readMatches(sportApiResponse)
+    ]);
+
+    if (!sportmonksResponse?.ok && !footballDataResponse?.ok && !sportApiResponse?.ok) {
+      throw new Error('Heç bir oyun serveri cavab vermədi');
+    }
     let footballDataMatches = [];
 
     if (footballDataResponse?.ok) {
-      const footballData = await footballDataResponse.json();
-      footballDataMatches = (footballData.matches || []).map(match => ({
+      footballDataMatches = footballDataRaw.map(match => ({
         provider: 'Football-Data.org',
         fixture: {
           id: `fd-${match.id}`,
@@ -2167,11 +2183,10 @@ async function loadMatches() {
 
     let sportApiMatches = [];
     if (sportApiResponse?.ok) {
-      const sportApiData = await sportApiResponse.json();
       const existing = new Set(sportmonksMatches.map(match =>
         `${String(match.teams?.home?.name || '').toLowerCase()}|${String(match.teams?.away?.name || '').toLowerCase()}`
       ));
-      sportApiMatches = (sportApiData.matches || []).filter(match => {
+      sportApiMatches = sportApiRaw.filter(match => {
         const key = `${String(match.teams?.home?.name || '').toLowerCase()}|${String(match.teams?.away?.name || '').toLowerCase()}`;
         return !existing.has(key);
       });
