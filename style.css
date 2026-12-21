@@ -1846,3 +1846,24 @@ footer {
 .key-matches-empty{grid-column:1/-1;padding:20px;border:1px dashed #ccd6e2;border-radius:11px;background:#fff;text-align:center;color:var(--muted);font-size:12px}
 @media(max-width:1000px){.key-matches-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:650px){.key-matches-section{margin:18px auto 25px;padding:0 13px}.key-matches-heading h2{font-size:21px}.key-matches-heading p{font-size:11px}.key-matches-grid{grid-template-columns:1fr;gap:10px}.key-match-card{padding:13px}.key-match-teams{grid-template-columns:minmax(0,1fr) 58px minmax(0,1fr)}.key-match-team{flex-direction:row;justify-content:flex-start;text-align:left}.key-match-team.away{flex-direction:row-reverse;text-align:right}.key-match-team b{font-size:12px}.key-match-team img,.key-team-placeholder{flex:0 0 27px;width:27px;height:27px}.key-match-analysis-title{margin-top:1px}}
+
+
+/* Günün əsas oyunları — kartlar üçün fərqli, yumşaq rənglər */
+.key-match-card.tone-0{background:#f0f6ff;border-color:#c9dcfa}
+.key-match-card.tone-1{background:#effaf4;border-color:#c5e9d3}
+.key-match-card.tone-2{background:#f7f1ff;border-color:#dfcff8}
+.key-match-card.tone-3{background:#fff6e9;border-color:#f2dfbd}
+.key-match-card.tone-4{background:#fff0f1;border-color:#f3cdd1}
+.key-match-card.tone-5{background:#eefaFA;border-color:#c5e7e5}
+.key-match-card.tone-6{background:#f4f5f7;border-color:#d9dee6}
+.key-match-card.tone-7{background:#fdf2f8;border-color:#f0d0e2}
+.key-match-card.tone-0 .key-match-analysis-title,.key-match-card.tone-0 .key-match-open{color:#2459a6}
+.key-match-card.tone-1 .key-match-analysis-title,.key-match-card.tone-1 .key-match-open{color:#23734a}
+.key-match-card.tone-2 .key-match-analysis-title,.key-match-card.tone-2 .key-match-open{color:#7042a6}
+.key-match-card.tone-3 .key-match-analysis-title,.key-match-card.tone-3 .key-match-open{color:#93601d}
+.key-match-card.tone-4 .key-match-analysis-title,.key-match-card.tone-4 .key-match-open{color:#a83b4b}
+.key-match-card.tone-5 .key-match-analysis-title,.key-match-card.tone-5 .key-match-open{color:#24736f}
+.key-match-card.tone-6 .key-match-analysis-title,.key-match-card.tone-6 .key-match-open{color:#4b5563}
+.key-match-card.tone-7 .key-match-analysis-title,.key-match-card.tone-7 .key-match-open{color:#9d3973}
+.key-match-card .key-match-open{background:rgba(255,255,255,.72);border-color:rgba(90,110,135,.18)}
+.key-match-card.is-live{box-shadow:0 3px 14px #e5394510}
