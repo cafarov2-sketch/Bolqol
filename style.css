@@ -2005,3 +2005,36 @@ body{background:#f5f7fb;color:#263445}
 .key-match-card.tone-7{background:#f1dce9!important;border-color:#d49cbe!important;color:#633451!important}
 .key-match-card .key-match-team b,.key-match-card .key-match-score{color:inherit!important}
 .key-match-card .key-match-analysis-title,.key-match-card .key-match-league{color:inherit!important}
+
+
+/* Rəngli kartların daxilində qara/tünd sahələri aradan qaldır */
+.key-match-card .key-prediction-stats>div{
+  background:rgba(255,255,255,.72)!important;
+  border:1px solid rgba(65,80,105,.16)!important;
+  box-shadow:none!important;
+}
+.key-match-card .key-prediction-stats small{color:#596579!important}
+.key-match-card .key-prediction-stats b{color:#263445!important}
+.key-match-card .key-prediction-explanation{color:#455468!important}
+.key-match-card .key-prediction-unavailable{
+  background:rgba(255,255,255,.72)!important;
+  border:1px solid rgba(65,80,105,.16)!important;
+  color:#596579!important;
+}
+.key-match-card .key-match-time{
+  background:rgba(255,255,255,.78)!important;
+  border:1px solid rgba(65,80,105,.2)!important;
+  color:#35445a!important;
+}
+.key-match-card .key-match-open,
+.key-match-card .key-match-card .key-match-open{
+  background:rgba(255,255,255,.78)!important;
+  border:1px solid rgba(65,80,105,.2)!important;
+  color:#35445a!important;
+}
+.key-match-card .key-match-teams{
+  border-top-color:rgba(65,80,105,.2)!important;
+  border-bottom-color:rgba(65,80,105,.2)!important;
+}
+.key-match-card .key-match-team b,
+.key-match-card .key-match-score{color:inherit!important}
