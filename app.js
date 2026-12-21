@@ -339,32 +339,38 @@ function formBadge(result) {
 }
 
 function renderTeamForm(data, fallbackName) {
-  const matches = data.matches || [];
-
+  const matches = Array.isArray(data?.matches) ? data.matches : [];
   if (!matches.length) {
-    return `<div><h4>${esc(fallbackName)}</h4><p>Son oyun məlumatı tapılmadı.</p></div>`;
+    return \`<section class="team-form-card"><h4 class="team-form-heading">\${esc(fallbackName)}</h4><p class="team-form-empty">Son oyun məlumatı tapılmadı.</p></section>\`;
   }
-
   const wins = matches.filter(m => m.result === 'W').length;
   const draws = matches.filter(m => m.result === 'D').length;
   const losses = matches.filter(m => m.result === 'L').length;
-
-  return `
-    <div style="padding:12px;border:1px solid #e3e8ef;border-radius:10px;margin-bottom:12px">
-      <h4>${esc(data.team || fallbackName)}</h4>
-      <p>Qələbə: ${wins} · Heç-heçə: ${draws} · Məğlubiyyət: ${losses}</p>
-      <div style="display:flex;gap:12px;font-size:19px">
-        ${matches.map(m => formBadge(m.result)).join('')}
+  const resultLabel = result => ({ W: 'Qələbə', D: 'Heç-heçə', L: 'Məğlubiyyət' })[result] || 'Naməlum';
+  const resultClass = result => ({ W: 'win', D: 'draw', L: 'loss' })[result] || 'unknown';
+  return \`
+    <section class="team-form-card">
+      <div class="team-form-header">
+        <h4 class="team-form-heading">\${esc(data.team || fallbackName)}</h4>
+        <span class="team-form-caption">Son \${matches.length} oyun</span>
       </div>
-      ${matches.map(m => `
-        <div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #eee;font-size:13px">
-          <span>${esc(m.opponent)}</span>
-          <strong>${esc(m.score)}</strong>
-          ${formBadge(m.result)}
-        </div>
-      `).join('')}
-    </div>
-  `;
+      <div class="team-form-summary">
+        <div class="team-form-stat win"><strong>\${wins}</strong><span>Qələbə</span></div>
+        <div class="team-form-stat draw"><strong>\${draws}</strong><span>Heç-heçə</span></div>
+        <div class="team-form-stat loss"><strong>\${losses}</strong><span>Məğlubiyyət</span></div>
+      </div>
+      <div class="team-form-list">
+        \${matches.map((m, index) => \`
+          <div class="team-form-row">
+            <span class="team-form-index">\${index + 1}</span>
+            <span class="team-form-opponent">\${esc(m.opponent || 'Rəqib')}</span>
+            <strong class="team-form-score">\${esc(m.score || '-')}</strong>
+            <span class="team-form-result \${resultClass(m.result)}">\${resultLabel(m.result)}</span>
+          </div>
+        \`).join('')}
+      </div>
+    </section>
+  \`;
 }
 
 /* EV / SƏFƏR STATİSTİKASI */
