@@ -1835,8 +1835,16 @@ app.get('/api/sportapi/matches', async (req, res) => {
           status: { short, long: status }
         },
         teams: {
-          home: { id: null, name: match.home_team || 'Ev sahibi', logo: '' },
-          away: { id: null, name: match.away_team || 'Qonaq', logo: '' }
+          home: {
+            id: match.home_id ?? null,
+            name: match.home_team || 'Ev sahibi',
+            logo: match.home_id ? `/api/sportapi/team-logo/${match.home_id}` : ''
+          },
+          away: {
+            id: match.away_id ?? null,
+            name: match.away_team || 'Qonaq',
+            logo: match.away_id ? `/api/sportapi/team-logo/${match.away_id}` : ''
+          }
         },
         goals: {
           home: match.home_score ?? null,
@@ -1845,7 +1853,7 @@ app.get('/api/sportapi/matches', async (req, res) => {
         league: {
           id: match.league_id ?? null,
           name: match.league_name || 'Digər oyunlar',
-          country: match.country_name || ''
+          country: match.league_zone || match.country_name || ''
         },
         sportApiId: match.id
       };
@@ -1858,6 +1866,52 @@ app.get('/api/sportapi/matches', async (req, res) => {
   } catch (error) {
     console.error('SPORTAPI MATCHES ERROR:', error.message);
     res.status(503).json({ ok: false, error: error.message });
+  }
+});
+
+/* SPORTAPI TEAM LOGO PROXY */
+const sportApiLogoCache = new Map();
+
+app.get('/api/sportapi/team-logo/:id', async (req, res) => {
+  try {
+    const id = String(req.params.id || '');
+    if (!/^[0-9]+$/.test(id)) {
+      return res.status(400).end();
+    }
+
+    const cached = sportApiLogoCache.get(id);
+    if (cached && Date.now() - cached.time < 86400000) {
+      res.set('Cache-Control', 'public, max-age=86400');
+      res.set('Content-Type', cached.contentType);
+      return res.send(cached.body);
+    }
+
+    if (!SPORTAPI_KEY) return res.status(503).end();
+
+    const response = await fetch(
+      `https://sportapi.ai/api/teams/${id}/logo`,
+      { headers: { 'X-Api-Key': SPORTAPI_KEY } }
+    );
+
+    if (!response.ok) return res.status(response.status).end();
+
+    const contentType = response.headers.get('content-type') || 'image/png';
+    if (!contentType.startsWith('image/')) return res.status(502).end();
+
+    const body = Buffer.from(await response.arrayBuffer());
+    sportApiLogoCache.set(id, { time: Date.now(), contentType, body });
+
+    if (sportApiLogoCache.size > 500) {
+      const oldestKey = sportApiLogoCache.keys().next().value;
+      sportApiLogoCache.delete(oldestKey);
+    }
+
+    res.set('Cache-Control', 'public, max-age=86400');
+    res.set('Content-Type', contentType);
+    res.send(body);
+  } catch (error) {
+    console.error('SPORTAPI TEAM LOGO ERROR:', error.message);
+    res.status(503).end();
   }
 });
 
