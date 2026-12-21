@@ -144,9 +144,12 @@ function renderMatch(match) {
 
 /* FUTBOL24 TİPLİ CANLI MƏRKƏZİ */
 let liveEventFilter = 'all';
+window.currentLiveMatches = [];
+window.liveEventCache = window.liveEventCache || new Map();
 
 function renderLiveGames(liveMatches) {
   const live = Array.isArray(liveMatches) ? liveMatches : [];
+  window.currentLiveMatches = live;
   if (liveNavCount) liveNavCount.textContent = String(live.length);
   if (liveNavButton) {
     liveNavButton.setAttribute('aria-label', `Canlı oyunlar: ${live.length}`);
@@ -232,16 +235,18 @@ function renderLiveGames(liveMatches) {
     });
   });
 
-  loadLiveMatchProgress(live);
+  if (!liveGamesPanel.hidden) loadLiveMatchProgress(live);
 }
 
 function normalizeLiveEvent(event, match) {
   const rawType = String(event.event_type || event.type || event.detail || '').toLowerCase();
   const info = String(event.extra_info || event.info || event.comments || '').toLowerCase();
-  const isGoal = /goal|penalty scored/.test(rawType + ' ' + info);
-  const isRed = /red/.test(rawType + ' ' + info);
-  const isYellow = /yellow/.test(rawType + ' ' + info);
+  const combined = rawType + ' ' + info;
+  const isGoal = /goal|penalty scored|own goal/.test(combined);
+  const isRed = /red/.test(combined);
+  const isYellow = /yellow/.test(combined);
   const isSub = /substitution|sub/.test(rawType);
+  const isAssist = /assist/.test(rawType);
   const kind = isGoal ? 'goal' : (isRed || isYellow) ? 'card' : isSub ? 'sub' : 'other';
   const minuteText = String(event.minute ?? event.time?.elapsed ?? '');
   const minute = Number((minuteText.match(/\d+/) || ['0'])[0]);
@@ -254,8 +259,8 @@ function normalizeLiveEvent(event, match) {
     minute,
     minuteLabel: minuteText || (minute ? minute + "'" : ''),
     extra,
-    type: isGoal ? 'QOL' : isRed ? 'QIRMIZI VƏRƏQƏ' : isYellow ? 'SARI VƏRƏQƏ' : isSub ? 'ƏVƏZETMƏ' : (event.event_type || event.type || 'HADİSƏ').toString().toUpperCase(),
-    icon: isGoal ? '⚽' : isRed ? '🟥' : isYellow ? '🟨' : isSub ? '🔄' : '•',
+    type: isGoal ? 'QOL' : isRed ? 'QIRMIZI VƏRƏQƏ' : isYellow ? 'SARI VƏRƏQƏ' : isSub ? 'ƏVƏZETMƏ' : isAssist ? 'ASSİST' : (event.event_type || event.type || 'HADİSƏ').toString().toUpperCase(),
+    icon: isGoal ? '⚽' : isRed ? '🟥' : isYellow ? '🟨' : isSub ? '🔄' : isAssist ? '🅰️' : '•',
     player: event.player_name || event.player || '',
     related: event.related_player_name || event.related_player || '',
     extraInfo: event.extra_info || event.info || '',
@@ -290,19 +295,55 @@ function renderLiveEventsBox(liveMatches, allEvents) {
   `).join('');
 }
 
+function renderLiveProgressForMatch(match, events) {
+  const id = String(match.fixture?.id || '');
+  const target = document.getElementById(`live-progress-${id}`);
+  if (!target) return;
+  const minuteValue = match.fixture?.status?.minute;
+  const minuteText = String(minuteValue ?? '');
+  const minute = Number((minuteText.match(/\d+/) || ['0'])[0]) || 0;
+  const progress = Math.max(0, Math.min(100, minute / 90 * 100));
+  const eventHTML = events.length ? `
+    <div class="live-events-list">${events.map(event => `
+      <span class="live-event ${event.kind === 'goal' ? 'goal' : event.type.includes('QIRMIZI') ? 'red' : event.type.includes('SARI') ? 'yellow' : ''}">
+        <b>${esc(event.minuteLabel || (event.minute ? event.minute + "'" : ''))}</b>
+        <span>${event.icon}</span>
+        <span>${esc(event.type)}${event.player ? ' · ' + esc(event.player) : ''}</span>
+      </span>
+    `).join('')}</div>` : '<div class="live-progress-empty">Hələ qol, vərəqə və ya əvəzetmə qeydə alınmayıb.</div>';
+  target.innerHTML = `
+    <div class="live-progress-top">
+      <span class="live-progress-label">OYUNUN GEDİŞATI</span>
+      <span class="live-progress-minute">${minuteText ? esc(minuteText) + (/[0-9]/.test(minuteText) ? "'" : '') : 'CANLI'}</span>
+    </div>
+    <div class="live-progress-track"><span style="width:${progress}%"></span></div>
+    ${eventHTML}
+  `;
+}
+
 async function loadLiveMatchProgress(liveMatches) {
+  if (!Array.isArray(liveMatches) || !liveMatches.length) {
+    renderLiveEventsBox([], []);
+    return;
+  }
+  const now = Date.now();
   const results = await Promise.all(liveMatches.map(async match => {
     const id = String(match.fixture?.id || '');
     const target = document.getElementById(`live-progress-${id}`);
     if (!target) return [];
+    const cacheKey = `${match.provider || 'Sportmonks'}:${id}`;
+    const cached = window.liveEventCache.get(cacheKey);
+    if (cached && now - cached.time < 90000) {
+      renderLiveProgressForMatch(match, cached.events);
+      return cached.events;
+    }
     const isSportAPI = match.provider === 'SportAPI';
     const sportApiId = String(match.sportApiId || id.replace(/^sp-/, ''));
-    const sportmonksId = id;
     try {
       const url = isSportAPI
         ? `/api/sportapi/events/${encodeURIComponent(sportApiId)}`
-        : `/api/match/${encodeURIComponent(sportmonksId)}`;
-      const response = await fetch(url);
+        : `/api/match/${encodeURIComponent(id)}`;
+      const response = await fetch(url, { cache: 'no-store' });
       if (!response.ok) throw new Error('Hadisələr yüklənmədi');
       const data = await response.json();
       const rawEvents = Array.isArray(data.events) ? data.events :
@@ -310,25 +351,8 @@ async function loadLiveMatchProgress(liveMatches) {
       const events = rawEvents.map(event => normalizeLiveEvent(event, match))
         .filter(event => event.kind !== 'other')
         .sort((a, b) => a.minute - b.minute);
-      const minuteValue = match.fixture?.status?.minute;
-      const minute = Number(String(minuteValue ?? 0).replace(/[^0-9]/g, '')) || 0;
-      const progress = Math.max(0, Math.min(100, minute / 90 * 100));
-      const eventHTML = events.length ? `
-        <div class="live-events-list">${events.map(event => `
-          <span class="live-event ${event.kind === 'goal' ? 'goal' : event.type.includes('QIRMIZI') ? 'red' : event.type.includes('SARI') ? 'yellow' : ''}">
-            <b>${esc(event.minuteLabel || (event.minute ? event.minute + "'" : ''))}</b>
-            <span>${event.icon}</span>
-            <span>${esc(event.type)}${event.player ? ' · ' + esc(event.player) : ''}</span>
-          </span>
-        `).join('')}</div>` : '<div class="live-progress-empty">Hələ qol, vərəqə və ya əvəzetmə qeydə alınmayıb.</div>';
-      target.innerHTML = `
-        <div class="live-progress-top">
-          <span class="live-progress-label">OYUNUN GEDİŞATI</span>
-          <span class="live-progress-minute">${minute ? minute + "'" : 'CANLI'}</span>
-        </div>
-        <div class="live-progress-track"><span style="width:${progress}%"></span></div>
-        ${eventHTML}
-      `;
+      window.liveEventCache.set(cacheKey, { time: Date.now(), events });
+      renderLiveProgressForMatch(match, events);
       return events;
     } catch (error) {
       target.innerHTML = '<div class="live-progress-empty">Hadisə məlumatı hazırda əlçatan deyil.</div>';
@@ -2004,6 +2028,7 @@ liveNavButton?.addEventListener('click', () => {
   liveNavButton.classList.toggle('active', willOpen);
   if (willOpen) {
     document.getElementById('games')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    loadLiveMatchProgress(window.currentLiveMatches || []);
   }
 });
 
