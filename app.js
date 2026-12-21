@@ -217,7 +217,7 @@ function renderMatches(matches) {
   const live = matches.filter(isLive);
   const groups = new Map();
 
-  matches.filter(m => !isLive(m)).forEach(match => {
+  matches.forEach(match => {
     const leagueName = match.league?.name || 'Digər oyunlar';
     const country = match.league?.country || '';
     // Eyni adlı turnirlər fərqli ölkələrdə keçirilirsə, ayrı qruplarda göstər.
