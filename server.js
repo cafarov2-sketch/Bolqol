@@ -1712,6 +1712,61 @@ app.get('/api/sportapi/test', async (req, res) => {
   }
 });
 
+
+/* SPORTAPI MATCH STATISTICS TEST */
+app.get('/api/sportapi/stats/:id', async (req, res) => {
+  try {
+    if (!SPORTAPI_KEY) {
+      return res.status(503).json({
+        ok: false,
+        connected: false,
+        error: 'SPORTAPI_KEY tapilmadi.'
+      });
+    }
+
+    const id = String(req.params.id || '');
+    if (!/^[0-9]+$/.test(id)) {
+      return res.status(400).json({
+        ok: false,
+        error: 'Matc ID-si yanlisdir.'
+      });
+    }
+
+    const response = await fetch(
+      `https://sportapi.ai/api/fixtures/${id}/stats`,
+      { headers: { 'X-API-Key': SPORTAPI_KEY } }
+    );
+    const data = await response.json();
+
+    if (!response.ok || data.success !== true) {
+      return res.status(response.status || 502).json({
+        ok: false,
+        connected: false,
+        provider: 'SportAPI',
+        error: data.error || data.message || `HTTP ${response.status}`
+      });
+    }
+
+    res.set('Cache-Control', 'public, max-age=300');
+    res.json({
+      ok: true,
+      connected: true,
+      provider: 'SportAPI',
+      fixture_id: data.fixture_id || Number(id),
+      available: data.available === true,
+      statistics: data.data || null
+    });
+  } catch (error) {
+    console.error('SPORTAPI STATS TEST ERROR:', error.message);
+    res.status(503).json({
+      ok: false,
+      connected: false,
+      provider: 'SportAPI',
+      error: error.message
+    });
+  }
+});
+
 /* START SERVER */
 
 app.listen(PORT, () => {
