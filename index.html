@@ -30,6 +30,11 @@
       <a href="#about">Haqqımızda</a>
     </nav>
 
+    <button class="live-nav-button" id="live-nav-button" type="button"
+      aria-controls="live-games-panel" aria-expanded="false">
+      <span class="live-nav-dot">●</span> CANLI <span class="live-nav-count" id="live-nav-count">0</span>
+    </button>
+
     <a class="header-action" href="#games">
       Proqnozlara bax
     </a>
@@ -129,6 +134,10 @@
         <span id="status">
           Məlumat gözlənilir
         </span>
+      </div>
+
+      <div id="live-games-panel" class="live-games-panel" hidden aria-live="polite">
+        <div class="empty">Canlı oyunlar yoxlanılır…</div>
       </div>
 
       <div id="matches" class="matches">
