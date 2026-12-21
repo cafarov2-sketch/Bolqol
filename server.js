@@ -467,6 +467,32 @@ app.get('/api/fixtures', async (req, res) => {
   }
 });
 
+/* FOOTBALL-DATA.ORG — ehtiyat futbol mənbəyi */
+const FOOTBALL_DATA_COMPETITIONS = 'CL,WC,EC,PL,PD,SA,BL1,FL1,PPL';
+const footballDataCache = new Map();
+async function footballDataMatches(from, to) {
+  if (!FOOTBALL_DATA_API_KEY) return [];
+  const key = from + ':' + to, cached = footballDataCache.get(key);
+  if (cached && Date.now() - cached.time < 300000) return cached.data;
+  const url = new URL('https://api.football-data.org/v4/matches');
+  url.searchParams.set('dateFrom', from); url.searchParams.set('dateTo', to);
+  url.searchParams.set('competitions', FOOTBALL_DATA_COMPETITIONS);
+  const response = await fetch(url, { headers: { 'X-Auth-Token': FOOTBALL_DATA_API_KEY } });
+  const data = await response.json();
+  if (!response.ok) throw new Error('Football-Data.org: ' + (data.message || 'API xətası'));
+  const statusMap = { SCHEDULED:'NS', TIMED:'NS', IN_PLAY:'LIVE', PAUSED:'HT', FINISHED:'FT', POSTPONED:'PST', CANCELLED:'CANC', SUSPENDED:'SUSP', AWARDED:'FT' };
+  const matches = (data.matches || []).map(m => ({
+    fixture:{id:'fd-'+m.id,date:m.utcDate,status:{short:statusMap[m.status]||m.status||'NS',long:m.status||'Naməlum',minute:null,seconds:null}},
+    teams:{home:{id:null,name:m.homeTeam?.name||'Ev sahibi',logo:m.homeTeam?.crest||''},away:{id:null,name:m.awayTeam?.name||'Qonaq',logo:m.awayTeam?.crest||''}},
+    goals:{home:m.score?.fullTime?.home??null,away:m.score?.fullTime?.away??null},
+    league:{id:m.competition?.id??null,name:m.competition?.name||'',country:m.area?.name||'Avropa',flag:m.area?.flag||''},
+    provider:'football-data'
+  }));
+  footballDataCache.set(key,{time:Date.now(),data:matches});
+  if(footballDataCache.size>30) footballDataCache.delete(footballDataCache.keys().next().value);
+  return matches;
+}
+
 /* YAXIN GÜNLƏRİN ƏSAS OYUNLARI */
 const keyFixturesCache = new Map();
 
@@ -496,14 +522,21 @@ app.get('/api/key-fixtures', async (req, res) => {
       return res.json(cached.data);
     }
 
-    const fixtures = await sportmonksAllPages(
-      `/fixtures/between/${from}/${to}`,
-      { include: 'participants;scores;state;league.country;periods' }
-    );
-
-    const converted = fixtures
-      .map(convertMatch)
-      .sort((a, b) => new Date(a.fixture?.date) - new Date(b.fixture?.date));
+    const sources = await Promise.allSettled([
+      sportmonksAllPages(`/fixtures/between/${from}/${to}`, { include:'participants;scores;state;league.country;periods' }),
+      footballDataMatches(from,to)
+    ]);
+    const primary = sources[0].status==='fulfilled' ? sources[0].value.map(convertMatch) : [];
+    const backup = sources[1].status==='fulfilled' ? sources[1].value : [];
+    if(sources[0].status==='rejected' && sources[1].status==='rejected') throw sources[0].reason;
+    const merged = [...primary], seen = new Set(primary.map(m =>
+      [m.teams?.home?.name,m.teams?.away?.name,String(m.fixture?.date||'').slice(0,10)].map(x=>String(x||'').toLowerCase().trim()).join('|')
+    ));
+    backup.forEach(m=>{
+      const key=[m.teams?.home?.name,m.teams?.away?.name,String(m.fixture?.date||'').slice(0,10)].map(x=>String(x||'').toLowerCase().trim()).join('|');
+      if(!seen.has(key)){seen.add(key);merged.push(m);}
+    });
+    const converted=merged.sort((a,b)=>new Date(a.fixture?.date)-new Date(b.fixture?.date));
 
     keyFixturesCache.set(cacheKey, { time: Date.now(), data: converted });
     res.set('Cache-Control', 'public, max-age=60');
@@ -519,6 +552,24 @@ app.get('/api/key-fixtures', async (req, res) => {
 app.get('/api/match/:id', async (req, res) => {
   try {
     const id = req.params.id;
+    if (id.startsWith('fd-')) {
+      if (!FOOTBALL_DATA_API_KEY) return res.status(503).json({error:'Football-Data.org açarı təyin edilməyib.'});
+      const fdId=id.slice(3);
+      if(!/^\\d+$/.test(fdId)) return res.status(400).json({error:'Matç ID-si yanlışdır.'});
+      const response=await fetch('https://api.football-data.org/v4/matches/'+fdId,{headers:{'X-Auth-Token':FOOTBALL_DATA_API_KEY}});
+      const data=await response.json();
+      if(!response.ok) return res.status(response.status).json({error:data.message||'Matç tapılmadı.'});
+      const statusMap={SCHEDULED:'NS',TIMED:'NS',IN_PLAY:'LIVE',PAUSED:'HT',FINISHED:'FT',POSTPONED:'PST',CANCELLED:'CANC',SUSPENDED:'SUSP',AWARDED:'FT'};
+      res.set('Cache-Control','public, max-age=30');
+      return res.json({
+        fixture:{id:'fd-'+data.id,date:data.utcDate,status:{short:statusMap[data.status]||data.status||'NS',long:data.status||'Naməlum',minute:null,seconds:null}},
+        teams:{home:{id:null,name:data.homeTeam?.name||'Ev sahibi',logo:data.homeTeam?.crest||''},away:{id:null,name:data.awayTeam?.name||'Qonaq',logo:data.awayTeam?.crest||''}},
+        goals:{home:data.score?.fullTime?.home??null,away:data.score?.fullTime?.away??null},
+        league:{id:data.competition?.id??null,name:data.competition?.name||'',country:data.area?.name||'Avropa',flag:data.area?.flag||''},
+        statistics:[],events:[],provider:'football-data',
+        dataNotice:'Bu matç Football-Data.org mənbəyindəndir. Ətraflı oyun statistikası bu mənbədə təqdim edilmədiyi üçün göstərilmir.'
+      });
+    }
 
     if (!/^\d+$/.test(id)) {
       return res.status(400).json({
