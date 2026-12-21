@@ -15,6 +15,7 @@ let requestNumber = 0;
 const savedPredictionRequests = new Set();
 const matchesById = new Map();
 const homePredictionCache = new Map();
+let upcomingKeyMatchesCache = { time: 0, from: '', to: '', matches: [] };
 
 function getDate(offset = 0) {
   const d = new Date();
@@ -588,7 +589,7 @@ async function loadLiveMatchProgress(liveMatches) {
 
 /* MATÇLARIN SİYAHISI */
 
-function renderMatches(matches) {
+function renderMatches(matches, keyMatches = matches) {
   if (!Array.isArray(matches)) matches = [];
   matchesById.clear();
   matches.forEach(match => {
@@ -597,7 +598,7 @@ function renderMatches(matches) {
 
   if (!matches.length) {
     renderLiveGames([]);
-    renderKeyMatches([]);
+    renderKeyMatches(keyMatches);
     matchesBox.innerHTML = '<div class="empty">Bu tarix üçün oyun tapılmadı.</div>';
     return;
   }
@@ -696,7 +697,7 @@ function renderMatches(matches) {
 
   matchesBox.innerHTML = html;
   renderLiveGames(live);
-  renderKeyMatches(matches);
+  renderKeyMatches(keyMatches);
 
   // Ana səhifədəki proqnozları yüklə
   loadHomePredictions(matches);
@@ -2403,7 +2404,47 @@ async function loadMatches() {
     const allMatches = [...sportmonksMatches, ...sportApiMatches, ...footballDataMatches]
       .sort((a, b) => new Date(a.fixture?.date) - new Date(b.fixture?.date));
 
-    renderMatches(allMatches);
+    // Əsas kartları yalnız seçilmiş günlə məhdudlaşdırma:
+    // növbəti 7 günün oyunlarını bir tarix-aralığı sorğusu ilə əlavə et.
+    const rangeStart = new Date(selectedDate + 'T12:00:00');
+    rangeStart.setDate(rangeStart.getDate() + 1);
+    const rangeEnd = new Date(rangeStart);
+    rangeEnd.setDate(rangeEnd.getDate() + 6);
+    const toIsoDate = date => [
+      date.getFullYear(),
+      String(date.getMonth() + 1).padStart(2, '0'),
+      String(date.getDate()).padStart(2, '0')
+    ].join('-');
+    const upcomingFrom = toIsoDate(rangeStart);
+    const upcomingTo = toIsoDate(rangeEnd);
+
+    if (upcomingKeyMatchesCache.from !== upcomingFrom ||
+        upcomingKeyMatchesCache.to !== upcomingTo ||
+        Date.now() - upcomingKeyMatchesCache.time > 5 * 60 * 1000) {
+      try {
+        const upcomingResponse = await fetch(
+          `/api/key-fixtures?from=${upcomingFrom}&to=${upcomingTo}`,
+          { cache: 'no-store' }
+        );
+        const upcomingData = upcomingResponse.ok ? await upcomingResponse.json() : [];
+        upcomingKeyMatchesCache = {
+          time: Date.now(),
+          from: upcomingFrom,
+          to: upcomingTo,
+          matches: Array.isArray(upcomingData) ? upcomingData : []
+        };
+      } catch (_) {
+        upcomingKeyMatchesCache = {
+          time: Date.now(),
+          from: upcomingFrom,
+          to: upcomingTo,
+          matches: []
+        };
+      }
+    }
+
+    const featuredMatches = [...allMatches, ...upcomingKeyMatchesCache.matches];
+    renderMatches(allMatches, featuredMatches);
     // Canlı oyunları seçilmiş günün matçlarından asılı saxlamırıq.
     renderLiveGames(liveResponse?.ok ? liveRaw : allMatches.filter(isLive));
 
