@@ -554,10 +554,12 @@ function calculatePrediction(
     });
   }
 
+  // Ev sahibinin evdəki hücumu və müdafiəsi,
+  // qonaq komandanın isə səfərdəki hücumu və müdafiəsi istifadə olunur.
   const homeScored = validAverage(homeSplit?.averageScored);
-  const awayConceded = validAverage(homeSplit?.averageConceded);
+  const homeConceded = validAverage(homeSplit?.averageConceded);
   const awayScored = validAverage(awaySplit?.averageScored);
-  const homeConceded = validAverage(awaySplit?.averageConceded);
+  const awayConceded = validAverage(awaySplit?.averageConceded);
 
   if (homeScored !== null && awayConceded !== null) {
     candidatesHome.push({
