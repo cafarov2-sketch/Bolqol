@@ -495,3 +495,53 @@ img{max-width:100%}
 .forecast-pick strong{font-size:18px;color:var(--navy)}
 .forecast-muted{color:var(--muted)}
 @media(max-width:720px){.forecasts-page{padding:0 14px;margin-top:20px}.forecasts-hero{padding:22px}.forecasts-list{grid-template-columns:1fr}.forecast-article-head,.forecast-article-section{padding:17px}.forecast-stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.forecast-matchline{font-size:15px}}
+
+
+/* Editorial match preview — team imagery, recent form and visual probabilities */
+.forecast-article{max-width:960px}
+.forecast-article-head{overflow:hidden;position:relative;background:radial-gradient(circle at 50% 0,#e8f1ff 0,transparent 48%),linear-gradient(135deg,#fff 0%,#f7faff 100%);padding:28px}
+.forecast-article-head:after{content:"";position:absolute;right:-55px;top:-75px;width:210px;height:210px;border:28px solid rgba(23,105,232,.045);border-radius:50%;pointer-events:none}
+.forecast-match-visual{display:grid;grid-template-columns:minmax(0,1fr) 100px minmax(0,1fr);align-items:center;gap:12px;margin-top:20px;padding:20px 16px;border:1px solid #e1eaf6;border-radius:16px;background:rgba(255,255,255,.88)}
+.forecast-team-visual{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0;text-align:center}
+.forecast-team-logo{display:block;width:74px;height:74px;object-fit:contain;filter:drop-shadow(0 5px 8px rgba(25,50,80,.12))}
+.forecast-team-placeholder{width:74px;height:74px;display:grid;place-items:center;border-radius:50%;background:#eaf1fb;color:#1c579d;font-size:27px;font-weight:950}
+.forecast-team-visual strong{font-size:16px;line-height:1.3;color:var(--navy);overflow-wrap:anywhere}
+.forecast-team-visual small{font-size:9px;font-weight:900;letter-spacing:1px;color:#8a98aa}
+.forecast-vs{display:flex;flex-direction:column;align-items:center;gap:7px;text-align:center}
+.forecast-vs span{display:grid;place-items:center;width:43px;height:43px;border-radius:50%;background:#eaf2ff;color:#1769e8;font-weight:950}
+.forecast-vs small{font-size:9px;color:#77879b;line-height:1.4}
+.forecast-article-section h3{margin:18px 0 8px;color:#435a75;font-size:13px}
+.forecast-team-section-head{display:flex;align-items:center;gap:15px;margin-bottom:12px}
+.forecast-team-section-head .forecast-team-logo,.forecast-team-section-head .forecast-team-placeholder{width:54px;height:54px;flex:0 0 54px}
+.forecast-team-section-head h2{margin:0 0 4px}
+.forecast-team-section-head p{margin:0;font-size:12px;line-height:1.55}
+.forecast-form-strip{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 13px;margin:13px 0;border-radius:11px;background:#f5f8fd}
+.forecast-form-strip>b{font-size:9px;letter-spacing:.7px;color:#718096;white-space:nowrap}
+.forecast-form-strip>div{display:flex;gap:6px}
+.forecast-form-chip{width:27px;height:27px;display:grid;place-items:center;border-radius:7px;font-size:11px;font-weight:950}
+.forecast-form-chip.win{background:#e1f6eb;color:#07865b}
+.forecast-form-chip.draw{background:#fff1d7;color:#a16b12}
+.forecast-form-chip.loss{background:#ffe8eb;color:#d13d50}
+.forecast-probability-panel{padding:17px;border:1px solid #e4ebf5;border-radius:13px;background:#fbfcff;margin-bottom:13px}
+.forecast-probability-panel h3{margin:0 0 14px;color:#263f5e;font-size:14px}
+.forecast-prob-row{margin:12px 0}
+.forecast-prob-row>div{display:flex;justify-content:space-between;gap:10px;margin-bottom:6px;color:#50627a;font-size:11px;font-weight:800}
+.forecast-prob-row b{color:#173a64;font-variant-numeric:tabular-nums}
+.forecast-prob-row>i{display:block;height:9px;overflow:hidden;border-radius:99px;background:#eaf0f7}
+.forecast-prob-row>i>span{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#1769e8,#53a0ff)}
+.forecast-pick{background:linear-gradient(130deg,#edf5ff,#f8fbff);border-color:#d7e7fb}
+.forecast-stat{background:#f7f9fd}
+@media(max-width:600px){
+ .forecast-article{margin-top:16px}
+ .forecast-article-head{padding:19px 15px}
+ .forecast-match-visual{grid-template-columns:minmax(0,1fr) 52px minmax(0,1fr);gap:5px;padding:15px 8px}
+ .forecast-team-logo,.forecast-team-placeholder{width:54px;height:54px}
+ .forecast-team-visual strong{font-size:12px}
+ .forecast-vs span{width:34px;height:34px;font-size:12px}
+ .forecast-vs small{font-size:8px}
+ .forecast-team-section-head{align-items:flex-start;gap:10px}
+ .forecast-team-section-head .forecast-team-logo,.forecast-team-section-head .forecast-team-placeholder{width:43px;height:43px;flex-basis:43px}
+ .forecast-form-strip{padding:9px;gap:7px}
+ .forecast-form-chip{width:24px;height:24px}
+ .forecast-probability-panel{padding:13px}
+}
