@@ -2140,6 +2140,8 @@ body{background:#fff!important}
 .key-analysis-toggle span{font-size:13px;line-height:1}
 
 
-/* Əsas oyun kartları: hündürlüyü məzmuna uyğun saxla, sətirdə dartılmasın */
-.key-matches-grid{align-items:start!important}
-.key-match-card{align-self:start!important;height:auto!important;min-height:0!important}
+/* Əsas oyun kartları: eyni sətirdə ölçüləri sabit və bərabər saxla */
+.key-matches-grid{align-items:stretch!important}
+.key-match-card{align-self:stretch!important;height:100%!important;min-height:0!important;box-sizing:border-box}
+.key-match-card>*{min-width:0}
+.key-match-card .key-match-open{margin-top:auto}
