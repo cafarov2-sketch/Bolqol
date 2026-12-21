@@ -328,8 +328,19 @@ function convertMatch(match) {
   let shortStatus =
     state.short_name || state.code || stateName.toUpperCase();
 
-  if (/live|progress|in play/i.test(stateName)) {
-    shortStatus = 'LIVE';
+  // Sportmonks statuslarını vahid canlı oyun kodlarına çevir.
+  if (/live|progress|in[ -]?play|first half|1st half/i.test(stateName)) {
+    shortStatus = /half[ -]?time/i.test(stateName) ? 'HT' : '1H';
+  } else if (/second half|2nd half/i.test(stateName)) {
+    shortStatus = '2H';
+  } else if (/half[ -]?time/i.test(stateName)) {
+    shortStatus = 'HT';
+  } else if (/extra[ -]?time/i.test(stateName)) {
+    shortStatus = 'ET';
+  } else if (/penalt/i.test(stateName)) {
+    shortStatus = 'P';
+  } else if (/break time/i.test(stateName)) {
+    shortStatus = 'BT';
   }
 
   const periods = match.periods || [];
