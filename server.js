@@ -473,7 +473,7 @@ app.get('/api/key-fixtures', async (req, res) => {
     const from = String(req.query.from || '');
     const to = String(req.query.to || '');
     const validDate = value =>
-      /^\\d{4}-\\d{2}-\\d{2}$/.test(value) &&
+      /^\d{4}-\d{2}-\d{2}$/.test(value) &&
       !Number.isNaN(Date.parse(value + 'T00:00:00Z'));
 
     if (!validDate(from) || !validDate(to)) {
