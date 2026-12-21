@@ -1478,8 +1478,17 @@ async function buildSportApiFixtureAnalysis(match) {
 
   if (!homeStats.matches.length && !awayStats.matches.length) return null;
 
+  const prediction = calculatePrediction(
+    homeStats.matches || [],
+    awayStats.matches || [],
+    homeStats.home,
+    awayStats.away,
+    [],
+    home.id,
+    away.id
+  );
   const explanation = buildHomeExplanation(
-    null,
+    prediction,
     home,
     away,
     homeStats,
@@ -1489,7 +1498,7 @@ async function buildSportApiFixtureAnalysis(match) {
     []
   );
 
-  return explanation ? { prediction: null, explanation } : null;
+  return explanation ? { prediction, explanation } : null;
 }
 
 async function buildFixturePrediction(match) {
@@ -1841,12 +1850,11 @@ async function loadTeamForm(home, away, fixture) {
     const awaySplits = data[3];
     const h2hData = data[4];
 
-    if (!h || !a) {
-      throw new Error('Komanda forması yüklənmədi');
-    }
-
-    const homeMatches = h.matches || [];
-    const awayMatches = a.matches || [];
+    // Bir endpoint xətası digər statistik mənbələrdən proqnoz qurulmasına mane olmasın.
+    const homeForm = h || { team: home.name, matches: [] };
+    const awayForm = a || { team: away.name, matches: [] };
+    const homeMatches = homeForm.matches || [];
+    const awayMatches = awayForm.matches || [];
     const h2hMatches = h2hData?.matches || [];
 
     const homeSplit = homeSplits?.home || null;
@@ -1981,8 +1989,8 @@ async function loadTeamForm(home, away, fixture) {
     box.innerHTML = `
       <h3>📊 Son 5 oyun</h3>
 
-      ${renderTeamForm(h, home.name)}
-      ${renderTeamForm(a, away.name)}
+      ${renderTeamForm(homeForm, home.name)}
+      ${renderTeamForm(awayForm, away.name)}
 
       <h3>🏟️ Ev və səfər statistikası</h3>
 
@@ -2210,6 +2218,10 @@ function renderSportApiDetails(match, statistics) {
       <div style="text-align:center;color:#718096;font-size:12px">${esc(match.fixture?.status?.long || 'Matç statistikası')}</div>
     </div>
     <div class="league-group" style="padding:16px;margin-top:14px">
+      <h3>🧠 BOLQOL avtomatik proqnozu</h3>
+      <div id="sportapi-match-prediction">Proqnoz hesablanır...</div>
+    </div>
+    <div class="league-group" style="padding:16px;margin-top:14px">
       <h3>📊 Matç statistikası</h3>
       <div style="display:grid;grid-template-columns:1fr 1.5fr 1fr;gap:8px;text-align:center;font-size:12px;color:#64748b;padding:8px 0">
         <strong>${esc(home.name)}</strong><span>Göstərici</span><strong>${esc(away.name)}</strong>
@@ -2224,6 +2236,23 @@ function renderSportApiDetails(match, statistics) {
     </div>
   `;
   loadSportApiTeamAnalysis(home, away);
+  loadSportApiMatchPrediction(match);
+}
+
+async function loadSportApiMatchPrediction(match) {
+  const box = document.getElementById('sportapi-match-prediction');
+  if (!box) return;
+  try {
+    const result = await buildSportApiFixtureAnalysis(match);
+    if (!document.getElementById('sportapi-match-prediction')) return;
+    box.innerHTML = result?.prediction
+      ? renderPrediction(result.prediction, match.teams?.home?.name || 'Ev sahibi', match.teams?.away?.name || 'Qonaq') +
+        '<p style="font-size:12px;line-height:1.5;color:#64748b;margin-top:10px">' + esc(result.explanation || '') + '</p>'
+      : '<p>Bu oyun üçün etibarlı proqnoz hesablamağa kifayət qədər komanda statistikası yoxdur.</p>';
+  } catch (error) {
+    console.warn('SportAPI matç proqnozu yüklənmədi:', error);
+    box.innerHTML = '<p>Proqnoz məlumatını hazırda əldə etmək mümkün olmadı.</p>';
+  }
 }
 
 async function loadMatchDetails(id) {
