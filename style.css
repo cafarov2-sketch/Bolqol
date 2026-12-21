@@ -455,3 +455,10 @@ img{max-width:100%}
   .team-form-score{font-size:12px}
   .team-form-result{font-size:9px}
 }
+
+.bolqol-about-toggle{display:inline-flex;align-items:center;gap:7px;padding:0;border:0;background:transparent;color:var(--blue);font:inherit;font-size:20px;font-weight:950;cursor:pointer;text-align:left}
+.bolqol-about-toggle span{font-size:16px;line-height:1}
+.bolqol-about-toggle:hover{color:var(--blue-2)}
+.bolqol-about-toggle:focus-visible{outline:2px solid var(--blue);outline-offset:4px;border-radius:3px}
+.bolqol-about-content[hidden]{display:none}
+.bolqol-about-content{margin-top:8px}
