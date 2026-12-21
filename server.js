@@ -7,6 +7,7 @@ const PORT = process.env.PORT || 3000;
 const API_TOKEN = process.env.SPORTMONKS_API_KEY;
 const API_FOOTBALL_KEY = process.env.API_FOOTBALL_KEY;
 const FOOTBALL_DATA_API_KEY = process.env.FOOTBALL_DATA_API_KEY;
+const SPORTAPI_KEY = process.env.SPORTAPI_KEY;
 
 const API_BASE = 'https://api.sportmonks.com/v3/football';
 
@@ -1638,6 +1639,74 @@ app.get('/api/football-data/matches', async (req, res) => {
     res.status(503).json({
       ok: false,
       connected: false,
+      error: error.message
+    });
+  }
+});
+
+
+/* SPORTAPI CONNECTION TEST */
+app.get('/api/sportapi/test', async (req, res) => {
+  try {
+    if (!SPORTAPI_KEY) {
+      return res.status(503).json({
+        ok: false,
+        connected: false,
+        error: 'SPORTAPI_KEY tapilmadi. Render Environment adini yoxla.'
+      });
+    }
+
+    const date = String(req.query.date || new Date().toISOString().slice(0, 10));
+    if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(date) ||
+        Number.isNaN(Date.parse(date + 'T00:00:00Z'))) {
+      return res.status(400).json({
+        ok: false,
+        error: 'Tarix YYYY-MM-DD formatinda olmalidir.'
+      });
+    }
+
+    const response = await fetch(
+      `https://sportapi.ai/api/fixtures/date/${date}`,
+      { headers: { 'X-Api-Key': SPORTAPI_KEY } }
+    );
+    const data = await response.json();
+
+    if (!response.ok || data.success !== true) {
+      return res.status(response.status || 502).json({
+        ok: false,
+        connected: false,
+        provider: 'SportAPI',
+        error: data.error || data.message || `HTTP ${response.status}`
+      });
+    }
+
+    const matches = (data.data || []).map(match => ({
+      id: match.id,
+      date: match.kickoff_utc || match.datetime || match.date,
+      status: match.status,
+      homeTeam: match.home_team,
+      awayTeam: match.away_team,
+      homeScore: match.home_score,
+      awayScore: match.away_score,
+      league: match.league_name,
+      leagueId: match.league_id
+    }));
+
+    res.set('Cache-Control', 'no-store');
+    res.json({
+      ok: true,
+      connected: true,
+      provider: 'SportAPI',
+      date,
+      total: matches.length,
+      matches
+    });
+  } catch (error) {
+    console.error('SPORTAPI TEST ERROR:', error.message);
+    res.status(503).json({
+      ok: false,
+      connected: false,
+      provider: 'SportAPI',
       error: error.message
     });
   }
