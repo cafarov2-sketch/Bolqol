@@ -2183,3 +2183,138 @@ body{background:#fff!important}
   -webkit-box-orient:initial;
   overflow:visible;
 }
+
+
+/* BOLQOL — təmiz, müasir ağ dizayn */
+:root{
+  --bg:#ffffff;
+  --panel:#ffffff;
+  --line:#e7edf5;
+  --text:#172b4d;
+  --muted:#687991;
+  --blue:#2878e5;
+  --blue-dark:#175fc2;
+}
+body{background:#fff;color:#172b4d}
+.site-header,header{
+  min-height:74px;
+  border-bottom:1px solid #e9eef5;
+  box-shadow:0 3px 18px rgba(23,43,77,.045);
+}
+.brand{letter-spacing:1.3px}
+.main-nav a,nav a{
+  position:relative;
+  padding:9px 0;
+  color:#53657d;
+  transition:color .2s ease;
+}
+.main-nav a::after,nav a::after{
+  content:"";
+  position:absolute;
+  left:0;right:100%;bottom:2px;
+  height:2px;border-radius:2px;
+  background:#2878e5;
+  transition:right .2s ease;
+}
+.main-nav a:hover::after,nav a:hover::after{right:0}
+.header-action,.live-nav-button,.cta{
+  border-radius:10px;
+  box-shadow:0 5px 14px rgba(40,120,229,.16);
+}
+.hero{
+  position:relative;
+  max-width:1200px;
+  min-height:360px;
+  margin:24px auto 28px;
+  padding:42px 34px;
+  border:1px solid #e6eef9;
+  border-radius:24px;
+  background:linear-gradient(112deg,#f7faff 0%,#fff 53%,#edf5ff 100%);
+  box-shadow:0 12px 34px rgba(31,65,112,.07);
+}
+.hero h1{color:#172b4d}
+.hero em{color:#2878e5}
+.hero-visual{
+  border:5px solid rgba(255,255,255,.9);
+  box-shadow:0 16px 36px rgba(23,43,77,.16);
+}
+.hero-secondary{
+  border-color:#dce6f3;
+  box-shadow:0 3px 10px rgba(23,43,77,.04);
+}
+.ad-section{margin:18px 0 30px}
+.ad-placeholder,.sidebar-ad{
+  background:#f8fafd;
+  border:1px dashed #cbd8e8;
+  border-radius:14px;
+}
+.key-matches-section{
+  max-width:1200px;
+  margin:0 auto 28px;
+  padding:23px 24px 25px;
+  border:1px solid #e5edf8!important;
+  border-top:3px solid #2878e5!important;
+  border-radius:19px;
+  background:linear-gradient(180deg,#f7faff 0%,#fff 100%)!important;
+  box-shadow:0 10px 28px rgba(35,75,125,.065)!important;
+}
+.key-matches-heading h2{color:#172b4d!important}
+.key-matches-heading p{color:#687991!important}
+.key-match-card{
+  border-radius:14px!important;
+  box-shadow:0 5px 16px rgba(35,55,85,.075)!important;
+  transition:transform .18s ease,box-shadow .18s ease;
+}
+.key-match-card:hover{
+  transform:translateY(-2px);
+  box-shadow:0 9px 22px rgba(35,55,85,.12)!important;
+}
+.page-layout{gap:28px}
+.section,main>.section{
+  border-top:1px solid #e9eef5;
+  padding:42px 0;
+}
+.section h2{
+  color:#172b4d;
+  letter-spacing:-.65px;
+}
+.section-description{color:#718198}
+.league-group,.match-card,.empty,.sidebar-info,.league-list{
+  border-color:#e5ebf3;
+  box-shadow:0 4px 14px rgba(23,43,77,.045);
+}
+.league-group{border-radius:14px}
+.league-title{
+  background:#f3f7fc;
+  color:#243b5a;
+}
+.match-card{border-radius:13px}
+.match{transition:background .16s ease}
+.match:hover{background:#f8fbff}
+.sidebar-info{
+  border-radius:14px;
+  box-shadow:0 6px 20px rgba(23,43,77,.055);
+}
+.site-footer,footer{
+  background:#f8fafd;
+  border-top:1px solid #e8eef6;
+}
+button{border-radius:10px}
+.datebar button{border-radius:9px}
+@media(max-width:650px){
+  .site-header,header{box-shadow:0 2px 12px rgba(23,43,77,.05)}
+  .hero{
+    margin:12px 12px 22px;
+    padding:28px 18px 20px;
+    border-radius:18px;
+    min-height:0;
+  }
+  .hero-visual{border-width:3px;border-radius:14px}
+  .key-matches-section{
+    margin:0 12px 22px;
+    padding:17px 13px 18px;
+    border-radius:16px;
+  }
+  .section,main>.section{padding:32px 0}
+  .page-layout{gap:0}
+}
