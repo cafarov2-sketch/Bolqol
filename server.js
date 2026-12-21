@@ -131,6 +131,107 @@ app.get('/api/health', (req, res) => {
   });
 });
 
+/* CHECK SUBSCRIBED LEAGUES */
+
+/*
+  Sportmonks hesabında mövcud olan liqaları göstərir.
+  Bütün səhifələri yoxlayır.
+  API token istifadəçiyə göstərilmir.
+*/
+
+app.get('/api/my-leagues', async (req, res) => {
+  try {
+    if (!API_TOKEN) {
+      return res.status(503).json({
+        ok: false,
+        error: 'SPORTMONKS_API_KEY tapilmadi.'
+      });
+    }
+
+    const allLeagues = [];
+    let page = 1;
+    let hasMore = true;
+
+    while (hasMore && page <= 20) {
+      const url = new URL(
+        'https://api.sportmonks.com/v3/my/leagues'
+      );
+
+      url.searchParams.set('api_token', API_TOKEN);
+      url.searchParams.set('per_page', '50');
+      url.searchParams.set('page', String(page));
+
+      const response = await fetch(url);
+      const result = await response.json();
+
+      if (!response.ok || result.errors || result.message) {
+        throw new Error(JSON.stringify({
+          status: response.status,
+          message: result.errors || result.message || 'API xetasi'
+        }));
+      }
+
+      const pageData = Array.isArray(result.data)
+        ? result.data
+        : [];
+
+      allLeagues.push(...pageData);
+
+      hasMore = Boolean(result.pagination?.has_more);
+      page++;
+    }
+
+    const uniqueLeagues = new Map();
+
+    allLeagues.forEach(league => {
+      if (league && league.id) {
+        uniqueLeagues.set(league.id, league);
+      }
+    });
+
+    const leagues = Array.from(uniqueLeagues.values())
+      .map(league => ({
+        id: league.id,
+        name: league.name || '',
+        country: league.country?.name || '',
+        country_id: league.country_id ?? null,
+        image_path: league.image_path || '',
+        active: league.active ?? null
+      }))
+      .sort((a, b) => {
+        const countryCompare = a.country.localeCompare(
+          b.country,
+          'en'
+        );
+
+        if (countryCompare !== 0) return countryCompare;
+
+        return a.name.localeCompare(b.name, 'en');
+      });
+
+    console.log(
+      `MY LEAGUES: ${leagues.length} liqa tapildi`
+    );
+
+    res.set('Cache-Control', 'no-store');
+
+    res.json({
+      ok: true,
+      total: leagues.length,
+      pagesChecked: page - 1,
+      leagues
+    });
+
+  } catch (error) {
+    console.error('MY LEAGUES ERROR:', error.message);
+
+    res.status(503).json({
+      ok: false,
+      error: error.message
+    });
+  }
+});
+
 /* MATCH CONVERTER */
 
 function convertMatch(match) {
