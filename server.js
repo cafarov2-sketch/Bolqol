@@ -1713,6 +1713,92 @@ app.get('/api/sportapi/test', async (req, res) => {
 });
 
 
+/* SPORTAPI MATCHES FOR WEBSITE */
+const sportApiMatchesCache = new Map();
+
+app.get('/api/sportapi/matches', async (req, res) => {
+  try {
+    if (!SPORTAPI_KEY) {
+      return res.status(503).json({
+        ok: false,
+        error: 'SPORTAPI_KEY tapilmadi.'
+      });
+    }
+
+    const date = String(req.query.date || new Date().toISOString().slice(0, 10));
+    if (!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(date) ||
+        Number.isNaN(Date.parse(date + 'T00:00:00Z'))) {
+      return res.status(400).json({
+        ok: false,
+        error: 'Tarix YYYY-MM-DD formatinda olmalidir.'
+      });
+    }
+
+    const cached = sportApiMatchesCache.get(date);
+    if (cached && Date.now() - cached.time < 60000) {
+      return res.json(cached.data);
+    }
+
+    const response = await fetch(
+      `https://sportapi.ai/api/fixtures/date/${date}`,
+      { headers: { 'X-Api-Key': SPORTAPI_KEY } }
+    );
+    const result = await response.json();
+
+    if (!response.ok || result.success !== true) {
+      return res.status(response.status || 502).json({
+        ok: false,
+        error: result.error || result.message || `HTTP ${response.status}`
+      });
+    }
+
+    const matches = (result.data || []).map(match => {
+      const status = String(match.status || 'Scheduled');
+      const statusUpper = status.toUpperCase();
+      const short = /LIVE|IN.?PLAY|1ST HALF|2ND HALF|HALF.?TIME/.test(statusUpper)
+        ? 'LIVE'
+        : /FINISHED|FT|COMPLETED/.test(statusUpper)
+          ? 'FT'
+          : /POSTPONED/.test(statusUpper)
+            ? 'PST'
+            : /CANCELLED|CANCELED/.test(statusUpper)
+              ? 'CANC'
+              : 'NS';
+
+      return {
+        provider: 'SportAPI',
+        fixture: {
+          id: `sp-${match.id}`,
+          date: match.kickoff_utc || match.datetime || match.date,
+          status: { short, long: status }
+        },
+        teams: {
+          home: { id: null, name: match.home_team || 'Ev sahibi', logo: '' },
+          away: { id: null, name: match.away_team || 'Qonaq', logo: '' }
+        },
+        goals: {
+          home: match.home_score ?? null,
+          away: match.away_score ?? null
+        },
+        league: {
+          id: match.league_id ?? null,
+          name: match.league_name || 'Digər oyunlar',
+          country: match.country_name || ''
+        },
+        sportApiId: match.id
+      };
+    }).filter(match => match.fixture.date);
+
+    const data = { ok: true, provider: 'SportAPI', date, total: matches.length, matches };
+    sportApiMatchesCache.set(date, { time: Date.now(), data });
+    res.set('Cache-Control', 'public, max-age=30');
+    res.json(data);
+  } catch (error) {
+    console.error('SPORTAPI MATCHES ERROR:', error.message);
+    res.status(503).json({ ok: false, error: error.message });
+  }
+});
+
 /* SPORTAPI MATCH STATISTICS TEST */
 app.get('/api/sportapi/stats/:id', async (req, res) => {
   try {
