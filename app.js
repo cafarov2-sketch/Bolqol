@@ -18,13 +18,12 @@ const homePredictionCache = new Map();
 let upcomingKeyMatchesCache = { time: 0, from: '', to: '', matches: [] };
 
 function getDate(offset = 0) {
-  const d = new Date();
-  d.setDate(d.getDate() + offset);
-  return [
-    d.getFullYear(),
-    String(d.getMonth() + 1).padStart(2, '0'),
-    String(d.getDate()).padStart(2, '0')
-  ].join('-');
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Baku', year: 'numeric', month: '2-digit', day: '2-digit'
+  }).formatToParts(new Date());
+  const values = Object.fromEntries(parts.map(part => [part.type, part.value]));
+  const d = new Date(Date.UTC(Number(values.year), Number(values.month) - 1, Number(values.day) + offset, 12));
+  return [d.getUTCFullYear(), String(d.getUTCMonth() + 1).padStart(2, '0'), String(d.getUTCDate()).padStart(2, '0')].join('-');
 }
 
 function esc(value) {
@@ -1754,7 +1753,8 @@ function formatMatchDate(date) {
   return d.toLocaleDateString('az-AZ', {
     day: '2-digit',
     month: '2-digit',
-    year: 'numeric'
+    year: 'numeric',
+    timeZone: 'Asia/Baku'
   });
 }
 
@@ -2438,14 +2438,14 @@ async function loadMatches() {
 
     // Əsas kartları yalnız seçilmiş günlə məhdudlaşdırma:
     // növbəti 7 günün oyunlarını bir tarix-aralığı sorğusu ilə əlavə et.
-    const rangeStart = new Date(selectedDate + 'T12:00:00');
-    rangeStart.setDate(rangeStart.getDate() + 1);
+    const rangeStart = new Date(selectedDate + 'T12:00:00Z');
+    rangeStart.setUTCDate(rangeStart.getUTCDate() + 1);
     const rangeEnd = new Date(rangeStart);
-    rangeEnd.setDate(rangeEnd.getDate() + 13);
+    rangeEnd.setUTCDate(rangeEnd.getUTCDate() + 13);
     const toIsoDate = date => [
-      date.getFullYear(),
-      String(date.getMonth() + 1).padStart(2, '0'),
-      String(date.getDate()).padStart(2, '0')
+      date.getUTCFullYear(),
+      String(date.getUTCMonth() + 1).padStart(2, '0'),
+      String(date.getUTCDate()).padStart(2, '0')
     ].join('-');
     const upcomingFrom = toIsoDate(rangeStart);
     const upcomingTo = toIsoDate(rangeEnd);
