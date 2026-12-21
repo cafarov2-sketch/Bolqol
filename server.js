@@ -198,6 +198,23 @@ app.get('/api/football/status', async (req, res) => {
   }
 });
 
+/* FOOTBALL-DATA.ORG — hesab və yarış icazələrinin yoxlanması */
+app.get('/api/football-data/status', async (req, res) => {
+  try {
+    if (!FOOTBALL_DATA_API_KEY) return res.status(503).json({ok:false,connected:false,error:'FOOTBALL_DATA_API_KEY Render-də təyin edilməyib.'});
+    const response = await fetch('https://api.football-data.org/v4/competitions', {
+      headers: { 'X-Auth-Token': FOOTBALL_DATA_API_KEY }
+    });
+    const data = await response.json();
+    if (!response.ok) return res.status(response.status).json({ok:false,connected:false,error:data.message||'Football-Data.org bağlantı xətası'});
+    const competitions=(data.competitions||[]).map(c=>({code:c.code,name:c.name,area:c.area?.name||''}));
+    res.set('Cache-Control','no-store');
+    res.json({ok:true,connected:true,provider:'Football-Data.org',total:competitions.length,competitions});
+  } catch(error) {
+    res.status(503).json({ok:false,connected:false,error:error.message});
+  }
+});
+
 /* CHECK SUBSCRIBED LEAGUES */
 
 app.get('/api/my-leagues', async (req, res) => {
