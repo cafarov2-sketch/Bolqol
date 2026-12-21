@@ -504,6 +504,7 @@ async function footballDataMatches(from, to) {
     teams:{home:{id:null,name:m.homeTeam?.name||'Ev sahibi',logo:m.homeTeam?.crest||''},away:{id:null,name:m.awayTeam?.name||'Qonaq',logo:m.awayTeam?.crest||''}},
     goals:{home:m.score?.fullTime?.home??null,away:m.score?.fullTime?.away??null},
     league:{id:m.competition?.id??null,name:m.competition?.name||'',country:m.area?.name||'Avropa',flag:m.area?.flag||''},
+    competitionCode:m.competition?.code||'',
     provider:'football-data'
   }));
   footballDataCache.set(key,{time:Date.now(),data:matches});
@@ -1692,7 +1693,7 @@ app.get('/api/football-data/competitions', async (req, res) => {
 });
 
 
-/* FOOTBALL-DATA.ORG MATCHES */
+/* FOOTBALL-DATA.ORG MATCHES — 13 yarış, vahid sorğu */
 const footballDataMatchesCache = new Map();
 
 app.get('/api/football-data/matches', async (req, res) => {
@@ -1719,85 +1720,30 @@ app.get('/api/football-data/matches', async (req, res) => {
       return res.json({ ...cached.data, cached: true });
     }
 
-    const competitions = [
-      { id: 2021, name: 'Premier League', code: 'PL' },
-      { id: 2014, name: 'La Liga', code: 'PD' },
-      { id: 2002, name: 'Bundesliga', code: 'BL1' },
-      { id: 2019, name: 'Serie A', code: 'SA' },
-      { id: 2015, name: 'Ligue 1', code: 'FL1' },
-      { id: 2001, name: 'UEFA Champions League', code: 'CL' }
-    ];
-
-    const results = await Promise.all(competitions.map(async competition => {
-      try {
-        const url = new URL(
-          `https://api.football-data.org/v4/competitions/${competition.id}/matches`
-        );
-        url.searchParams.set('dateFrom', date);
-        url.searchParams.set('dateTo', date);
-
-        const response = await fetch(url, {
-          headers: { 'X-Auth-Token': FOOTBALL_DATA_API_KEY }
-        });
-        const data = await response.json();
-
-        if (!response.ok) {
-          return {
-            competition: competition.name,
-            code: competition.code,
-            error: data.message || `HTTP ${response.status}`
-          };
-        }
-
-        return {
-          competition: competition.name,
-          code: competition.code,
-          matches: (data.matches || []).map(match => ({
-            id: match.id,
-            utcDate: match.utcDate,
-            status: match.status,
-            matchday: match.matchday,
-            homeTeam: match.homeTeam?.name || '',
-            awayTeam: match.awayTeam?.name || '',
-            score: {
-              home: match.score?.fullTime?.home ?? null,
-              away: match.score?.fullTime?.away ?? null
-            }
-          }))
-        };
-      } catch (error) {
-        return {
-          competition: competition.name,
-          code: competition.code,
-          error: error.message
-        };
-      }
+    const normalized = await footballDataMatches(date, date);
+    const matches = normalized.map(match => ({
+      id: String(match.fixture.id).replace(/^fd-/, ''),
+      utcDate: match.fixture.date,
+      status: match.fixture.status.long,
+      homeTeam: match.teams.home.name,
+      awayTeam: match.teams.away.name,
+      score: { home: match.goals.home, away: match.goals.away },
+      competition: match.league.name,
+      competitionCode: match.competitionCode || ''
     }));
-
-    const matches = results.flatMap(item =>
-      (item.matches || []).map(match => ({
-        ...match,
-        competition: item.competition,
-        competitionCode: item.code
-      }))
-    ).sort((a, b) => new Date(a.utcDate) - new Date(b.utcDate));
 
     const output = {
       ok: true,
       connected: true,
       provider: 'Football-Data.org',
       date,
-      competitionsChecked: competitions.length,
+      competitionsChecked: FOOTBALL_DATA_COMPETITIONS.split(',').length,
       total: matches.length,
-      matches,
-      errors: results.filter(item => item.error).map(item => ({
-        competition: item.competition,
-        code: item.code,
-        error: item.error
-      }))
+      matches
     };
 
     footballDataMatchesCache.set(date, { time: Date.now(), data: output });
+    res.set('Cache-Control', 'public, max-age=60');
     res.json(output);
   } catch (error) {
     console.error('FOOTBALL-DATA MATCHES ERROR:', error.message);
@@ -1808,7 +1754,6 @@ app.get('/api/football-data/matches', async (req, res) => {
     });
   }
 });
-
 
 /* SPORTAPI LEAGUE DIRECTORY */
 let sportApiLeaguesCache = null;
