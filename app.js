@@ -1554,7 +1554,7 @@ function renderSportApiDetails(match, statistics) {
     );
     if (rows.length) {
       statsHtml = rows.map(key => `
-        <div style="display:grid;grid-template-columns:1fr 1.5fr 1fr;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid #e3e8ef;text-align:center">
+        <div class="sportapi-stat-row">
           <strong>${esc(stats.home[key] ?? '-')}</strong>
           <span style="font-size:13px;color:#64748b">${labels[key]}</span>
           <strong>${esc(stats.away[key] ?? '-')}</strong>
