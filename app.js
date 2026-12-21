@@ -233,7 +233,17 @@ function renderKeyMatchPrediction(data, match = {}) {
       </div>
       <div class="bolqol-analysis-extra">
         <span>⚽ Ehtimallı hesab <b>${esc(p.bestScore)}</b></span>
-        <span>ÜST 2.5 <b>${p.over25}%</b></span>
+      </div>
+      <div style="margin-top:12px;padding:11px 12px;background:rgba(255,255,255,.72);border:1px solid #e2e8f0;border-radius:9px">
+        <div style="font-size:12px;font-weight:800;color:#334155;margin-bottom:9px">⚽ 2.5 QOL — ALT / ÜST EHTİMALI</div>
+        <div style="display:flex;justify-content:space-between;gap:10px;font-size:12px;margin-bottom:6px">
+          <span>ALT 2.5 <b style="color:#2563eb">${Number(p.under25) || 0}%</b></span>
+          <span>ÜST 2.5 <b style="color:#0f9f6e">${Number(p.over25) || 0}%</b></span>
+        </div>
+        <div role="img" aria-label="ALT 2.5: ${p.under25}%, ÜST 2.5: ${p.over25}%" style="display:flex;overflow:hidden;height:9px;border-radius:99px;background:#e2e8f0">
+          <span style="width:${Math.max(0,Math.min(100,Number(p.under25)||0))}%;background:#3b82f6"></span>
+          <span style="width:${Math.max(0,Math.min(100,Number(p.over25)||0))}%;background:#10b981"></span>
+        </div>
       </div>
       <p class="key-prediction-explanation">${esc(explanation)}</p>
       <button class="key-analysis-toggle" type="button" data-toggle-analysis aria-expanded="false">Ətraflı təhlil <span>＋</span></button>
