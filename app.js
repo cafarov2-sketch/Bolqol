@@ -210,6 +210,7 @@ function renderMatches(matches) {
   });
 
   if (!matches.length) {
+    renderLiveGames([]);
     matchesBox.innerHTML = '<div class="empty">Bu tarix üçün oyun tapılmadı.</div>';
     return;
   }
