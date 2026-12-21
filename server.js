@@ -1850,23 +1850,33 @@ app.get('/api/sportapi/matches', async (req, res) => {
       })
       .map(match => {
       const status = String(match.status || 'Scheduled');
-      const statusUpper = status.toUpperCase();
-      const short = /LIVE|IN.?PLAY|1ST HALF|2ND HALF|HALF.?TIME/.test(statusUpper)
-        ? 'LIVE'
-        : /FINISHED|FT|COMPLETED/.test(statusUpper)
-          ? 'FT'
-          : /POSTPONED/.test(statusUpper)
-            ? 'PST'
-            : /CANCELLED|CANCELED/.test(statusUpper)
-              ? 'CANC'
-              : 'NS';
+      const statusUpper = status.toUpperCase().trim();
+      const short = /^(HT|HALF.?TIME|PAUSED)$/.test(statusUpper)
+        ? 'HT'
+        : /^(1H|1ST HALF)$/.test(statusUpper)
+          ? '1H'
+          : /^(2H|2ND HALF)$/.test(statusUpper)
+            ? '2H'
+            : /^(ET|EXTRA.?TIME)$/.test(statusUpper)
+              ? 'ET'
+              : /^(P|PENALTIES)$/.test(statusUpper)
+                ? 'P'
+                : /LIVE|IN.?PLAY|IN.?PROGRESS|FIRST HALF|SECOND HALF/.test(statusUpper)
+                  ? 'LIVE'
+                  : /FINISHED|^FT$|COMPLETED|AFTER EXTRA TIME|PENALTIES FINISHED/.test(statusUpper)
+                    ? 'FT'
+                    : /POSTPONED/.test(statusUpper)
+                      ? 'PST'
+                      : /CANCELLED|CANCELED/.test(statusUpper)
+                        ? 'CANC'
+                        : 'NS';
 
       return {
         provider: 'SportAPI',
         fixture: {
           id: `sp-${match.id}`,
           date: match.kickoff_utc || match.datetime || match.date,
-          status: { short, long: status }
+          status: { short, long: status, minute: match.minute ?? null }
         },
         teams: {
           home: {
@@ -2016,8 +2026,8 @@ app.get('/api/sportapi/events/:id', async (req, res) => {
     }
 
     const cached = sportApiEventsCache.get(id);
-    if (cached && Date.now() - cached.time < 10 * 60 * 1000) {
-      res.set('Cache-Control', 'public, max-age=60');
+    if (cached && Date.now() - cached.time < 15 * 1000) {
+      res.set('Cache-Control', 'no-store');
       return res.json({ ...cached.data, cached: true });
     }
 
@@ -2045,7 +2055,7 @@ app.get('/api/sportapi/events/:id', async (req, res) => {
       const oldestKey = sportApiEventsCache.keys().next().value;
       sportApiEventsCache.delete(oldestKey);
     }
-    res.set('Cache-Control', 'public, max-age=60');
+    res.set('Cache-Control', 'no-store');
     res.json(data);
   } catch (error) {
     console.error('SPORTAPI EVENTS ERROR:', error.message);
