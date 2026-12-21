@@ -530,12 +530,41 @@ function renderMatches(matches) {
     .trim()
     .replace(/\\s+/g, ' ');
 
+  // Müxtəlif API-lərin eyni turnir üçün istifadə etdiyi adları vahidləşdir.
+  const canonicalLeagueKey = value => {
+    let name = normalizeLeagueLabel(value);
+    const aliases = {
+      'english premier league': 'premier league',
+      'england premier league': 'premier league',
+      'premier league england': 'premier league',
+      'spanish la liga': 'la liga',
+      'spain la liga': 'la liga',
+      'laliga': 'la liga',
+      'italian serie a': 'serie a',
+      'italy serie a': 'serie a',
+      'german bundesliga': 'bundesliga',
+      'bundesliga 1': 'bundesliga',
+      'french ligue 1': 'ligue 1',
+      'france ligue 1': 'ligue 1',
+      'portuguese primeira liga': 'primeira liga',
+      'netherlands eredivisie': 'eredivisie',
+      'dutch eredivisie': 'eredivisie',
+      'turkish super lig': 'super lig',
+      'turkiye super lig': 'super lig',
+      'uefa champions league': 'champions league',
+      'uefa europa league': 'europa league',
+      'uefa europa conference league': 'conference league',
+      'uefa conference league': 'conference league'
+    };
+    return aliases[name] || name;
+  };
+
   matches.forEach(match => {
     const leagueName = match.league?.name || 'Digər oyunlar';
     const country = match.league?.country || '';
     // Eyni liqa müxtəlif mənbələrdə fərqli ölkə yazılışı ilə gələ bilər.
     // Buna görə qruplaşdırmada əsas açar normallaşdırılmış liqa adıdır.
-    const key = normalizeLeagueLabel(leagueName) || 'digər oyunlar';
+    const key = canonicalLeagueKey(leagueName) || 'digər oyunlar';
 
     if (!groups.has(key)) {
       groups.set(key, {
