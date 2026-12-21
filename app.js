@@ -1600,26 +1600,26 @@ async function loadHomePredictions(matches) {
 
 function probabilityRow(title, over, under, overLabel, underLabel) {
   return `
-    <div style="margin-top:15px">
-      <b>${esc(title)}</b>
-      <div style="display:flex;gap:8px;margin-top:8px;text-align:center">
-        <div style="flex:1;background:#dbeafe;padding:10px 5px;border-radius:8px">
-          <b style="font-size:19px">${over}%</b>
-          <div>${esc(overLabel)}</div>
+    <section class="prediction-metric-section">
+      <h4 class="prediction-metric-heading">${esc(title)}</h4>
+      <div class="prediction-metric-grid">
+        <div class="prediction-metric-card prediction-over">
+          <b>${over}%</b>
+          <span>${esc(overLabel)}</span>
         </div>
-        <div style="flex:1;background:#fef3c7;padding:10px 5px;border-radius:8px">
-          <b style="font-size:19px">${under}%</b>
-          <div>${esc(underLabel)}</div>
+        <div class="prediction-metric-card prediction-under">
+          <b>${under}%</b>
+          <span>${esc(underLabel)}</span>
         </div>
       </div>
-    </div>
+    </section>
   `;
 }
 
 function renderPrediction(p, homeName, awayName) {
   if (!p) {
     return `
-      <div style="padding:14px;background:#f1f5f9;border-radius:10px;margin-top:15px">
+      <div class="prediction-panel prediction-empty">
         <h3>🤖 BOLQOL avtomatik proqnozu</h3>
         <p>Proqnoz üçün kifayət qədər qol statistikası yoxdur.</p>
       </div>
@@ -1627,52 +1627,63 @@ function renderPrediction(p, homeName, awayName) {
   }
 
   return `
-    <div style="padding:16px;background:#f1f5f9;border-radius:12px;color:#172033;margin-top:15px">
+    <div class="prediction-panel">
       <h3>🤖 BOLQOL avtomatik proqnozu</h3>
-      <b>1X2 ehtimalları</b>
 
-      <div style="display:flex;gap:7px;text-align:center;margin-top:8px">
-        <div style="flex:1;background:#dbeafe;padding:11px 5px;border-radius:8px">
-          <b style="font-size:19px">${p.home}%</b>
-          <div>1</div><small>${esc(homeName)}</small>
-        </div>
-        <div style="flex:1;background:#e2e8f0;padding:11px 5px;border-radius:8px">
-          <b style="font-size:19px">${p.draw}%</b>
-          <div>X</div><small>Heç-heçə</small>
-        </div>
-        <div style="flex:1;background:#dcfce7;padding:11px 5px;border-radius:8px">
-          <b style="font-size:19px">${p.away}%</b>
-          <div>2</div><small>${esc(awayName)}</small>
-        </div>
-      </div>
-
-      ${probabilityRow('1.5 qol', p.over15, p.under15, 'ÜST 1.5', 'ALT 1.5')}
-      ${probabilityRow('2.5 qol', p.over25, p.under25, 'ÜST 2.5', 'ALT 2.5')}
-      ${probabilityRow('3.5 qol', p.over35, p.under35, 'ÜST 3.5', 'ALT 3.5')}
-
-      <div style="margin-top:17px">
-        <b>Hər iki komanda qol vuracaq (BTTS)</b>
-        <div style="display:flex;gap:8px;margin-top:8px;text-align:center">
-          <div style="flex:1;background:#dcfce7;padding:11px;border-radius:8px">
-            <b style="font-size:19px">${p.bttsYes}%</b><div>Bəli</div>
+      <section class="prediction-metric-section">
+        <h4 class="prediction-metric-heading">1X2 ehtimalları</h4>
+        <div class="prediction-outcome-grid">
+          <div class="prediction-outcome-card prediction-home">
+            <b>${p.home}%</b>
+            <strong>1</strong>
+            <span>${esc(homeName)}</span>
           </div>
-          <div style="flex:1;background:#fee2e2;padding:11px;border-radius:8px">
-            <b style="font-size:19px">${p.bttsNo}%</b><div>Xeyr</div>
+          <div class="prediction-outcome-card prediction-draw">
+            <b>${p.draw}%</b>
+            <strong>X</strong>
+            <span>Heç-heçə</span>
+          </div>
+          <div class="prediction-outcome-card prediction-away">
+            <b>${p.away}%</b>
+            <strong>2</strong>
+            <span>${esc(awayName)}</span>
           </div>
         </div>
+      </section>
+
+      <div class="prediction-goals-grid">
+        ${probabilityRow('1.5 qol', p.over15, p.under15, 'ÜST 1.5', 'ALT 1.5')}
+        ${probabilityRow('2.5 qol', p.over25, p.under25, 'ÜST 2.5', 'ALT 2.5')}
+        ${probabilityRow('3.5 qol', p.over35, p.under35, 'ÜST 3.5', 'ALT 3.5')}
       </div>
 
-      <div style="margin-top:17px;padding:13px;background:#fff;border-radius:9px">
-        <div style="font-size:13px;color:#64748b">Ən ehtimallı hesab</div>
-        <strong style="font-size:25px">${p.bestScore}</strong>
-        <p>Gözlənilən qollar: ${p.homeGoals} - ${p.awayGoals}</p>
+      <section class="prediction-metric-section">
+        <h4 class="prediction-metric-heading">Hər iki komanda qol vuracaq (BTTS)</h4>
+        <div class="prediction-metric-grid">
+          <div class="prediction-metric-card prediction-over">
+            <b>${p.bttsYes}%</b><span>Bəli</span>
+          </div>
+          <div class="prediction-metric-card prediction-under">
+            <b>${p.bttsNo}%</b><span>Xeyr</span>
+          </div>
+        </div>
+      </section>
+
+      <div class="prediction-score-card">
+        <div class="prediction-score-main">
+          <span>Ən ehtimallı hesab</span>
+          <strong>${p.bestScore}</strong>
+        </div>
+        <div class="prediction-score-goals">
+          <span>Gözlənilən qollar</span>
+          <b>${p.homeGoals} - ${p.awayGoals}</b>
+        </div>
       </div>
 
-      <p style="font-size:12px;color:#64748b">
+      <p class="prediction-disclaimer">
         Hesablama son forma, ev-səfər göstəriciləri
         ${p.h2hCount ? `və ${p.h2hCount} qarşılıqlı oyun` : ''}
-        əsasında aparılır.
-        Bu faizlər statistik ehtimallardır, nəticəyə zəmanət vermir.
+        əsasında aparılır. Bu faizlər statistik ehtimallardır, nəticəyə zəmanət vermir.
       </p>
     </div>
   `;
