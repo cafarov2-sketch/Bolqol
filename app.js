@@ -733,16 +733,16 @@ function statBar(name, home, away) {
   const ap = hasBar ? 100 - hp : 0;
 
   return `
-    <div style="padding:12px 0;border-bottom:1px solid #e3e8ef">
-      <div style="display:flex;justify-content:space-between;gap:8px;font-size:13px">
-        <strong>${esc(homeValue)}</strong>
-        <span style="text-align:center">${esc(translateStat(name))}</span>
-        <strong>${esc(awayValue)}</strong>
+    <div class="match-stat-row">
+      <div class="match-stat-values">
+        <strong class="match-stat-home">${esc(homeValue || '—')}</strong>
+        <span class="match-stat-name">${esc(translateStat(name))}</span>
+        <strong class="match-stat-away">${esc(awayValue || '—')}</strong>
       </div>
       ${hasBar ? `
-        <div style="display:flex;gap:4px;margin-top:8px;height:6px">
-          <div style="width:${hp}%;background:#1769e0;border-radius:5px"></div>
-          <div style="width:${ap}%;background:#e53945;border-radius:5px"></div>
+        <div class="match-stat-track" aria-hidden="true">
+          <div class="match-stat-bar-home" style="width:${hp}%"></div>
+          <div class="match-stat-bar-away" style="width:${ap}%"></div>
         </div>
       ` : ''}
     </div>
