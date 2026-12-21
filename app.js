@@ -172,9 +172,24 @@ function getKeyLeaguePriority(match) {
   return found ? found[1] : 20;
 }
 
-function renderKeyMatchPrediction(data) {
+function renderKeyMatchPrediction(data, match = {}) {
   if (!data?.prediction) {
-    return '<div class="key-prediction-unavailable">Bu oyun üçün kifayət qədər statistik məlumat yoxdur.</div>';
+    const status = isLive(match) ? 'CANLI DAVAM EDİR' : isFinished(match) ? 'OYUN BAŞA ÇATIB' : 'BAŞLAMAYIB';
+    const goals = match.goals || {};
+    const hasScore = goals.home != null || goals.away != null;
+    const score = hasScore ? `${goals.home ?? '-'} : ${goals.away ?? '-'}` : 'Gözlənilir';
+    const provider = match.provider || 'Məlumat mənbəyi';
+    const detail = isLive(match) || isFinished(match)
+      ? 'Matçın cari nəticəsi'
+      : 'Statistik proqnoz bu qarşılaşma üçün əlçatan deyil';
+    return `
+      <div class="key-prediction-stats">
+        <div><small>Matçın vəziyyəti</small><b>${status}</b></div>
+        <div><small>${isLive(match) || isFinished(match) ? 'Cari hesab' : 'Oyun'}</small><b>${score}</b></div>
+        <div><small>Məlumat mənbəyi</small><b>${esc(provider)}</b></div>
+      </div>
+      <p class="key-prediction-explanation">${detail}. Rəqəmlər yalnız mənbədə mövcud olan məlumatlara əsasən göstərilir.</p>
+    `;
   }
 
   const p = data.prediction;
@@ -197,7 +212,7 @@ function renderKeyMatchPrediction(data) {
 
 function renderPredictionIntoBox(box, data) {
   if (box.classList.contains('key-match-prediction')) {
-    box.innerHTML = renderKeyMatchPrediction(data);
+    box.innerHTML = renderKeyMatchPrediction(data, box._bolqolMatch || {});
   } else {
     box.innerHTML = `
       <div style="font-weight:700;margin-bottom:8px">🧠 BOLQOL — İzahlı proqnoz</div>
@@ -293,7 +308,8 @@ function renderKeyMatches(matches) {
         <div class="key-match-analysis-title">🧠 BOLQOL STATİSTİK TƏHLİLİ</div>
         ${canPredict
           ? '<div id="key-prediction-' + esc(fixtureId) + '" class="key-match-prediction">Proqnoz hesablanır…</div>'
-          : '<div class="key-prediction-unavailable">' + (live ? 'Oyun canlı davam edir. Cari hesab yuxarıda göstərilir.' : finished ? 'Oyun başa çatıb. Yekun hesab yuxarıda göstərilir.' : 'Bu qarşılaşma üçün statistik proqnoz mövcud deyil.') + '</div>'}
+          : '<div id="key-prediction-' + esc(fixtureId) + '" class="key-match-prediction">' +
+            renderKeyMatchPrediction(null, match) + '</div>'}
         <button class="key-match-open" type="button" data-open-key-match="${esc(fixtureId)}">Oyunun təhlilinə bax <span>→</span></button>
       </article>
     `;
@@ -1459,7 +1475,10 @@ async function loadHomePredictions(matches) {
       const getBoxes = () => [
         document.getElementById(`home-prediction-${id}`),
         document.getElementById(`key-prediction-${id}`)
-      ].filter(Boolean);
+      ].filter(Boolean).map(box => {
+        box._bolqolMatch = match;
+        return box;
+      });
 
       let boxes = getBoxes();
       if (!boxes.length) return;
