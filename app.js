@@ -193,19 +193,41 @@ function renderKeyMatchPrediction(data, match = {}) {
 
   const p = data.prediction;
   const outcomes = [
-    { label: '1', value: p.home },
-    { label: 'X', value: p.draw },
-    { label: '2', value: p.away }
-  ].sort((a, b) => b.value - a.value);
+    { label: '1', name: 'Ev sahibi', value: Number(p.home) || 0 },
+    { label: 'X', name: 'Heç-heçə', value: Number(p.draw) || 0 },
+    { label: '2', name: 'Qonaq', value: Number(p.away) || 0 }
+  ];
+  const best = [...outcomes].sort((a, b) => b.value - a.value)[0];
   const explanation = String(data.explanation || '');
   return `
-    <div class="key-prediction-stats">
-      <div><small>Əsas seçim</small><b>${outcomes[0].label}</b></div>
-      <div><small>Ehtimallı hesab</small><b>${esc(p.bestScore)}</b></div>
-      <div><small>Proqnoz ehtimalı</small><b>${outcomes[0].value}%</b></div>
+    <div class="bolqol-analysis">
+      <div class="bolqol-analysis-top">
+        <div>
+          <span class="bolqol-analysis-kicker">BOLQOL PROQNOZU</span>
+          <strong class="bolqol-analysis-choice">${best.label} <small>${best.name}</small></strong>
+        </div>
+        <div class="bolqol-analysis-confidence">
+          <b>${best.value}%</b>
+          <span>ehtimal</span>
+        </div>
+      </div>
+      <div class="bolqol-probability-track" role="img" aria-label="1: ${outcomes[0].value}%, X: ${outcomes[1].value}%, 2: ${outcomes[2].value}%">
+        <span class="prob-home" style="width:${Math.max(0, Math.min(100, outcomes[0].value))}%"></span>
+        <span class="prob-draw" style="width:${Math.max(0, Math.min(100, outcomes[1].value))}%"></span>
+        <span class="prob-away" style="width:${Math.max(0, Math.min(100, outcomes[2].value))}%"></span>
+      </div>
+      <div class="bolqol-probability-labels">
+        <span><i class="prob-dot prob-home-dot"></i>1 <b>${p.home}%</b></span>
+        <span><i class="prob-dot prob-draw-dot"></i>X <b>${p.draw}%</b></span>
+        <span><i class="prob-dot prob-away-dot"></i>2 <b>${p.away}%</b></span>
+      </div>
+      <div class="bolqol-analysis-extra">
+        <span>⚽ Ehtimallı hesab <b>${esc(p.bestScore)}</b></span>
+        <span>ÜST 2.5 <b>${p.over25}%</b></span>
+      </div>
+      <p class="key-prediction-explanation">${esc(explanation)}</p>
+      <button class="key-analysis-toggle" type="button" data-toggle-analysis aria-expanded="false">Ətraflı təhlil <span>＋</span></button>
     </div>
-    <p class="key-prediction-explanation">${esc(explanation)}</p>
-    <button class="key-analysis-toggle" type="button" data-toggle-analysis aria-expanded="false">Ətraflı təhlil <span>＋</span></button>
   `;
 }
 
