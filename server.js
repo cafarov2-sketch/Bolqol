@@ -1816,40 +1816,50 @@ app.get('/api/sportapi/matches', async (req, res) => {
       });
     }
 
-    // Saytda yalniz secilmis 30 esas milli liqa ve esas qitelerarasi turnirler gosterilir.
+    // Canli merkezde yalniz taninmis yuksek liqalar ve esas kuboklar.
+    // Asagi divizionlar, qadın/gənclər turnirləri və yoldaşlıq oyunları daxil edilmir.
     const allowedSportApiLeagues = new Set([
+      // Esas milli liqalar
       24, 1, 2, 3, 9, 13, 8, 5, 16, 88,
-      68101, 4, 15, 10, 19, 11, 21, 12, 7, 6,
-      14, 17, 36, 68090, 89, 87, 100, 53, 65, 92,
-      18, 22, 23, 94, 68113
+      4, 15, 10, 19, 11, 21, 12, 7, 6, 14, 17,
+      36, 68090, 89, 87, 100, 65, 92, 68100, 68093,
+      68094, 68097, 68107, 68102, 68104, 68105, 68106,
+      68095, 68096, 68098, 68099, 68108, 68109, 68110,
+      68111, 68112, 68114, 68115, 68116, 68117,
+      // Esas qitelerarasi ve milli kuboklar
+      18, 22, 23, 94, 68113, 123, 14022, 74, 103, 110,
+      // Meshhur yerli kuboklar
+      58, 25, 28, 31, 30, 32, 26, 27, 33, 34, 29,
+      99, 101, 86, 102, 79, 106
     ]);
 
     const matches = (result.data || [])
       .filter(match => {
-        // Canli merkez ucun SportAPI-nin butun liqalarini goster.
-        // Ana sehife ucun kohne esas-liqa filtri saxlanilir.
-        if (req.query.all === '1') return true;
-
-        const leagueCountry = String(
-          match.league_zone || match.country_name || match.country || ''
-        ).toLowerCase();
         const leagueName = String(match.league_name || '').toLowerCase();
         const leagueGender = String(
           match.league_gender || match.gender || match.category || ''
         ).toLowerCase();
 
-        // Qadınlar liqalarını bütün hallarda siyahıdan çıxar.
-        const isWomensLeague =
-          /women|woman|ladies|female|wsl|\\bwo\\b/.test(
+        // Qadın, gənclər və yoldaşlıq oyunlarını buraxma.
+        const isExcluded =
+          /women|woman|ladies|female|\bunder\s*\d+|u\s*\d+|youth|friendly|friendlies|internationals women/.test(
             leagueName + ' ' + leagueGender
           );
 
-        if (isWomensLeague) return false;
+        if (isExcluded) return false;
 
-        // Əsas liqalar ID siyahısında olmasa belə İngiltərə və İtaliyanın kişi liqalarını buraxma.
+        // Canli merkezde yalniz secilmis esas turnirler gosterilir.
+        if (req.query.all === '1') {
+          return allowedSportApiLeagues.has(Number(match.league_id));
+        }
+
+        const leagueCountry = String(
+          match.league_zone || match.country_name || match.country || ''
+        ).toLowerCase();
+
         const englandOrItaly =
-          /england|italy|italia|gb-eng|\\bit\\b/.test(leagueCountry) ||
-          /premier league|championship|league one|league two|serie a|serie b|coppa italia/.test(leagueName);
+          /england|italy|italia|gb-eng|\bit\b/.test(leagueCountry) ||
+          /premier league|serie a|coppa italia/.test(leagueName);
 
         return allowedSportApiLeagues.has(Number(match.league_id)) || englandOrItaly;
       })
