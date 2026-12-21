@@ -242,7 +242,7 @@ function renderPredictionIntoBox(box, data) {
 function renderKeyMatches(matches) {
   if (!keyMatchesGrid) return;
   if (keyMatchesDate) {
-    keyMatchesDate.textContent = 'Yaxın 7 günün oyunları';
+    keyMatchesDate.textContent = 'Yaxın 14 günün oyunları';
   }
 
   const teamKey = value => String(value || '')
@@ -2408,7 +2408,7 @@ async function loadMatches() {
     const rangeStart = new Date(selectedDate + 'T12:00:00');
     rangeStart.setDate(rangeStart.getDate() + 1);
     const rangeEnd = new Date(rangeStart);
-    rangeEnd.setDate(rangeEnd.getDate() + 6);
+    rangeEnd.setDate(rangeEnd.getDate() + 13);
     const toIsoDate = date => [
       date.getFullYear(),
       String(date.getMonth() + 1).padStart(2, '0'),
