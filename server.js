@@ -516,11 +516,12 @@ async function footballDataMatches(from, to) {
 const keyFixturesCache = new Map();
 
 app.get('/api/key-fixtures', async (req, res) => {
+  const cacheKey = String(req.query.from || '') + ':' + String(req.query.to || '');
   try {
     const from = String(req.query.from || '');
     const to = String(req.query.to || '');
     const validDate = value =>
-      /^\d{4}-\d{2}-\d{2}$/.test(value) &&
+      /^\\d{4}-\\d{2}-\\d{2}$/.test(value) &&
       !Number.isNaN(Date.parse(value + 'T00:00:00Z'));
 
     if (!validDate(from) || !validDate(to)) {
@@ -534,30 +535,63 @@ app.get('/api/key-fixtures', async (req, res) => {
       return res.status(400).json({ error: 'Tarix araligi 1-14 gun olmalidir.' });
     }
 
-    const cacheKey = from + ':' + to;
     const cached = keyFixturesCache.get(cacheKey);
     if (cached && Date.now() - cached.time < 5 * 60 * 1000) {
       res.set('Cache-Control', 'public, max-age=60');
       return res.json(cached.data);
     }
 
-    const sources = await Promise.allSettled([
-      sportmonksAllPages(`/fixtures/between/${from}/${to}`, { include:'participants;scores;state;league.country;periods' }),
-      footballDataMatches(from,to)
-    ]);
-    const primary = sources[0].status==='fulfilled' ? sources[0].value.map(convertMatch) : [];
-    const backup = sources[1].status==='fulfilled' ? sources[1].value : [];
-    if(sources[0].status==='rejected' && sources[1].status==='rejected') throw sources[0].reason;
-    const merged = [...primary], seen = new Set(primary.map(m =>
-      [m.teams?.home?.name,m.teams?.away?.name,String(m.fixture?.date||'').slice(0,10)].map(x=>String(x||'').toLowerCase().trim()).join('|')
-    ));
-    backup.forEach(m=>{
-      const key=[m.teams?.home?.name,m.teams?.away?.name,String(m.fixture?.date||'').slice(0,10)].map(x=>String(x||'').toLowerCase().trim()).join('|');
-      if(!seen.has(key)){seen.add(key);merged.push(m);}
-    });
-    const converted=merged.sort((a,b)=>new Date(a.fixture?.date)-new Date(b.fixture?.date));
+    // Bir səhifəlik sorğu: 14 günlük aralıqda 20 səhifəlik API çağırışının
+    // yaratdığı 429 limit probleminin qarşısını alır.
+    const sportmonksFirstPage = async () => {
+      if (!API_TOKEN) throw new Error('SPORTMONKS_API_KEY tapilmadi.');
+      const url = new URL(API_BASE + '/fixtures/between/' + from + '/' + to);
+      url.searchParams.set('api_token', API_TOKEN);
+      url.searchParams.set('per_page', '50');
+      url.searchParams.set('page', '1');
+      url.searchParams.set('include', 'participants;scores;state;league.country;periods');
+      const response = await fetch(url);
+      const data = await response.json();
+      if (!response.ok || data.message || data.errors) {
+        throw new Error(JSON.stringify({
+          status: response.status,
+          message: data.message || data.errors || 'Sportmonks API xetasi'
+        }));
+      }
+      return Array.isArray(data.data) ? data.data.map(convertMatch) : [];
+    };
 
+    const sources = await Promise.allSettled([
+      sportmonksFirstPage(),
+      footballDataMatches(from, to)
+    ]);
+    const primary = sources[0].status === 'fulfilled' ? sources[0].value : [];
+    const backup = sources[1].status === 'fulfilled' ? sources[1].value : [];
+
+    if (sources[0].status === 'rejected' && sources[1].status === 'rejected') {
+      // Son uğurlu nəticəni API limit xətası zamanı da istifadəçiyə göstər.
+      if (cached && Array.isArray(cached.data)) {
+        res.set('Cache-Control', 'public, max-age=60');
+        return res.json(cached.data);
+      }
+      const errors = [sources[0].reason?.message, sources[1].reason?.message].filter(Boolean);
+      throw new Error(errors.join(' | ') || 'Futbol məlumat mənbələri müvəqqəti əlçatmazdır.');
+    }
+
+    const merged = [...primary];
+    const seen = new Set(primary.map(m =>
+      [m.teams?.home?.name, m.teams?.away?.name, String(m.fixture?.date || '').slice(0, 10)]
+        .map(x => String(x || '').toLowerCase().trim()).join('|')
+    ));
+    backup.forEach(m => {
+      const key = [m.teams?.home?.name, m.teams?.away?.name, String(m.fixture?.date || '').slice(0, 10)]
+        .map(x => String(x || '').toLowerCase().trim()).join('|');
+      if (!seen.has(key)) { seen.add(key); merged.push(m); }
+    });
+
+    const converted = merged.sort((a, b) => new Date(a.fixture?.date) - new Date(b.fixture?.date));
     keyFixturesCache.set(cacheKey, { time: Date.now(), data: converted });
+    if (keyFixturesCache.size > 30) keyFixturesCache.delete(keyFixturesCache.keys().next().value);
     res.set('Cache-Control', 'public, max-age=60');
     res.json(converted);
   } catch (error) {
