@@ -1911,8 +1911,8 @@ footer {
 
 /* GÜNÜN ƏSAS OYUNLARI — qara və tünd göy premium dizayn */
 .key-matches-section{
-  background:#05070c;
-  border:1px solid #151d2b;
+  background:#17191d;
+  border:1px solid #30343b;
   border-radius:18px;
   padding:20px 22px 22px;
   box-shadow:0 10px 28px rgba(0,0,0,.18);
@@ -1920,7 +1920,7 @@ footer {
 .key-matches-heading h2,
 .key-matches-heading p{color:#f5c451}
 .key-matches-date{
-  background:#101827;
+  background:#292e36;
   border-color:#5b4820;
   color:#f5c451;
 }
@@ -1928,8 +1928,8 @@ footer {
 .key-match-card.tone-0,.key-match-card.tone-1,.key-match-card.tone-2,
 .key-match-card.tone-3,.key-match-card.tone-4,.key-match-card.tone-5,
 .key-match-card.tone-6,.key-match-card.tone-7{
-  background:linear-gradient(145deg,#101d32 0%,#080d17 58%,#05080e 100%);
-  border:1px solid #263b59;
+  background:linear-gradient(145deg,#34465c 0%,#293849 58%,#202c3a 100%);
+  border:1px solid #52677f;
   color:#fff;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.035),0 5px 15px rgba(0,0,0,.28);
 }
@@ -1941,8 +1941,8 @@ footer {
 .key-match-league,
 .key-match-analysis-title{color:#f5c451}
 .key-match-time{
-  background:#17243a;
-  border:1px solid #344a68;
+  background:#3a4c61;
+  border:1px solid #60758d;
   color:#fff;
 }
 .key-match-card.is-live .key-match-time{
@@ -1957,7 +1957,7 @@ footer {
 .key-match-team b{color:#fff}
 .key-match-score{color:#f5c451}
 .key-prediction-stats>div{
-  background:#111d2d;
+  background:#3a4b60;
   border:1px solid #263b59;
 }
 .key-prediction-stats small{color:#c0cada}
@@ -1970,14 +1970,14 @@ footer {
 }
 .key-match-open,
 .key-match-card .key-match-open{
-  background:#18263a;
+  background:#40536a;
   border:1px solid #8a6a27;
   color:#f5c451;
 }
 .key-match-open:hover{background:#243650}
 .key-matches-empty{
-  background:#0d1522;
-  border-color:#34445b;
+  background:#303b49;
+  border-color:#526477;
   color:#d0d7e2;
 }
 @media(max-width:650px){
