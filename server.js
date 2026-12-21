@@ -3,7 +3,10 @@ const { createClient } = require('@supabase/supabase-js');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
+
 const API_TOKEN = process.env.SPORTMONKS_API_KEY;
+const API_FOOTBALL_KEY = process.env.API_FOOTBALL_KEY;
+
 const API_BASE = 'https://api.sportmonks.com/v3/football';
 
 const SUPABASE_URL = process.env.SUPABASE_URL;
@@ -48,13 +51,7 @@ async function sportmonks(endpoint, params = {}) {
   return data.data ?? [];
 }
 
-/*
-  SPORTMONKS PAGINATION
-
-  Bütün səhifələrdən oyunları götürür.
-  Hər səhifədə 50 oyun istəyir.
-  Eyni matçın təkrar gəlməsinin qarşısını alır.
-*/
+/* SPORTMONKS PAGINATION */
 
 async function sportmonksAllPages(endpoint, params = {}) {
   if (!API_TOKEN) {
@@ -131,13 +128,72 @@ app.get('/api/health', (req, res) => {
   });
 });
 
-/* CHECK SUBSCRIBED LEAGUES */
+/* API-FOOTBALL CONNECTION TEST */
 
-/*
-  Sportmonks hesabında mövcud olan liqaları göstərir.
-  Bütün səhifələri yoxlayır.
-  API token istifadəçiyə göstərilmir.
-*/
+app.get('/api/football/status', async (req, res) => {
+  try {
+    if (!API_FOOTBALL_KEY) {
+      return res.status(503).json({
+        ok: false,
+        connected: false,
+        error: 'API_FOOTBALL_KEY tapilmadi.'
+      });
+    }
+
+    const response = await fetch(
+      'https://v3.football.api-sports.io/status',
+      {
+        method: 'GET',
+        headers: {
+          'x-apisports-key': API_FOOTBALL_KEY
+        }
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok || (
+      data.errors &&
+      Object.keys(data.errors).length > 0
+    )) {
+      return res.status(response.status).json({
+        ok: false,
+        connected: false,
+        errors: data.errors || ['API xetasi']
+      });
+    }
+
+    const account = data.response?.subscription || {};
+    const requests = data.response?.requests || {};
+
+    res.set('Cache-Control', 'no-store');
+
+    res.json({
+      ok: true,
+      connected: true,
+      provider: 'API-Football',
+      plan: account.plan || null,
+      active: account.active ?? null,
+      requestsToday: requests.current ?? null,
+      dailyLimit: requests.limit_day ?? null,
+      remaining: requests.limit_day != null &&
+        requests.current != null
+          ? requests.limit_day - requests.current
+          : null
+    });
+
+  } catch (error) {
+    console.error('API-FOOTBALL STATUS ERROR:', error.message);
+
+    res.status(503).json({
+      ok: false,
+      connected: false,
+      error: 'API-Football ile elaqe qurulmayib.'
+    });
+  }
+});
+
+/* CHECK SUBSCRIBED LEAGUES */
 
 app.get('/api/my-leagues', async (req, res) => {
   try {
@@ -1417,12 +1473,10 @@ app.get('/api/predictions/history', async (req, res) => {
 app.listen(PORT, () => {
   console.log(`BOLQOL listening on port ${PORT}`);
 
-  // First check shortly after server starts.
   setTimeout(() => {
     settleFinishedPredictions();
   }, 15000);
 
-  // Repeat every five minutes while server is awake.
   setInterval(() => {
     settleFinishedPredictions();
   }, 5 * 60 * 1000);
