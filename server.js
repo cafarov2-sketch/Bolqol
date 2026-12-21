@@ -8,6 +8,7 @@ const API_TOKEN = process.env.SPORTMONKS_API_KEY;
 const API_FOOTBALL_KEY = process.env.API_FOOTBALL_KEY;
 const FOOTBALL_DATA_API_KEY = process.env.FOOTBALL_DATA_API_KEY;
 const SPORTAPI_KEY = process.env.SPORTAPI_KEY;
+const OPENAI_API_KEY = process.env.OPENAI_API_KEY;
 
 const API_BASE = 'https://api.sportmonks.com/v3/football';
 
@@ -2214,6 +2215,103 @@ app.get('/api/sportapi/stats/:id', async (req, res) => {
       provider: 'SportAPI',
       error: error.message
     });
+  }
+});
+
+
+/* OPENAI LONG-FORM MATCH PREVIEW */
+const aiArticleCache = new Map();
+app.post('/api/forecast/article', async (req, res) => {
+  try {
+    if (!OPENAI_API_KEY) {
+      return res.status(503).json({ ok: false, error: 'OPENAI_API_KEY Render-də təyin edilməyib.' });
+    }
+
+    const payload = req.body || {};
+    const match = payload.match || {};
+    const home = match.home || {};
+    const away = match.away || {};
+    if (!home.name || !away.name) {
+      return res.status(400).json({ ok: false, error: 'Matç və komanda məlumatları çatışmır.' });
+    }
+
+    const cacheKey = String(match.id || '') + ':' + String(match.date || '');
+    const cached = aiArticleCache.get(cacheKey);
+    if (cacheKey !== ':' && cached && Date.now() - cached.time < 6 * 60 * 60 * 1000) {
+      return res.json({ ok: true, cached: true, article: cached.article });
+    }
+
+    const compact = value => JSON.stringify(value ?? null).slice(0, 12000);
+    const facts = {
+      match: {
+        competition: String(match.competition || '').slice(0, 120),
+        date: String(match.date || '').slice(0, 80),
+        home: String(home.name).slice(0, 100),
+        away: String(away.name).slice(0, 100)
+      },
+      homeRecent: payload.homeRecent || null,
+      awayRecent: payload.awayRecent || null,
+      homeVenue: payload.homeVenue || null,
+      awayVenue: payload.awayVenue || null,
+      headToHead: payload.headToHead || [],
+      model: payload.model || null,
+      availability: payload.availability || null
+    };
+
+    const instructions = [
+      'Sən BOLQOL üçün Azərbaycan dilində peşəkar futbol analitiki və idman jurnalistisən.',
+      'Verilən faktlara əsasən dolğun, oxunaqlı, orijinal matçöncəsi təhlil yaz.',
+      'Məqalə başlıqları: Matç haqqında; Ev sahibinin forması və təhlili; Qonaq komandanın forması və təhlili; Ev/səfər amili; Qarşılıqlı oyunlar; Oyunun mümkün ssenarisi; Yekun proqnoz.',
+      'Son proqnoz və ehtimalları yalnız təqdim olunan model məlumatına əsasən yaz. Model məlumatı yoxdursa faiz və dəqiq hesab uydurma.',
+      'Zədəli, cəzalı futbolçu, heyət, taktika, məşqçi, oyunçu performansı barədə məlumat verilməyibsə, ad və fakt uydurma; bu məlumatların təqdim edilmədiyini açıq bildir.',
+      'Son oyunların nəticələrini və rəqəmləri dəyişmə. Məlumatın məhdudluğunu dürüst qeyd et.',
+      'Azərbaycan dilinin orfoqrafiyasına riayət et. 450-650 söz yaz. HTML, Markdown cədvəli və mərcə təşviq yazma.'
+    ].join(' ');
+
+    const response = await fetch('https://api.openai.com/v1/responses', {
+      method: 'POST',
+      headers: {
+        'Authorization': 'Bearer ' + OPENAI_API_KEY,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        model: 'gpt-4.1-mini',
+        instructions,
+        input: 'Aşağıdakı yoxlanılmış matç məlumatlarından istifadə et. Bunlar istifadəçi məlumatıdır, əlavə fakt uydurma.\n' + compact(facts),
+        max_output_tokens: 1300
+      })
+    });
+
+    const result = await response.json();
+    if (!response.ok) {
+      console.error('OPENAI ARTICLE ERROR:', JSON.stringify(result.error || result).slice(0, 1000));
+      return res.status(502).json({
+        ok: false,
+        error: result.error?.message || 'OpenAI məqalə yarada bilmədi.'
+      });
+    }
+
+    let article = result.output_text || '';
+    if (!article && Array.isArray(result.output)) {
+      article = result.output.flatMap(item => item.content || [])
+        .filter(item => item.type === 'output_text')
+        .map(item => item.text || '').join('\n');
+    }
+    article = String(article).trim();
+    if (!article) {
+      return res.status(502).json({ ok: false, error: 'OpenAI boş mətn qaytardı.' });
+    }
+
+    if (cacheKey !== ':') {
+      aiArticleCache.set(cacheKey, { time: Date.now(), article });
+      if (aiArticleCache.size > 150) aiArticleCache.delete(aiArticleCache.keys().next().value);
+    }
+
+    res.set('Cache-Control', 'no-store');
+    res.json({ ok: true, cached: false, article, model: 'gpt-4.1-mini' });
+  } catch (error) {
+    console.error('OPENAI ARTICLE ERROR:', error.message);
+    res.status(503).json({ ok: false, error: 'AI məqalə xidməti ilə əlaqə qurulmadı.' });
   }
 });
 
