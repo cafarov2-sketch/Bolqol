@@ -87,7 +87,8 @@ function renderMatch(match) {
   const goals = match.goals || {};
   const id = match.fixture?.id;
 
-  const showPrediction = !isLive(match) && !isFinished(match);
+  const isFootballData = match.provider === 'Football-Data.org';
+  const showPrediction = !isFootballData && !isLive(match) && !isFinished(match);
 
   return `
     <div class="match" data-match-id="${esc(id)}" style="cursor:pointer">
@@ -123,7 +124,7 @@ function renderMatch(match) {
       ` : ''}
 
       <div class="meta" style="grid-column:1/-1;text-align:center">
-        Matç statistikası ›
+        ${isFootballData ? 'Football-Data.org · Ətraflı statistika mövcud deyil' : 'Matç statistikası ›'}
       </div>
     </div>
   `;
@@ -1491,14 +1492,58 @@ async function loadMatches() {
   statusBox.textContent = 'Oyunlar yüklənir...';
 
   try {
-    const response = await fetch(`/api/fixtures?date=${selectedDate}`);
-    if (!response.ok) throw new Error('Server xətası');
+    const [sportmonksResponse, footballDataResponse] = await Promise.all([
+      fetch(`/api/fixtures?date=${selectedDate}`),
+      fetch(`/api/football-data/matches?date=${selectedDate}`).catch(() => null)
+    ]);
 
-    const matches = await response.json();
+    if (!sportmonksResponse.ok) throw new Error('Server xətası');
 
-    renderMatches(matches);
+    const sportmonksMatches = await sportmonksResponse.json();
+    let footballDataMatches = [];
 
-    statusBox.textContent = `${selectedDate} · ${matches.length} oyun`;
+    if (footballDataResponse?.ok) {
+      const footballData = await footballDataResponse.json();
+      footballDataMatches = (footballData.matches || []).map(match => ({
+        provider: 'Football-Data.org',
+        fixture: {
+          id: `fd-${match.id}`,
+          date: match.utcDate,
+          status: {
+            short: ({
+              TIMED: 'NS',
+              SCHEDULED: 'NS',
+              IN_PLAY: 'LIVE',
+              PAUSED: 'HT',
+              FINISHED: 'FT',
+              POSTPONED: 'PST',
+              CANCELLED: 'CANC'
+            })[match.status] || 'NS',
+            long: match.status
+          }
+        },
+        teams: {
+          home: { id: null, name: match.homeTeam, logo: '' },
+          away: { id: null, name: match.awayTeam, logo: '' }
+        },
+        goals: {
+          home: match.score?.home ?? null,
+          away: match.score?.away ?? null
+        },
+        league: {
+          id: match.competitionCode,
+          name: match.competition,
+          country: ''
+        }
+      }));
+    }
+
+    const allMatches = [...sportmonksMatches, ...footballDataMatches]
+      .sort((a, b) => new Date(a.fixture?.date) - new Date(b.fixture?.date));
+
+    renderMatches(allMatches);
+
+    statusBox.textContent = `${selectedDate} · ${allMatches.length} oyun`;
 
   } catch (error) {
     statusBox.textContent = 'Məlumat yüklənmədi';
@@ -1534,6 +1579,7 @@ matchesBox.addEventListener('click', event => {
   const card = event.target.closest('.match');
 
   if (card) {
+    if (String(card.dataset.matchId).startsWith('fd-')) return;
     loadMatchDetails(card.dataset.matchId);
   }
 });
