@@ -2421,16 +2421,60 @@ async function loadMatches() {
         upcomingKeyMatchesCache.to !== upcomingTo ||
         Date.now() - upcomingKeyMatchesCache.time > 5 * 60 * 1000) {
       try {
+        // Sportmonks interval sorğusuna əlavə olaraq SportAPI-dən hər günün
+        // oyunlarını topla. Beləliklə, bir provayderdə olmayan oyunlar da kartlara düşür.
         const upcomingResponse = await fetch(
           `/api/key-fixtures?from=${upcomingFrom}&to=${upcomingTo}`,
           { cache: 'no-store' }
-        );
-        const upcomingData = upcomingResponse.ok ? await upcomingResponse.json() : [];
+        ).catch(() => null);
+        const sportmonksUpcoming = upcomingResponse?.ok
+          ? await upcomingResponse.json().catch(() => [])
+          : [];
+
+        const dates = [];
+        for (let day = new Date(rangeStart); day <= rangeEnd; day.setDate(day.getDate() + 1)) {
+          dates.push(toIsoDate(day));
+        }
+
+        const sportApiUpcoming = [];
+        for (let i = 0; i < dates.length; i += 4) {
+          const batch = dates.slice(i, i + 4);
+          const results = await Promise.all(batch.map(async date => {
+            try {
+              const response = await fetch(
+                `/api/sportapi/matches?date=${date}&scope=all`,
+                { cache: 'no-store' }
+              );
+              if (!response.ok) return [];
+              const data = await response.json();
+              return Array.isArray(data.matches) ? data.matches : [];
+            } catch (_) {
+              return [];
+            }
+          }));
+          sportApiUpcoming.push(...results.flat());
+        }
+
+        const combinedUpcoming = [
+          ...(Array.isArray(sportmonksUpcoming) ? sportmonksUpcoming : []),
+          ...sportApiUpcoming
+        ];
+        const seenUpcoming = new Set();
+        const uniqueUpcoming = combinedUpcoming.filter(match => {
+          const date = String(match.fixture?.date || '').slice(0, 10);
+          const home = String(match.teams?.home?.name || '').trim().toLowerCase();
+          const away = String(match.teams?.away?.name || '').trim().toLowerCase();
+          const key = `${date}|${home}|${away}`;
+          if (!date || !home || !away || seenUpcoming.has(key)) return false;
+          seenUpcoming.add(key);
+          return true;
+        });
+
         upcomingKeyMatchesCache = {
           time: Date.now(),
           from: upcomingFrom,
           to: upcomingTo,
-          matches: Array.isArray(upcomingData) ? upcomingData : []
+          matches: uniqueUpcoming
         };
       } catch (_) {
         upcomingKeyMatchesCache = {
