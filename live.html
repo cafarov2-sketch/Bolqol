@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111827">
+  <title>Canlı Futbol Mərkəzi — BOLQOL</title>
+  <link rel="stylesheet" href="/live-center.css?v=1">
+</head>
+<body>
+  <header class="lc-header">
+    <a class="lc-brand" href="/">BOLQOL <span>CANLI</span></a>
+    <nav><a href="/">Ana səhifə</a><a class="active" href="/live.html">Canlı mərkəz</a></nav>
+    <div class="lc-updated"><i></i><span id="update-label">Məlumat yüklənir</span></div>
+  </header>
+  <main class="lc-shell">
+    <section class="lc-intro">
+      <div><p class="eyebrow">BOLQOL • LIVE CENTER</p><h1>Canlı futbol mərkəzi</h1><p class="intro-copy">Oyunların hesabı, dəqiqəsi və meydandakı hadisələr bir səhifədə.</p></div>
+      <div class="live-counter"><b id="live-count">0</b><span>CANLI OYUN</span></div>
+    </section>
+    <section class="lc-toolbar">
+      <div class="tabs" role="tablist">
+        <button class="tab active" data-filter="live">● Canlı <b id="tab-live-count">0</b></button>
+        <button class="tab" data-filter="all">Bütün oyunlar</button>
+        <button class="tab" data-filter="finished">Bitmiş</button>
+        <button class="tab" data-filter="scheduled">Gözlənilən</button>
+      </div>
+      <div class="lc-tools">
+        <input id="match-search" type="search" placeholder="Komanda və ya liqa axtar..." aria-label="Oyun axtar">
+        <button id="refresh-now" class="refresh-button" type="button">↻ Yenilə</button>
+      </div>
+    </section>
+    <section class="date-strip">
+      <button id="prev-day" type="button">‹ Əvvəlki gün</button>
+      <strong id="selected-date"></strong>
+      <button id="next-day" type="button">Növbəti gün ›</button>
+    </section>
+    <section id="live-summary" class="live-summary"></section>
+    <section id="matches-list" class="matches-list"><div class="state-card">Oyunlar yüklənir…</div></section>
+    <footer class="lc-footer">Məlumat mənbələri: Sportmonks, SportAPI və Football-Data.org. Yenilənmə intervalı: 30 saniyə. Hadisələrin mövcudluğu provayderin əhatəsindən asılıdır.</footer>
+  </main>
+  <script src="/live-center.js?v=1"></script>
+</body>
+</html>
