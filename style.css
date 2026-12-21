@@ -1907,3 +1907,79 @@ footer {
 .key-match-card.tone-7{background:#f6dced;border-color:#e2b4d1}
 .key-match-card .key-match-open{background:rgba(255,255,255,.62);border-color:rgba(45,60,85,.22)}
 .key-match-card .key-prediction-stats>div{background:rgba(255,255,255,.58)}
+
+
+/* GÜNÜN ƏSAS OYUNLARI — qara və tünd göy premium dizayn */
+.key-matches-section{
+  background:#05070c;
+  border:1px solid #151d2b;
+  border-radius:18px;
+  padding:20px 22px 22px;
+  box-shadow:0 10px 28px rgba(0,0,0,.18);
+}
+.key-matches-heading h2,
+.key-matches-heading p{color:#f5c451}
+.key-matches-date{
+  background:#101827;
+  border-color:#5b4820;
+  color:#f5c451;
+}
+.key-match-card,
+.key-match-card.tone-0,.key-match-card.tone-1,.key-match-card.tone-2,
+.key-match-card.tone-3,.key-match-card.tone-4,.key-match-card.tone-5,
+.key-match-card.tone-6,.key-match-card.tone-7{
+  background:linear-gradient(145deg,#101d32 0%,#080d17 58%,#05080e 100%);
+  border:1px solid #263b59;
+  color:#fff;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.035),0 5px 15px rgba(0,0,0,.28);
+}
+.key-match-card.is-live{
+  border-color:#a52b39;
+  box-shadow:0 0 0 1px rgba(213,48,63,.12),0 5px 16px rgba(0,0,0,.3);
+}
+.key-match-card-head{color:#f5c451}
+.key-match-league,
+.key-match-analysis-title{color:#f5c451}
+.key-match-time{
+  background:#17243a;
+  border:1px solid #344a68;
+  color:#fff;
+}
+.key-match-card.is-live .key-match-time{
+  background:#4a101b;
+  border-color:#9d2939;
+  color:#fff;
+}
+.key-match-teams{
+  border-top-color:#28384e;
+  border-bottom-color:#28384e;
+}
+.key-match-team b{color:#fff}
+.key-match-score{color:#f5c451}
+.key-prediction-stats>div{
+  background:#111d2d;
+  border:1px solid #263b59;
+}
+.key-prediction-stats small{color:#c0cada}
+.key-prediction-stats b{color:#fff}
+.key-prediction-explanation{color:#d0d7e2}
+.key-prediction-unavailable{
+  background:#111d2d;
+  border:1px solid #263b59;
+  color:#d0d7e2;
+}
+.key-match-open,
+.key-match-card .key-match-open{
+  background:#18263a;
+  border:1px solid #8a6a27;
+  color:#f5c451;
+}
+.key-match-open:hover{background:#243650}
+.key-matches-empty{
+  background:#0d1522;
+  border-color:#34445b;
+  color:#d0d7e2;
+}
+@media(max-width:650px){
+  .key-matches-section{padding:15px 13px 17px;border-radius:14px}
+}
