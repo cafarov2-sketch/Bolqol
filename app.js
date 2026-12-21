@@ -289,7 +289,6 @@ function renderKeyMatches(matches) {
     const live = isLive(match);
     const finished = isFinished(match);
     const canPredict = !finished &&
-      match.provider !== 'SportAPI' &&
       match.provider !== 'Football-Data.org' && home.id && away.id && fixtureId;
     const league = [match.league?.country, match.league?.name].filter(Boolean).join(' · ');
     const score = match.goals || {};
@@ -1401,12 +1400,99 @@ function renderHomePrediction(data) {
   `;
 }
 
+function normalizeSportApiTeam(data, teamId) {
+  const rawMatches = Array.isArray(data?.matches) ? data.matches : [];
+  const matches = rawMatches
+    .filter(item => {
+      const status = String(item.status || '').toUpperCase();
+      const homeGoals = Number(item.home_score);
+      const awayGoals = Number(item.away_score);
+      return ['FT', 'AET', 'PENS', 'FINISHED', 'FULL TIME'].includes(status) &&
+        Number.isFinite(homeGoals) && Number.isFinite(awayGoals);
+    })
+    .map(item => {
+      const isHome = Number(item.home_id) === Number(teamId);
+      const scored = isHome ? Number(item.home_score) : Number(item.away_score);
+      const conceded = isHome ? Number(item.away_score) : Number(item.home_score);
+      return {
+        date: item.date || item.datetime || '',
+        opponent: isHome ? item.away_team : item.home_team,
+        score: `${scored}-${conceded}`,
+        result: scored > conceded ? 'W' : scored < conceded ? 'L' : 'D',
+        side: isHome ? 'home' : 'away',
+        league: item.league_name || ''
+      };
+    })
+    .sort((a, b) => new Date(b.date) - new Date(a.date));
+
+  const summarize = list => {
+    const played = list.length;
+    const wins = list.filter(item => item.result === 'W').length;
+    const goals = list.reduce((sum, item) => {
+      const [scored, conceded] = item.score.split('-').map(Number);
+      sum.scored += scored || 0;
+      sum.conceded += conceded || 0;
+      return sum;
+    }, { scored: 0, conceded: 0 });
+    return {
+      played,
+      wins,
+      averageScored: played ? goals.scored / played : 0,
+      averageConceded: played ? goals.conceded / played : 0
+    };
+  };
+
+  return {
+    team: data?.team?.name || 'Komanda',
+    matches,
+    home: summarize(matches.filter(item => item.side === 'home')),
+    away: summarize(matches.filter(item => item.side === 'away'))
+  };
+}
+
+async function buildSportApiFixtureAnalysis(match) {
+  const home = match.teams?.home || {};
+  const away = match.teams?.away || {};
+  if (!home.id || !away.id) return null;
+
+  const [homeResponse, awayResponse] = await Promise.all([
+    fetch(`/api/sportapi/team/${home.id}`),
+    fetch(`/api/sportapi/team/${away.id}`)
+  ]);
+
+  const [homeData, awayData] = await Promise.all([
+    homeResponse.ok ? homeResponse.json() : null,
+    awayResponse.ok ? awayResponse.json() : null
+  ]);
+
+  const homeStats = normalizeSportApiTeam(homeData, home.id);
+  const awayStats = normalizeSportApiTeam(awayData, away.id);
+
+  if (!homeStats.matches.length && !awayStats.matches.length) return null;
+
+  const explanation = buildHomeExplanation(
+    null,
+    home,
+    away,
+    homeStats,
+    awayStats,
+    homeStats.home,
+    awayStats.away,
+    []
+  );
+
+  return explanation ? { prediction: null, explanation } : null;
+}
+
 async function buildFixturePrediction(match) {
   const home = match.teams?.home || {};
   const away = match.teams?.away || {};
   const fixture = match.fixture || {};
 
   if (!home.id || !away.id || !fixture.id) return null;
+  if (match.provider === 'SportAPI') {
+    return buildSportApiFixtureAnalysis(match);
+  }
 
   const urls = [
     `/api/team-form/${home.id}`,
@@ -1473,7 +1559,6 @@ async function loadHomePredictions(matches) {
   const upcoming = matches.filter(match =>
     !isFinished(match) &&
     (isLive(match) || new Date(match.fixture?.date).getTime() > Date.now()) &&
-    match.provider !== 'SportAPI' &&
     match.provider !== 'Football-Data.org' &&
     match.teams?.home?.id && match.teams?.away?.id && match.fixture?.id
   );
