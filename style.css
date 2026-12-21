@@ -1983,3 +1983,97 @@ footer {
 @media(max-width:650px){
   .key-matches-section{padding:15px 13px 17px;border-radius:14px}
 }
+
+
+/* BOLQOL — vahid premium boz, tünd göy və qızılı rəng palitrası */
+:root{
+  color-scheme:dark;
+  --bg:#202a35;
+  --panel:#2b3948;
+  --line:#46576a;
+  --text:#f3f6fa;
+  --muted:#c0cad5;
+  --blue:#e6b94f;
+  --blue-dark:#c99b32;
+  --dark:#172330;
+}
+body{background:#202a35;color:#f3f6fa}
+.site-header,header{background:rgba(29,40,52,.97);border-bottom:1px solid #46576a}
+.brand{color:#fff}
+.brand span,.main-nav a:hover,nav a:hover,.footer-links a:hover{color:#f5c451}
+.main-nav a,nav a{color:#d5dde6}
+.header-action,.cta,button{background:#bd9135;color:#172330}
+.header-action:hover,.cta:hover,button:hover{background:#e0b64e;color:#172330}
+button:focus-visible,a:focus-visible{outline-color:#f5c451}
+.hero{background:radial-gradient(ellipse at 80% 30%,rgba(245,196,81,.13),transparent 50%)}
+.hero h1,.section h2,.sidebar-info h3{color:#f4f6f8}
+.hero em,.eyebrow{color:#f5c451}
+.hero p,.section-description,.about p{color:#c4ced9}
+.hero-decoration{background:rgba(245,196,81,.07);border-color:rgba(245,196,81,.2)}
+.hero-caption{color:#f5c451}
+.hero-secondary{background:#2b3948;border-color:#536579;color:#f3f6fa}
+.section,main>.section,.history-section{border-color:#46576a}
+.datebar button{background:#354658;color:#e0e7ef;border:1px solid #526477}
+.datebar button.active{background:#bd9135;color:#172330;border-color:#bd9135}
+.datebar span{color:#c0cad5}
+.league-group,.match,.match-card,.empty,.league-list,.sidebar-info{
+  background:#2b3948;border-color:#46576a;color:#f3f6fa;
+  box-shadow:0 3px 12px rgba(0,0,0,.13)
+}
+.league-title{background:#354658;color:#f5c451}
+.league-toggle:hover{background:#40546a}
+.league-count,.match-status,.match-league,.meta,.notice{color:#c0cad5}
+.match{border-bottom-color:#46576a}
+.match-score,.score{color:#fff}
+.match-live>.score{color:#ff6875}
+.live-section{background:#342d35;border-color:#85414a}
+.live-section .league-title{background:#492e37;color:#ff8b96}
+.ad-placeholder,.sidebar-ad{background:#2a3745;border-color:#637286;color:#c0cad5}
+.ad-placeholder strong,.sidebar-ad-content strong{color:#f0c45c}
+.ad-placeholder small,.sidebar-ad-content p{color:#c0cad5}
+.ad-label{color:#b7c2cf}
+.sidebar-info p{color:#c0cad5}
+.sidebar-info a{color:#f5c451}
+.league-list{color:#d7e0e9}
+.site-footer,footer{background:#172330;border-color:#46576a;color:#b9c4d0}
+.footer-links a{color:#d0d9e2}
+.footer-bottom{border-color:#46576a}
+.team-form-card{background:#2b3948;border-color:#46576a}
+.team-form-heading{color:#f3f6fa}
+.team-form-caption,.team-form-opponent,.team-form-empty{color:#c0cad5}
+.team-form-row{border-color:#46576a}
+.team-form-index{color:#c0cad5}
+.team-form-score{color:#fff}
+.team-form-stat.win,.team-form-result.win{background:#174b3a;color:#9be4bd}
+.team-form-stat.draw,.team-form-result.draw{background:#59451d;color:#ffdc86}
+.team-form-stat.loss,.team-form-result.loss{background:#572c35;color:#ffabb4}
+.team-form-result.unknown,.team-form-index{background:#354658;color:#cbd5e1}
+.sportapi-stat-row{border-color:#46576a}
+.live-match-wrap{border-color:#46576a}
+.live-progress-label,.live-progress-empty,.live-progress-loading,.live-event-side{color:#c0cad5}
+.live-progress-track{background:#46576a}
+.live-event{background:#354658;border-color:#526477;color:#e4ebf2}
+.live-event.goal{background:#174b3a;border-color:#26734f;color:#a7edc5}
+.live-event.red{background:#572c35;border-color:#8e3e4b;color:#ffb1ba}
+.live-event.yellow{background:#59451d;border-color:#8e702f;color:#ffe09a}
+.live-events-box{background:#302f38;border-color:#72515a}
+.live-events-heading{color:#f3f6fa}
+.live-event-filters button{background:#354658;border-color:#526477;color:#dce4ed}
+.live-event-filters button.active{background:#b72f40;border-color:#b72f40;color:#fff}
+.live-latest-event{background:#354658;border-color:#526477}
+.live-latest-info b,.live-latest-score{color:#f3f6fa}
+.live-latest-info span{color:#c0cad5}
+.key-matches-section{background:#858b94;border-color:#68717c}
+.key-matches-heading h2{color:#fff}
+.key-matches-heading p{color:#f1f3f5}
+.key-matches-date{background:#293746;border-color:#d1a744;color:#f5c451}
+.key-match-card,.key-match-card.tone-0,.key-match-card.tone-1,.key-match-card.tone-2,
+.key-match-card.tone-3,.key-match-card.tone-4,.key-match-card.tone-5,
+.key-match-card.tone-6,.key-match-card.tone-7{
+  background:linear-gradient(145deg,#34465c 0%,#293849 58%,#202c3a 100%);
+  border-color:#52677f;color:#fff
+}
+@media(max-width:650px){
+  .site-header,header{background:rgba(29,40,52,.98)}
+  .sidebar-info{background:#2b3948}
+}
