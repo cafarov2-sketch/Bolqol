@@ -18,7 +18,7 @@
   function statCard(title, value, subtitle) {
     return `
       <div style="
-        background:#172333fff;
+        background:#ffffff;
         border:1px solid #e3eaf2;
         border-radius:12px;
         padding:18px;
@@ -108,17 +108,17 @@
           <div style="display:flex;gap:7px">
             <button type="button" data-period="7"
               style="padding:8px 13px;border-radius:7px;border:1px solid #d8e1ec;
-              background:${analyticsPeriod === 7 ? '#1769e0' : '#172333fff'};
-              color:#172333">7 gün</button>
+              background:${analyticsPeriod === 7 ? '#1769e0' : '#ffffff'};
+              color:${analyticsPeriod === 7 ? '#ffffff' : '#172333'}">7 gün</button>
             <button type="button" data-period="30"
               style="padding:8px 13px;border-radius:7px;border:1px solid #d8e1ec;
-              background:${analyticsPeriod === 30 ? '#1769e0' : '#172333fff'};
-              color:#172333">30 gün</button>
+              background:${analyticsPeriod === 30 ? '#1769e0' : '#ffffff'};
+              color:${analyticsPeriod === 30 ? '#ffffff' : '#172333'}">30 gün</button>
           </div>
         </div>
 
         <div style="
-          background:#172333fff;
+          background:#ffffff;
           border:1px solid #e3eaf2;
           border-radius:12px;
           padding:15px;
@@ -134,7 +134,7 @@
 
         <div style="
           margin-top:14px;
-          background:#172333fff;
+          background:#ffffff;
           border:1px solid #e3eaf2;
           border-radius:12px;
           padding:15px;
@@ -221,7 +221,7 @@
 
         return `
           <div style="
-            background:#172333fff;
+            background:#ffffff;
             border:1px solid #e3eaf2;
             border-radius:12px;
             padding:15px;
