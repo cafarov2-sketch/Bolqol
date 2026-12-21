@@ -395,3 +395,63 @@ img{max-width:100%}
   .team-form-summary .team-form-stat span,.team-form-extra span{font-size:9px}
   .team-form-row{grid-template-columns:18px minmax(0,1fr) 42px minmax(70px,auto);gap:5px}
 }
+
+
+/* Final team-form row layout: prevent opponent, score and result overlap */
+.team-form-list{width:100%;min-width:0;display:flex;flex-direction:column;gap:0}
+.team-form-row{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) auto!important;
+  grid-template-areas:"opponent score" "result score";
+  align-items:center;
+  column-gap:12px;
+  row-gap:4px;
+  width:100%;
+  min-width:0;
+  padding:11px 4px;
+  border-bottom:1px solid #e8edf4;
+  line-height:1.35;
+}
+.team-form-opponent{
+  grid-area:opponent;
+  display:block;
+  min-width:0;
+  max-width:100%;
+  overflow:visible;
+  white-space:normal;
+  overflow-wrap:anywhere;
+  text-overflow:clip;
+  font-size:12px;
+  line-height:1.35;
+}
+.team-form-score{
+  grid-area:score;
+  justify-self:end;
+  align-self:center;
+  min-width:42px;
+  text-align:center;
+  white-space:nowrap;
+  font-size:13px;
+  line-height:1.2;
+  font-variant-numeric:tabular-nums;
+}
+.team-form-result{
+  grid-area:result;
+  justify-self:start;
+  display:inline-block;
+  width:max-content;
+  max-width:100%;
+  padding:2px 7px;
+  border-radius:5px;
+  text-align:left;
+  white-space:normal;
+  overflow-wrap:anywhere;
+  font-size:10px;
+  line-height:1.3;
+}
+@media(max-width:420px){
+  .team-form-row{grid-template-columns:minmax(0,1fr) 48px!important;column-gap:8px;row-gap:4px;padding:10px 2px}
+  .team-form-opponent{font-size:11px}
+  .team-form-score{font-size:12px}
+  .team-form-result{font-size:9px}
+}
