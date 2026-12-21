@@ -146,41 +146,41 @@ function renderMatch(match) {
 const keyMatchesGrid = document.getElementById('key-matches-grid');
 const keyMatchesDate = document.getElementById('key-matches-date');
 
-function getKeyLeaguePriority(match) {
+function getKeyLeagueCountry(match) {
   const league = String(match.league?.name || '').toLocaleLowerCase('en');
   const country = String(match.league?.country || '').toLocaleLowerCase('en');
-  const priorities = [
-    [/premier league/, 100],
-    [/la liga|primera division/, 99],
-    [/serie a/, 98],
-    [/primeira liga|liga portugal|portuguese league/, 97],
-    [/super lig|süper lig|turkish super/, 96],
-    [/bundesliga/, 95],
-    [/ligue 1/, 94]
-  ];
-  const found = priorities.find(([pattern]) => pattern.test(league));
-  if (!found) return -1000;
-  const countryOk =
-    (/england|english/.test(country) && /premier league/.test(league)) ||
-    (/spain|spanish/.test(country) && /la liga|primera division/.test(league)) ||
-    (/italy|italian/.test(country) && /serie a/.test(league)) ||
-    (/portugal|portuguese/.test(country) && /primeira liga|liga portugal|portuguese league/.test(league)) ||
-    (/turkey|türkiye|turkish/.test(country) && /super lig|süper lig|turkish super/.test(league)) ||
-    (/germany|german/.test(country) && /bundesliga/.test(league)) ||
-    (/france|french/.test(country) && /ligue 1/.test(league));
-  return countryOk ? found[1] : -1000;
+  if (/premier league/.test(league) && /england|english|united kingdom|uk/.test(country)) return 'england';
+  if (/la liga|primera division/.test(league) && /spain|spanish/.test(country)) return 'spain';
+  if (/serie a/.test(league) && /italy|italian/.test(country)) return 'italy';
+  if (/primeira liga|liga portugal|portuguese league/.test(league) && /portugal|portuguese/.test(country)) return 'portugal';
+  if (/super lig|süper lig|turkish super/.test(league) && /turkey|türkiye|turkish/.test(country)) return 'turkey';
+  if (/bundesliga/.test(league) && /germany|german/.test(country)) return 'germany';
+  if (/ligue 1/.test(league) && /france|french/.test(country)) return 'france';
+
+  // Bəzi mənbələr ölkə adını boş və ya fərqli formatda qaytarır;
+  // bu halda tanınan liqa adını əsas götür.
+  if (/^premier league$/i.test(league)) return 'england';
+  if (/^la liga$|^primera division$/i.test(league)) return 'spain';
+  if (/^serie a$/i.test(league)) return 'italy';
+  if (/^primeira liga$|^liga portugal$|^portuguese league$/i.test(league)) return 'portugal';
+  if (/^super lig$|^süper lig$|^turkish super league$/i.test(league)) return 'turkey';
+  if (/^bundesliga$/i.test(league)) return 'germany';
+  if (/^ligue 1$/i.test(league)) return 'france';
+  return '';
 }
 
-function getKeyLeagueCountry(match) {
-  const country = String(match.league?.country || '').toLocaleLowerCase('en');
-  if (/england|english/.test(country)) return 'england';
-  if (/spain|spanish/.test(country)) return 'spain';
-  if (/italy|italian/.test(country)) return 'italy';
-  if (/portugal|portuguese/.test(country)) return 'portugal';
-  if (/turkey|türkiye|turkish/.test(country)) return 'turkey';
-  if (/germany|german/.test(country)) return 'germany';
-  if (/france|french/.test(country)) return 'france';
-  return '';
+function getKeyLeaguePriority(match) {
+  const priorities = {
+    england: 100,
+    spain: 99,
+    italy: 98,
+    portugal: 97,
+    turkey: 96,
+    germany: 95,
+    france: 94
+  };
+  const country = getKeyLeagueCountry(match);
+  return country ? priorities[country] : -1000;
 }
 
 function renderKeyMatchPrediction(data, match = {}) {
