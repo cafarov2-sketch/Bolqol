@@ -2055,3 +2055,18 @@ body{background:#fff!important}
   color:#536174!important;
 }
 .site-footer,footer{background:#fff!important}
+
+
+/* Günün əsas oyunları — liqa adları üçün qara etiket */
+.key-match-card .key-match-league{
+  display:inline-block;
+  width:fit-content;
+  max-width:100%;
+  padding:5px 8px;
+  border-radius:5px;
+  background:#17191d!important;
+  color:#ffd34e!important;
+  font-size:10px;
+  font-weight:850;
+  line-height:1.25;
+}
