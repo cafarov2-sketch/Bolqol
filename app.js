@@ -1416,14 +1416,17 @@ async function buildFixturePrediction(match) {
     `/api/h2h/${home.id}/${away.id}`
   ];
 
-  const responses = await Promise.all(
-    urls.map(url => fetch(url))
-  );
-
+  // Statistik endpointlərdən biri xəta versə də, qalan məlumatlarla təhlili qur.
   const data = await Promise.all(
-    responses.map(async response => {
-      if (!response.ok) return null;
-      return response.json();
+    urls.map(async url => {
+      try {
+        const response = await fetch(url);
+        if (!response.ok) return null;
+        return await response.json();
+      } catch (error) {
+        console.warn('BOLQOL statistik endpoint xətası:', url, error);
+        return null;
+      }
     })
   );
 
@@ -1433,14 +1436,15 @@ async function buildFixturePrediction(match) {
   const awaySplits = data[3];
   const h2hData = data[4];
 
-  if (!homeForm || !awayForm) return null;
+  const safeHomeForm = homeForm || { matches: [] };
+  const safeAwayForm = awayForm || { matches: [] };
 
   const homeSplit = homeSplits?.home || null;
   const awaySplit = awaySplits?.away || null;
 
   const prediction = calculatePrediction(
-    homeForm.matches || [],
-    awayForm.matches || [],
+    safeHomeForm.matches || [],
+    safeAwayForm.matches || [],
     homeSplit,
     awaySplit,
     h2hData?.matches || [],
@@ -1454,8 +1458,8 @@ async function buildFixturePrediction(match) {
     prediction,
     home,
     away,
-    homeForm,
-    awayForm,
+    safeHomeForm,
+    safeAwayForm,
     homeSplit,
     awaySplit,
     h2hData?.matches || []
