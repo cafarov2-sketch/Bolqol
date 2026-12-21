@@ -2,8 +2,9 @@
 const root=document.getElementById('forecast-root'),matchId=new URLSearchParams(location.search).get('match');
 const countries=['england','spain','italy','portugal','turkey','germany','france'];
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const dateISO=d=>{const p=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Baku',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(d).map(x=>[x.type,x.value]));return p.year+'-'+p.month+'-'+p.day;};
-const dateText=v=>v?new Date(v).toLocaleString('az-AZ',{day:'2-digit',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Baku',hourCycle:'h23'}):'Tarix məlum deyil';
+const parseFixtureDate=v=>{if(!v)return null;const s=String(v).trim();const normalized=/^\\d{4}-\\d{2}-\\d{2}[ T]\\d{2}:\\d{2}(:\\d{2})?$/.test(s)?s.replace(' ','T')+'Z':s;const d=new Date(normalized);return Number.isNaN(d.getTime())?null:d;};
+const dateISO=d=>{const date=d instanceof Date?d:parseFixtureDate(d);if(!date)return '';const p=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Baku',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(date).map(x=>[x.type,x.value]));return p.year+'-'+p.month+'-'+p.day;};
+const dateText=v=>{const d=parseFixtureDate(v);return d?d.toLocaleString('az-AZ',{day:'2-digit',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Baku',hourCycle:'h23'}):'Tarix məlum deyil';};
 async function get(url){const r=await fetch(url,{cache:'no-store'});if(!r.ok)throw Error('Statistik məlumatı əldə etmək mümkün olmadı.');return r.json();}
 function form(data){const ms=data?.matches||[];if(!ms.length)return null;let gf=0,ga=0,pts=0,w=0,d=0,l=0;ms.forEach(m=>{const sc=String(m.score||'').match(/(\d+)\s*[-:]\s*(\d+)/);if(sc){gf+=+sc[1];ga+=+sc[2];}if(m.result==='W'){pts+=3;w++;}else if(m.result==='D'){pts++;d++;}else if(m.result==='L')l++;});return {matches:ms,count:ms.length,scored:gf/ms.length,conceded:ga/ms.length,points:pts,w,d,l};}
 const avg=(arr,fn)=>arr.length?arr.reduce((s,x)=>s+fn(x),0)/arr.length:null;
