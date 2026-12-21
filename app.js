@@ -219,51 +219,68 @@ function renderMatches(matches) {
 
 function translateStat(name) {
   const map = {
-    'Ball Possession': 'Topa sahib olma',
-    'Possession': 'Topa sahib olma',
-    'Total Shots': 'Ümumi zərbələr',
-    'Shots Total': 'Ümumi zərbələr',
-    'Shots on Target': 'Qapıya dəqiq zərbələr',
-    'Shots on Goal': 'Qapıya dəqiq zərbələr',
-    'Shots Off Goal': 'Qapıdan kənar zərbələr',
-    'Corner Kicks': 'Künc zərbələri',
-    'Corners': 'Künc zərbələri',
-    'Yellow Cards': 'Sarı vərəqələr',
-    'Red Cards': 'Qırmızı vərəqələr',
-    'Fouls': 'Faullar',
-    'Offsides': 'Ofsaydlar',
-    'Goalkeeper Saves': 'Qapıçının seyvləri',
-    'Total Passes': 'Ümumi ötürmələr',
-    'Passes Accurate': 'Dəqiq ötürmələr',
-    'Expected Goals': 'Gözlənilən qollar',
-    'Successful Dribbles Percentage': 'Uğurlu driblinq',
-    'Tackles': 'Top alma',
-    'Blocked Shots': 'Bloklanan zərbələr',
-    'Hit Woodwork': 'Dirəyə dəyən zərbələr'
+    'ball possession': 'Topa sahib olma',
+    'possession': 'Topa sahib olma',
+    'total shots': 'Ümumi zərbələr',
+    'shots total': 'Ümumi zərbələr',
+    'shots on target': 'Qapıya dəqiq zərbələr',
+    'shots on goal': 'Qapıya dəqiq zərbələr',
+    'shots off goal': 'Qapıdan kənar zərbələr',
+    'shots off target': 'Qapıdan kənar zərbələr',
+    'corner kicks': 'Künc zərbələri',
+    'corners': 'Künc zərbələri',
+    'yellow cards': 'Sarı vərəqələr',
+    'red cards': 'Qırmızı vərəqələr',
+    'fouls': 'Faullar',
+    'offsides': 'Ofsaydlar',
+    'goalkeeper saves': 'Qapıçının seyvləri',
+    'total passes': 'Ümumi ötürmələr',
+    'passes accurate': 'Dəqiq ötürmələr',
+    'expected goals': 'Gözlənilən qollar',
+    'successful dribbles percentage': 'Uğurlu driblinq',
+    'tackles': 'Top alma',
+    'blocked shots': 'Bloklanan zərbələr',
+    'hit woodwork': 'Dirəyə dəyən zərbələr'
   };
 
-  return map[name] || name;
+  return map[String(name || '').trim().toLocaleLowerCase('en')] || name || 'Digər';
 }
 
 function statBar(name, home, away) {
-  const h = Number(String(home ?? 0).replace('%', '').replace(',', '.')) || 0;
-  const a = Number(String(away ?? 0).replace('%', '').replace(',', '.')) || 0;
-  const total = h + a;
-  const hp = total ? h / total * 100 : 50;
-  const ap = 100 - hp;
-  const suffix = /possession|percentage|accuracy/i.test(name) ? '%' : '';
+  const isPercent = /possession|percentage|accuracy/i.test(name);
+  const formatValue = value => {
+    if (value === null || value === undefined || String(value).trim() === '') return '';
+    const text = String(value).trim();
+    return isPercent && !/%$/.test(text) ? text + '%' : text;
+  };
+  const homeValue = formatValue(home);
+  const awayValue = formatValue(away);
+  if (!homeValue && !awayValue) return '';
+
+  const toNumber = value => {
+    if (value === null || value === undefined || String(value).trim() === '') return null;
+    const number = Number(String(value).replace('%', '').replace(',', '.'));
+    return Number.isFinite(number) ? number : null;
+  };
+  const h = toNumber(home);
+  const a = toNumber(away);
+  const hasBar = h !== null && a !== null && h + a > 0;
+  const hp = hasBar ? h / (h + a) * 100 : 0;
+  const ap = hasBar ? 100 - hp : 0;
 
   return `
     <div style="padding:12px 0;border-bottom:1px solid #e3e8ef">
       <div style="display:flex;justify-content:space-between;gap:8px;font-size:13px">
-        <strong>${esc(home)}${suffix}</strong>
+        <strong>${esc(homeValue)}</strong>
         <span style="text-align:center">${esc(translateStat(name))}</span>
-        <strong>${esc(away)}${suffix}</strong>
+        <strong>${esc(awayValue)}</strong>
       </div>
-      <div style="display:flex;gap:4px;margin-top:8px;height:6px">
-        <div style="width:${hp}%;background:#1769e0;border-radius:5px"></div>
-        <div style="width:${ap}%;background:#e53945;border-radius:5px"></div>
-      </div>
+      ${hasBar ? `
+        <div style="display:flex;gap:4px;margin-top:8px;height:6px">
+          <div style="width:${hp}%;background:#1769e0;border-radius:5px"></div>
+          <div style="width:${ap}%;background:#e53945;border-radius:5px"></div>
+        </div>
+      ` : ''}
     </div>
   `;
 }
@@ -274,13 +291,12 @@ function renderStatistics(stats) {
   }
 
   const groups = {};
-
   stats.forEach(item => {
-    const name = item.name || 'Digər';
-    if (!groups[name]) groups[name] = { home: '-', away: '-' };
-
-    if (item.location === 'home') groups[name].home = item.value ?? '-';
-    if (item.location === 'away') groups[name].away = item.value ?? '-';
+    const name = String(item.name || 'Digər').trim();
+    const key = name.toLocaleLowerCase('en');
+    if (!groups[key]) groups[key] = { name, home: null, away: null };
+    if (item.location === 'home' && item.value != null) groups[key].home = item.value;
+    if (item.location === 'away' && item.value != null) groups[key].away = item.value;
   });
 
   const preferred = [
@@ -291,29 +307,28 @@ function renderStatistics(stats) {
     'Yellow Cards',
     'Red Cards'
   ];
-
   let html = '';
 
-  preferred.forEach(name => {
-    if (groups[name]) {
-      html += statBar(name, groups[name].home, groups[name].away);
-      delete groups[name];
+  preferred.forEach(preferredName => {
+    const key = preferredName.toLocaleLowerCase('en');
+    if (groups[key]) {
+      html += statBar(groups[key].name, groups[key].home, groups[key].away);
+      delete groups[key];
     }
   });
 
-  const remaining = Object.keys(groups).filter(name =>
-    !['Goals', 'Assists'].includes(name)
+  const remaining = Object.keys(groups).filter(key =>
+    !['goals', 'goal', 'assists', 'assist'].includes(key)
   );
 
   if (remaining.length) {
     html += '<h3 style="margin-top:22px">Digər göstəricilər</h3>';
-
-    remaining.forEach(name => {
-      html += statBar(name, groups[name].home, groups[name].away);
+    remaining.forEach(key => {
+      html += statBar(groups[key].name, groups[key].home, groups[key].away);
     });
   }
 
-  return html;
+  return html || '<p class="empty">Statistika hələ mövcud deyil.</p>';
 }
 
 /* MATÇ HADİSƏLƏRİ */
