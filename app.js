@@ -148,6 +148,11 @@ const keyMatchesDate = document.getElementById('key-matches-date');
 
 function getKeyLeaguePriority(match) {
   const league = String(match.league?.name || '').toLocaleLowerCase('en');
+  const country = String(match.league?.country || '').toLocaleLowerCase('en');
+  // Nigeriya liqalarını "Günün əsas oyunları" seçiminə daxil etmə.
+  if (/nigeria|nigerian/.test(country) || /nigerian premier league|nigeria premier league/.test(league)) {
+    return -1000;
+  }
   const priorities = [
     [/champions league|uefa champions/, 110],
     [/europa league|uefa europa/, 104],
