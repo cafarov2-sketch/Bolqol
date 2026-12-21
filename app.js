@@ -173,7 +173,7 @@ function getKeyLeaguePriority(match) {
 }
 
 function renderKeyMatchPrediction(data, match = {}) {
-  if (!data?.prediction) {
+  if (!data?.prediction && !data?.explanation) {
     const status = isLive(match) ? 'CANLI DAVAM EDİR' : isFinished(match) ? 'OYUN BAŞA ÇATIB' : 'BAŞLAMAYIB';
     const goals = match.goals || {};
     const hasScore = goals.home != null || goals.away != null;
@@ -199,6 +199,7 @@ function renderKeyMatchPrediction(data, match = {}) {
   }
 
   const explanation = String(data.explanation || '').trim();
+  const liveScore = isLive(match) ? 'Canlı hesab: ' + (match.goals?.home ?? 0) + ' : ' + (match.goals?.away ?? 0) + '. Oyun davam edir və yekun qiymətləndirmə dəyişə bilər.' : '';
   return `
     <div class="bolqol-analysis bolqol-written-analysis">
       <div class="bolqol-analysis-top">
@@ -207,7 +208,7 @@ function renderKeyMatchPrediction(data, match = {}) {
           <strong class="bolqol-analysis-choice">OYUN HAQQINDA</strong>
         </div>
       </div>
-      <div class="key-prediction-explanation bolqol-match-story">${esc(explanation || 'Bu oyun üçün təhlil mətni hazırlana bilmədi.')}</div>
+      <div class="key-prediction-explanation bolqol-match-story">${esc([explanation, liveScore].filter(Boolean).join(' '))}</div>
       <div class="bolqol-analysis-footnote">Təhlil komandaların son oyunları, ev-səfər göstəriciləri və qarşılıqlı görüşləri əsasında hazırlanır.</div>
     </div>
   `;
@@ -287,7 +288,7 @@ function renderKeyMatches(matches) {
     const fixtureId = match.fixture?.id;
     const live = isLive(match);
     const finished = isFinished(match);
-    const canPredict = !live && !finished &&
+    const canPredict = !finished &&
       match.provider !== 'SportAPI' &&
       match.provider !== 'Football-Data.org' && home.id && away.id && fixtureId;
     const league = [match.league?.country, match.league?.name].filter(Boolean).join(' · ');
@@ -1303,15 +1304,19 @@ function buildHomeExplanation(prediction, home, away, homeForm, awayForm, homeSp
     explanations.push(`Komandaların qarşılıqlı oyun statistikası da modelə daxil edilib: ${h2hMatches.length} əvvəlki görüş nəzərə alınıb.`);
   }
 
-  const outcomes = [
-    { label: '1', name: home.name, value: Number(prediction.home) || 0 },
-    { label: 'X', name: 'heç-heçə', value: Number(prediction.draw) || 0 },
-    { label: '2', name: away.name, value: Number(prediction.away) || 0 }
-  ].sort((a, b) => b.value - a.value);
+  if (prediction) {
+    const outcomes = [
+      { label: '1', name: home.name, value: Number(prediction.home) || 0 },
+      { label: 'X', name: 'heç-heçə', value: Number(prediction.draw) || 0 },
+      { label: '2', name: away.name, value: Number(prediction.away) || 0 }
+    ].sort((a, b) => b.value - a.value);
 
-  explanations.push(
-    `Yekun model hesablamasında əsas seçim ${outcomes[0].label} — ${outcomes[0].name} nəticəsidir (${outcomes[0].value}% ehtimal). Ən real hesab ${prediction.bestScore}, gözlənilən qol göstəricisi ${prediction.homeGoals} : ${prediction.awayGoals}-dir. 2.5 üst ehtimalı ${prediction.over25}%, alt ehtimalı ${prediction.under25}%, hər iki komandanın qol vurma ehtimalı isə ${prediction.bttsYes}% təşkil edir.`
-  );
+    explanations.push(
+      `Yekun model hesablamasında əsas seçim ${outcomes[0].label} — ${outcomes[0].name} nəticəsidir (${outcomes[0].value}% ehtimal). Ən real hesab ${prediction.bestScore}, gözlənilən qol göstəricisi ${prediction.homeGoals} : ${prediction.awayGoals}-dir. 2.5 üst ehtimalı ${prediction.over25}%, alt ehtimalı ${prediction.under25}%, hər iki komandanın qol vurma ehtimalı isə ${prediction.bttsYes}% təşkil edir.`
+    );
+  } else {
+    explanations.push('Mövcud komanda statistikaları müqayisə edildi, lakin dəqiq ehtimal hesablaması üçün məlumat tam deyil. Buna görə faizli proqnoz göstərilmir.');
+  }
 
   return explanations.join(' ');
 }
@@ -1443,30 +1448,30 @@ async function buildFixturePrediction(match) {
     away.id
   );
 
-  if (!prediction) return null;
+  if (prediction) savePrediction(prediction, home, away, fixture);
 
-  savePrediction(prediction, home, away, fixture);
-
-  return {
+  const explanation = buildHomeExplanation(
     prediction,
-    explanation: buildHomeExplanation(
-      prediction,
-      home,
-      away,
-      homeForm,
-      awayForm,
-      homeSplit,
-      awaySplit,
-      h2hData?.matches || []
-    )
-  };
+    home,
+    away,
+    homeForm,
+    awayForm,
+    homeSplit,
+    awaySplit,
+    h2hData?.matches || []
+  );
+
+  if (!explanation) return null;
+  return { prediction, explanation };
 }
 
 async function loadHomePredictions(matches) {
   const upcoming = matches.filter(match =>
-    !isLive(match) &&
     !isFinished(match) &&
-    new Date(match.fixture?.date).getTime() > Date.now()
+    (isLive(match) || new Date(match.fixture?.date).getTime() > Date.now()) &&
+    match.provider !== 'SportAPI' &&
+    match.provider !== 'Football-Data.org' &&
+    match.teams?.home?.id && match.teams?.away?.id && match.fixture?.id
   );
 
   // Eyni oyunun əsas siyahıdakı və seçilmiş oyunlar bölməsindəki kartlarını birlikdə yenilə.
