@@ -35,13 +35,13 @@ function esc(value) {
   })[c]);
 }
 
-function teamHTML(team) {
+function teamHTML(team, side = '') {
   team = team || {};
   const name = team.name || 'Naməlum';
   const logo = team.logo || '';
 
   return `
-    <div class="team">
+    <div class="team ${side ? side + '-team' : ''}">
       ${logo
         ? `<img class="team-logo" src="${esc(logo)}" alt="" onerror="this.style.display='none'">`
         : ''}
@@ -126,9 +126,9 @@ function renderMatch(match) {
   return `
     <div class="match ${live ? 'match-live' : ''}" data-match-id="${esc(id)}" style="cursor:pointer">
       <div class="match-time">${getMatchTime(match)}</div>
-      ${teamHTML(home)}
+      ${teamHTML(home, 'home')}
       <div class="score">${goals.home ?? '-'} : ${goals.away ?? '-'}</div>
-      ${teamHTML(away)}
+      ${teamHTML(away, 'away')}
       ${showPrediction ? `
         <div id="home-prediction-${esc(id)}" style="grid-column:1/-1;margin-top:8px;padding:11px 13px;border:1px solid #dce4ee;border-radius:9px;background:#f8fafc;cursor:pointer">
           <div style="font-weight:700;margin-bottom:6px">🧠 BOLQOL — İzahlı proqnoz</div>
