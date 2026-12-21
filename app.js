@@ -1471,6 +1471,61 @@ function renderDetails(data) {
   loadTeamForm(home, away, data.fixture);
 }
 
+async function loadSportApiTeamAnalysis(home, away) {
+  const box = document.getElementById('sportapi-team-analysis');
+  if (!box) return;
+
+  const buildCard = (data, team) => {
+    const teamId = String(team.id);
+    const finished = (data?.matches || []).filter(m =>
+      ['FT', 'AET', 'PEN', 'PENS'].includes(String(m.status || '').toUpperCase()) &&
+      m.home_score != null && m.away_score != null &&
+      (String(m.home_id) === teamId || String(m.away_id) === teamId)
+    ).sort((a, b) => String(b.date || '').localeCompare(String(a.date || ''))).slice(0, 5);
+
+    if (!finished.length) return '<section class="team-form-card"><h4 class="team-form-heading">' + esc(team.name) + '</h4><p class="team-form-empty">Son oyun məlumatı tapılmadı.</p></section>';
+
+    let wins = 0, draws = 0, losses = 0, scored = 0, conceded = 0;
+    const rows = finished.map(m => {
+      const isHome = String(m.home_id) === teamId;
+      const own = Number(isHome ? m.home_score : m.away_score);
+      const opp = Number(isHome ? m.away_score : m.home_score);
+      scored += own;
+      conceded += opp;
+      const result = own > opp ? 'W' : own < opp ? 'L' : 'D';
+      if (result === 'W') wins++;
+      else if (result === 'L') losses++;
+      else draws++;
+      const opponent = isHome ? m.away_team : m.home_team;
+      const label = result === 'W' ? 'Qələbə' : result === 'D' ? 'Heç-heçə' : 'Məğlubiyyət';
+      const cls = result === 'W' ? 'win' : result === 'D' ? 'draw' : 'loss';
+      return '<div class="team-form-row"><span class="team-form-index">' + formatMatchDate(m.date) + '</span><span class="team-form-opponent">' + esc(opponent || 'Rəqib') + '</span><strong class="team-form-score">' + own + ' : ' + opp + '</strong><span class="team-form-result ' + cls + '">' + label + '</span></div>';
+    }).join('');
+
+    return '<section class="team-form-card">' +
+      '<div class="team-form-header"><h4 class="team-form-heading">' + esc(team.name) + '</h4><span class="team-form-caption">Son ' + finished.length + ' oyun</span></div>' +
+      '<div class="team-form-summary">' +
+      '<div class="team-form-stat win"><strong>' + wins + '</strong><span>Qələbə</span></div>' +
+      '<div class="team-form-stat draw"><strong>' + draws + '</strong><span>Heç-heçə</span></div>' +
+      '<div class="team-form-stat loss"><strong>' + losses + '</strong><span>Məğlubiyyət</span></div></div>' +
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0">' +
+      '<div style="background:#f1f5f9;padding:10px;border-radius:8px"><small>Vurulan qollar</small><strong style="display:block;font-size:19px">' + scored + '</strong></div>' +
+      '<div style="background:#f1f5f9;padding:10px;border-radius:8px"><small>Buraxılan qollar</small><strong style="display:block;font-size:19px">' + conceded + '</strong></div></div>' +
+      '<div class="team-form-list">' + rows + '</div></section>';
+  };
+
+  box.innerHTML = '<p>Komandaların son oyunları yüklənir...</p>';
+  try {
+    const ids = [home.id, away.id];
+    const responses = await Promise.all(ids.map(id => fetch('/api/sportapi/team/' + id)));
+    const data = await Promise.all(responses.map(async r => r.ok ? r.json() : null));
+    box.innerHTML = buildCard(data[0], home) + buildCard(data[1], away);
+  } catch (error) {
+    console.error('SportAPI komanda analizi xətası:', error);
+    box.innerHTML = '<p class="empty">Komandaların son oyun məlumatlarını əldə etmək mümkün olmadı.</p>';
+  }
+}
+
 function renderSportApiDetails(match, statistics) {
   const home = match.teams?.home || {};
   const away = match.teams?.away || {};
@@ -1530,10 +1585,12 @@ function renderSportApiDetails(match, statistics) {
       <p style="font-size:11px;color:#94a3b8;margin-top:12px">Mənbə: SportAPI</p>
     </div>
     <div class="league-group" style="padding:16px;margin-top:14px">
-      <h3>ℹ️ Qeyd</h3>
-      <p>Bu oyun üçün SportAPI mənbəyindən əldə edilən statistik göstəricilər göstərilir. Komandaların forma və qarşılıqlı oyun analizi bu mənbə üçün hələ qoşulmayıb.</p>
+      <h3>📊 Komandaların son 5 oyunu</h3>
+      <div id="sportapi-team-analysis">Yüklənir...</div>
+      <p style="font-size:11px;color:#94a3b8;margin-top:12px">Mənbə: SportAPI</p>
     </div>
   `;
+  loadSportApiTeamAnalysis(home, away);
 }
 
 async function loadMatchDetails(id) {
