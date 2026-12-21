@@ -142,6 +142,145 @@ function renderMatch(match) {
   `;
 }
 
+/* GÜNÜN ƏSAS OYUNLARI — əsas liqalar və mövcud statistik məlumat əsasında */
+const keyMatchesGrid = document.getElementById('key-matches-grid');
+const keyMatchesDate = document.getElementById('key-matches-date');
+
+function getKeyLeaguePriority(match) {
+  const league = String(match.league?.name || '').toLocaleLowerCase('en');
+  const priorities = [
+    [/champions league|uefa champions/, 110],
+    [/europa league|uefa europa/, 104],
+    [/conference league/, 98],
+    [/premier league/, 96],
+    [/la liga|primera division/, 94],
+    [/serie a/, 92],
+    [/bundesliga/, 90],
+    [/ligue 1/, 88],
+    [/primeira liga|portuguese league/, 84],
+    [/eredivisie/, 82],
+    [/super lig|süper lig/, 80],
+    [/saudi.*league|professional league/, 76],
+    [/mls|major league soccer/, 72]
+  ];
+  const found = priorities.find(([pattern]) => pattern.test(league));
+  return found ? found[1] : 20;
+}
+
+function renderKeyMatchPrediction(data) {
+  if (!data?.prediction) {
+    return '<div class="key-prediction-unavailable">Bu oyun üçün kifayət qədər statistik məlumat yoxdur.</div>';
+  }
+
+  const p = data.prediction;
+  const outcomes = [
+    { label: '1', value: p.home },
+    { label: 'X', value: p.draw },
+    { label: '2', value: p.away }
+  ].sort((a, b) => b.value - a.value);
+  const explanation = String(data.explanation || '');
+  return `
+    <div class="key-prediction-stats">
+      <div><small>Əsas seçim</small><b>${outcomes[0].label} · ${outcomes[0].value}%</b></div>
+      <div><small>Ehtimallı hesab</small><b>${esc(p.bestScore)}</b></div>
+      <div><small>ÜST 2.5</small><b>${p.over25}%</b></div>
+    </div>
+    <p class="key-prediction-explanation">${esc(explanation)}</p>
+  `;
+}
+
+function renderPredictionIntoBox(box, data) {
+  if (box.classList.contains('key-match-prediction')) {
+    box.innerHTML = renderKeyMatchPrediction(data);
+  } else {
+    box.innerHTML = `
+      <div style="font-weight:700;margin-bottom:8px">🧠 BOLQOL — İzahlı proqnoz</div>
+      ${renderHomePrediction(data)}
+    `;
+  }
+}
+
+function renderKeyMatches(matches) {
+  if (!keyMatchesGrid) return;
+  if (keyMatchesDate) {
+    keyMatchesDate.textContent = new Date(selectedDate + 'T12:00:00').toLocaleDateString('az-AZ', {
+      day: 'numeric', month: 'long', year: 'numeric'
+    });
+  }
+
+  const candidates = (Array.isArray(matches) ? matches : [])
+    .filter(match => {
+      const status = String(match.fixture?.status?.short || '').toUpperCase();
+      return !['PST', 'POSTPONED', 'CANC', 'CANCELLED', 'ABD', 'AWD', 'WO'].includes(status);
+    })
+    .sort((a, b) => {
+      const score = match => {
+        const status = isLive(match) ? 45 : isFinished(match) ? -12 : 15;
+        return getKeyLeaguePriority(match) + status;
+      };
+      const priorityDiff = score(b) - score(a);
+      if (priorityDiff) return priorityDiff;
+      return new Date(a.fixture?.date || 0) - new Date(b.fixture?.date || 0);
+    })
+    .slice(0, 4);
+
+  if (!candidates.length) {
+    keyMatchesGrid.innerHTML = '<div class="key-matches-empty">Bu tarix üçün əsas oyun seçimi mövcud deyil.</div>';
+    return;
+  }
+
+  keyMatchesGrid.innerHTML = candidates.map(match => {
+    const home = match.teams?.home || {};
+    const away = match.teams?.away || {};
+    const fixtureId = match.fixture?.id;
+    const canPredict = match.provider !== 'SportAPI' &&
+      match.provider !== 'Football-Data.org' && home.id && away.id && fixtureId;
+    const league = [match.league?.country, match.league?.name].filter(Boolean).join(' · ');
+    const live = isLive(match);
+    const finished = isFinished(match);
+    const score = match.goals || {};
+    const stateLabel = live
+      ? (match.fixture?.status?.minute != null ? 'CANLI · ' + match.fixture.status.minute + "'" : 'CANLI')
+      : finished ? 'YEKUN' : getMatchTime(match).replace(/<[^>]*>/g, '');
+    const homeLogo = home.logo ? '<img src="' + esc(home.logo) + '" alt="" loading="lazy" onerror="this.style.display=\'none\'">' : '<span class="key-team-placeholder">⚽</span>';
+    const awayLogo = away.logo ? '<img src="' + esc(away.logo) + '" alt="" loading="lazy" onerror="this.style.display=\'none\'">' : '<span class="key-team-placeholder">⚽</span>';
+    return `
+      <article class="key-match-card ${live ? 'is-live' : ''}" data-key-match-id="${esc(fixtureId)}">
+        <div class="key-match-card-head">
+          <span class="key-match-league">${esc(league || 'Futbol')}</span>
+          <span class="key-match-time">${esc(stateLabel)}</span>
+        </div>
+        <div class="key-match-teams">
+          <div class="key-match-team">${homeLogo}<b>${esc(home.name || 'Ev sahibi')}</b></div>
+          <div class="key-match-score">${live || finished ? esc((score.home ?? '-') + ' : ' + (score.away ?? '-')) : 'VS'}</div>
+          <div class="key-match-team away">${awayLogo}<b>${esc(away.name || 'Qonaq')}</b></div>
+        </div>
+        <div class="key-match-analysis-title">🧠 BOLQOL STATİSTİK TƏHLİLİ</div>
+        ${canPredict
+          ? '<div id="home-prediction-' + esc(fixtureId) + '" class="key-match-prediction">Proqnoz hesablanır…</div>'
+          : '<div class="key-prediction-unavailable">Bu qarşılaşma üçün statistik proqnoz mövcud deyil.</div>'}
+        <button class="key-match-open" type="button" data-open-key-match="${esc(fixtureId)}">Oyunun təhlilinə bax <span>→</span></button>
+      </article>
+    `;
+  }).join('');
+}
+
+if (keyMatchesGrid) {
+  keyMatchesGrid.addEventListener('click', event => {
+    const button = event.target.closest('[data-open-key-match]');
+    if (!button) return;
+    const id = button.dataset.openKeyMatch;
+    const target = [...document.querySelectorAll('.match[data-match-id]')]
+      .find(card => card.dataset.matchId === String(id));
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      target.click();
+    } else {
+      document.getElementById('games')?.scrollIntoView({ behavior: 'smooth' });
+    }
+  });
+}
+
 /* FUTBOL24 TİPLİ CANLI MƏRKƏZİ */
 let liveEventFilter = 'all';
 window.currentLiveMatches = [];
@@ -375,6 +514,7 @@ function renderMatches(matches) {
 
   if (!matches.length) {
     renderLiveGames([]);
+    renderKeyMatches([]);
     matchesBox.innerHTML = '<div class="empty">Bu tarix üçün oyun tapılmadı.</div>';
     return;
   }
@@ -433,6 +573,7 @@ function renderMatches(matches) {
 
   matchesBox.innerHTML = html;
   renderLiveGames(live);
+  renderKeyMatches(matches);
 
   // Ana səhifədəki proqnozları yüklə
   loadHomePredictions(matches);
@@ -1229,12 +1370,7 @@ async function loadHomePredictions(matches) {
       if (!box) return;
 
       if (homePredictionCache.has(id)) {
-        box.innerHTML = `
-          <div style="font-weight:700;margin-bottom:8px">
-            🧠 BOLQOL — İzahlı proqnoz
-          </div>
-          ${renderHomePrediction(homePredictionCache.get(id))}
-        `;
+        renderPredictionIntoBox(box, homePredictionCache.get(id));
         return;
       }
 
@@ -1246,26 +1382,21 @@ async function loadHomePredictions(matches) {
 
         homePredictionCache.set(id, result);
 
-        currentBox.innerHTML = `
-          <div style="font-weight:700;margin-bottom:8px">
-            🧠 BOLQOL — İzahlı proqnoz
-          </div>
-          ${renderHomePrediction(result)}
-        `;
+        renderPredictionIntoBox(currentBox, result);
 
       } catch (error) {
         console.error('Ana səhifə proqnoz xətası:', id, error);
 
         const currentBox = document.getElementById(`home-prediction-${id}`);
         if (currentBox) {
-          currentBox.innerHTML = `
-            <div style="font-weight:700;margin-bottom:8px">
-              🧠 BOLQOL — İzahlı proqnoz
-            </div>
-            <div style="font-size:13px;color:#64748b">
-              Statistik məlumatı əldə etmək mümkün olmadı.
-            </div>
-          `;
+          if (currentBox.classList.contains('key-match-prediction')) {
+            currentBox.innerHTML = '<div class="key-prediction-unavailable">Statistik məlumatı əldə etmək mümkün olmadı.</div>';
+          } else {
+            currentBox.innerHTML = `
+              <div style="font-weight:700;margin-bottom:8px">🧠 BOLQOL — İzahlı proqnoz</div>
+              <div style="font-size:13px;color:#64748b">Statistik məlumatı əldə etmək mümkün olmadı.</div>
+            `;
+          }
         }
       }
     }));
