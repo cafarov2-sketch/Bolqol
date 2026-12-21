@@ -2175,3 +2175,11 @@ body{background:#fff!important}
 .bolqol-unavailable-note>span:last-child{display:flex;flex-direction:column;gap:3px}
 .bolqol-unavailable-note b{font-size:10px;color:#354b64}
 .bolqol-unavailable-note small{font-size:9px;line-height:1.4;color:#718096}
+
+/* Yazili matc tehlilini iki setirle mehdudlasdirma */
+.key-match-card .bolqol-written-analysis .key-prediction-explanation{
+  display:block;
+  -webkit-line-clamp:unset;
+  -webkit-box-orient:initial;
+  overflow:visible;
+}
