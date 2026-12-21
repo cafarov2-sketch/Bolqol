@@ -253,7 +253,7 @@ function renderKeyMatches(matches) {
       });
       return !duplicate;
     })
-    .slice(0, 4);
+    .slice(0, 8);
 
   if (!candidates.length) {
     keyMatchesGrid.innerHTML = '<div class="key-matches-empty">Bu tarix üçün əsas oyun seçimi mövcud deyil.</div>';
