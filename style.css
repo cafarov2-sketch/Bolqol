@@ -2167,3 +2167,11 @@ body{background:#fff!important}
 .bolqol-analysis-extra b{color:#26384e;font-size:12px}
 .bolqol-analysis .key-prediction-explanation{margin-top:9px}
 @media(max-width:650px){.bolqol-analysis{padding:10px}.bolqol-analysis-choice{font-size:21px}.bolqol-analysis-confidence b{font-size:21px}}
+
+
+.bolqol-analysis-unavailable{min-height:95px}
+.bolqol-unavailable-note{display:flex;align-items:flex-start;gap:8px;margin-top:12px;padding:9px;border-radius:9px;background:#f0f4f8}
+.bolqol-unavailable-icon{display:grid;place-items:center;flex:0 0 18px;height:18px;border-radius:50%;background:#dce7f3;color:#345477;font-size:12px;font-weight:900}
+.bolqol-unavailable-note>span:last-child{display:flex;flex-direction:column;gap:3px}
+.bolqol-unavailable-note b{font-size:10px;color:#354b64}
+.bolqol-unavailable-note small{font-size:9px;line-height:1.4;color:#718096}
