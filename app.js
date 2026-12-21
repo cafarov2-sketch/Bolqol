@@ -208,6 +208,15 @@ function renderKeyMatches(matches) {
     });
   }
 
+  const teamKey = value => String(value || '')
+    .normalize('NFD')
+    .replace(/[\\u0300-\\u036f]/g, '')
+    .toLocaleLowerCase('en')
+    .replace(/\\b(fc|afc|cf|sc|club|football club)\\b/g, '')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim()
+    .replace(/\\s+/g, ' ');
+
   const candidates = (Array.isArray(matches) ? matches : [])
     .filter(match => {
       const status = String(match.fixture?.status?.short || '').toUpperCase();
@@ -216,11 +225,28 @@ function renderKeyMatches(matches) {
     .sort((a, b) => {
       const score = match => {
         const status = isLive(match) ? 45 : isFinished(match) ? -12 : 15;
-        return getKeyLeaguePriority(match) + status;
+        const provider = match.provider === 'SportAPI' || match.provider === 'Football-Data.org' ? -5 : 0;
+        return getKeyLeaguePriority(match) + status + provider;
       };
       const priorityDiff = score(b) - score(a);
       if (priorityDiff) return priorityDiff;
       return new Date(a.fixture?.date || 0) - new Date(b.fixture?.date || 0);
+    })
+    // Eyni ev sahibi/qonaq cütlüyü eyni tarixdə müxtəlif API-lərdən gələrsə,
+    // ən yaxşı mənbədən olan bir kart saxlanılır.
+    .filter((match, index, list) => {
+      const home = teamKey(match.teams?.home?.name);
+      const away = teamKey(match.teams?.away?.name);
+      const date = String(match.fixture?.date || '').slice(0, 10);
+      if (!home || !away || !date) return true;
+      const duplicate = list.slice(0, index).some(previous => {
+        const previousDate = String(previous.fixture?.date || '').slice(0, 10);
+        const sameTeams =
+          (teamKey(previous.teams?.home?.name) === home && teamKey(previous.teams?.away?.name) === away) ||
+          (teamKey(previous.teams?.home?.name) === away && teamKey(previous.teams?.away?.name) === home);
+        return sameTeams && previousDate === date;
+      });
+      return !duplicate;
     })
     .slice(0, 4);
 
