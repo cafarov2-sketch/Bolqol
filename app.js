@@ -178,7 +178,6 @@ function renderKeyMatchPrediction(data, match = {}) {
     const goals = match.goals || {};
     const hasScore = goals.home != null || goals.away != null;
     const score = hasScore ? `${goals.home ?? '-'} : ${goals.away ?? '-'}` : 'Gözlənilir';
-    const provider = match.provider || 'Məlumat mənbəyi';
     const detail = isLive(match) || isFinished(match)
       ? 'Matçın cari nəticəsi'
       : 'Statistik proqnoz bu qarşılaşma üçün əlçatan deyil';
@@ -186,7 +185,7 @@ function renderKeyMatchPrediction(data, match = {}) {
       <div class="key-prediction-stats">
         <div><small>Matçın vəziyyəti</small><b>${status}</b></div>
         <div><small>${isLive(match) || isFinished(match) ? 'Cari hesab' : 'Oyun'}</small><b>${score}</b></div>
-        <div><small>Məlumat mənbəyi</small><b>${esc(provider)}</b></div>
+        <div><small>Proqnoz ehtimalı</small><b>Hesablanmayıb</b></div>
       </div>
       <p class="key-prediction-explanation">${detail}. Rəqəmlər yalnız mənbədə mövcud olan məlumatlara əsasən göstərilir.</p>
     `;
@@ -201,9 +200,9 @@ function renderKeyMatchPrediction(data, match = {}) {
   const explanation = String(data.explanation || '');
   return `
     <div class="key-prediction-stats">
-      <div><small>Əsas seçim</small><b>${outcomes[0].label} · ${outcomes[0].value}%</b></div>
+      <div><small>Əsas seçim</small><b>${outcomes[0].label}</b></div>
       <div><small>Ehtimallı hesab</small><b>${esc(p.bestScore)}</b></div>
-      <div><small>ÜST 2.5</small><b>${p.over25}%</b></div>
+      <div><small>Proqnoz ehtimalı</small><b>${outcomes[0].value}%</b></div>
     </div>
     <p class="key-prediction-explanation">${esc(explanation)}</p>
     <button class="key-analysis-toggle" type="button" data-toggle-analysis aria-expanded="false">Ətraflı təhlil <span>＋</span></button>
