@@ -2107,3 +2107,34 @@ body{background:#fff!important}
   border-color:#d9bb91!important;
   color:#604629!important;
 }
+
+
+/* Əsas oyun kartlarında təhlili yığcam göstər, istəyə görə aç */
+.key-match-card .key-prediction-explanation{
+  display:-webkit-box;
+  -webkit-line-clamp:2;
+  -webkit-box-orient:vertical;
+  overflow:hidden;
+  margin:6px 0 0;
+  line-height:1.4;
+}
+.key-match-card.analysis-expanded .key-prediction-explanation{
+  display:block;
+  -webkit-line-clamp:unset;
+  overflow:visible;
+}
+.key-analysis-toggle{
+  align-self:flex-start;
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  margin-top:2px;
+  padding:3px 0;
+  border:0;
+  background:transparent;
+  color:#40536b;
+  font-size:10px;
+  font-weight:800;
+  cursor:pointer;
+}
+.key-analysis-toggle span{font-size:13px;line-height:1}
