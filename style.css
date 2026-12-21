@@ -2070,3 +2070,9 @@ body{background:#fff!important}
   font-weight:850;
   line-height:1.25;
 }
+
+
+/* Liqa adları — qara fonda ağ mətn */
+.key-match-card .key-match-league{
+  color:#fff!important;
+}
