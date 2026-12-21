@@ -2038,3 +2038,20 @@ body{background:#f5f7fb;color:#263445}
 }
 .key-match-card .key-match-team b,
 .key-match-card .key-match-score{color:inherit!important}
+
+
+/* Ağ fon — boz ümumi və əsas oyunlar sahəsi ləğv edildi */
+body{background:#fff!important}
+.key-matches-section{
+  background:#fff!important;
+  border:1px solid #e7ebf0!important;
+  box-shadow:none!important;
+}
+.key-matches-heading h2{color:#263445!important}
+.key-matches-heading p{color:#667487!important}
+.key-matches-date{
+  background:#fff!important;
+  border-color:#e1e6ed!important;
+  color:#536174!important;
+}
+.site-footer,footer{background:#fff!important}
