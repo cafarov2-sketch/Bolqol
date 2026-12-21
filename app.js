@@ -185,7 +185,14 @@ function renderLiveGames(liveMatches) {
           ${esc([group.country, group.name].filter(Boolean).join(' · '))}</span>
         <span>${group.matches.length} oyun</span>
       </div>
-      <div class="live-match-list">${group.matches.map(renderMatch).join('')}</div>
+      <div class="live-match-list">${group.matches.map(match => `
+        <div class="live-match-wrap">
+          ${renderMatch(match)}
+          <div class="live-match-progress" id="live-progress-${esc(match.fixture?.id)}">
+            <div class="live-progress-loading">Canlı hadisələr yoxlanılır…</div>
+          </div>
+        </div>
+      `).join('')}</div>
     </section>
   `).join('');
 
@@ -197,6 +204,89 @@ function renderLiveGames(liveMatches) {
     ${groupHTML}
     <div class="live-panel-foot">Canlı nəticələr avtomatik olaraq hər 30 saniyədən bir yenilənir.</div>
   `;
+
+  // Hadisələri yalnız Sportmonks matçları üçün yüklə; digər provayderlərdə
+  // bu endpoint mövcud deyil. Əsas siyahının yenilənmə intervalı 30 saniyədir.
+  loadLiveMatchProgress(live);
+}
+
+
+/* CANLI MATÇLARIN HADİSƏLƏRİ */
+async function loadLiveMatchProgress(liveMatches) {
+  const supported = liveMatches.filter(match =>
+    !match.provider &&
+    /^\\d+$/.test(String(match.fixture?.id || ''))
+  );
+  await Promise.all(supported.map(async match => {
+    const id = String(match.fixture.id);
+    const target = document.getElementById(`live-progress-${id}`);
+    if (!target) return;
+
+    try {
+      const response = await fetch(`/api/match/${encodeURIComponent(id)}`);
+      if (!response.ok) throw new Error('Hadisələr yüklənmədi');
+      const data = await response.json();
+      const events = Array.isArray(data.events) ? data.events : [];
+      const homeId = String(data.teams?.home?.id ?? '');
+      const minute = Number(data.fixture?.status?.minute ?? match.fixture?.status?.minute ?? 0);
+      const progress = Math.max(0, Math.min(100, minute / 90 * 100));
+
+      if (!events.length) {
+        target.innerHTML = `
+          <div class="live-progress-top">
+            <span class="live-progress-label">OYUNUN GEDİŞATI</span>
+            <span class="live-progress-minute">${minute ? minute + "'" : 'CANLI'}</span>
+          </div>
+          <div class="live-progress-track"><span style="width:${progress}%"></span></div>
+          <div class="live-progress-empty">Hələ qeydə alınmış qol, vərəqə və ya əvəzetmə yoxdur.</div>
+        `;
+        return;
+      }
+
+      const sorted = [...events].filter(event => !event.rescinded).sort((x, y) =>
+        Number(x.minute ?? 0) - Number(y.minute ?? 0)
+      );
+      const items = sorted.map(event => {
+        const type = String(event.type || '').toLowerCase();
+        const info = String(event.info || '').toLowerCase();
+        const result = String(event.result || '');
+        const isGoal = /goal|penalty scored/.test(type);
+        const isRed = /red/.test(type + ' ' + info);
+        const isYellow = /yellow/.test(type + ' ' + info);
+        const isSub = /substitution/.test(type);
+        const icon = isGoal ? '⚽' : isRed ? '🟥' : isYellow ? '🟨' : isSub ? '🔄' : '•';
+        const label = isGoal ? 'QOL' : isRed ? 'QIRMIZI VƏRƏQƏ' : isYellow ? 'SARI VƏRƏQƏ' : isSub ? 'ƏVƏZETMƏ' : (event.type || 'HADİSƏ').toUpperCase();
+        const side = String(event.team_id ?? '') === homeId ? 'home' : 'away';
+        const player = event.player || '';
+        const related = event.related_player || '';
+        const min = Number(event.minute ?? 0);
+        return `
+          <div class="live-event ${isGoal ? 'goal' : isRed ? 'red' : isYellow ? 'yellow' : ''}">
+            <span class="live-event-minute">${min}'${event.extra_minute ? '+' + esc(event.extra_minute) : ''}</span>
+            <span class="live-event-icon">${icon}</span>
+            <span class="live-event-detail">
+              <b>${label}</b>
+              ${player ? `<span>${esc(player)}</span>` : ''}
+              ${related ? `<small>${isSub ? 'Daxil oldu: ' : ''}${esc(related)}</small>` : ''}
+              ${result ? `<small>${esc(result)}</small>` : ''}
+            </span>
+            <span class="live-event-side">${side === 'home' ? 'EV' : 'SƏFƏR'}</span>
+          </div>
+        `;
+      }).join('');
+
+      target.innerHTML = `
+        <div class="live-progress-top">
+          <span class="live-progress-label">OYUNUN GEDİŞATI</span>
+          <span class="live-progress-minute">${minute ? minute + "'" : 'CANLI'}</span>
+        </div>
+        <div class="live-progress-track"><span style="width:${progress}%"></span></div>
+        <div class="live-events-list">${items}</div>
+      `;
+    } catch (error) {
+      target.innerHTML = '<div class="live-progress-empty">Canlı hadisə məlumatı hazırda əlçatan deyil.</div>';
+    }
+  }));
 }
 
 /* MATÇLARIN SİYAHISI */
