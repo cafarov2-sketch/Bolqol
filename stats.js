@@ -18,17 +18,17 @@
   function statCard(title, value, subtitle) {
     return `
       <div style="
-        background:#18242d;
-        border:1px solid #293944;
+        background:#172333fff;
+        border:1px solid #e3eaf2;
         border-radius:12px;
         padding:18px;
         min-width:0;
       ">
-        <div style="color:#9aabb7;font-size:13px">${title}</div>
-        <div style="font-size:27px;font-weight:700;color:#fff;margin:8px 0">
+        <div style="color:#718096;font-size:13px">${title}</div>
+        <div style="font-size:27px;font-weight:700;color:#172333;margin:8px 0">
           ${value}
         </div>
-        <div style="color:#8b9ba6;font-size:12px">${subtitle}</div>
+        <div style="color:#718096;font-size:12px">${subtitle}</div>
       </div>
     `;
   }
@@ -80,15 +80,15 @@
             <div style="
               width:70%;
               height:${Math.max(accuracy, 2)}%;
-              background:#28b88a;
+              background:#1769e0;
               border-radius:5px 5px 0 0;
               min-height:3px;
             "></div>
           </div>
-          <div style="font-size:10px;color:#9aabb7;margin-top:6px">
+          <div style="font-size:10px;color:#718096;margin-top:6px">
             ${date}
           </div>
-          <div style="font-size:10px;color:#fff">${accuracy}%</div>
+          <div style="font-size:10px;color:#172333">${accuracy}%</div>
         </div>
       `;
     }).join('');
@@ -104,47 +104,47 @@
           gap:10px;
           flex-wrap:wrap;
         ">
-          <h3 style="color:#fff;margin:0">Dəqiqlik qrafiki</h3>
+          <h3 style="color:#172333;margin:0">Dəqiqlik qrafiki</h3>
           <div style="display:flex;gap:7px">
             <button type="button" data-period="7"
-              style="padding:8px 13px;border-radius:7px;border:1px solid #40515c;
-              background:${analyticsPeriod === 7 ? '#28b88a' : '#18242d'};
-              color:#fff">7 gün</button>
+              style="padding:8px 13px;border-radius:7px;border:1px solid #d8e1ec;
+              background:${analyticsPeriod === 7 ? '#1769e0' : '#172333fff'};
+              color:#172333">7 gün</button>
             <button type="button" data-period="30"
-              style="padding:8px 13px;border-radius:7px;border:1px solid #40515c;
-              background:${analyticsPeriod === 30 ? '#28b88a' : '#18242d'};
-              color:#fff">30 gün</button>
+              style="padding:8px 13px;border-radius:7px;border:1px solid #d8e1ec;
+              background:${analyticsPeriod === 30 ? '#1769e0' : '#172333fff'};
+              color:#172333">30 gün</button>
           </div>
         </div>
 
         <div style="
-          background:#18242d;
-          border:1px solid #293944;
+          background:#172333fff;
+          border:1px solid #e3eaf2;
           border-radius:12px;
           padding:15px;
           margin-top:14px;
         ">
-          <div style="color:#9aabb7;font-size:13px;margin-bottom:12px">
+          <div style="color:#718096;font-size:13px;margin-bottom:12px">
             Günlər üzrə nəticə dəqiqliyi
           </div>
           <div style="display:flex;gap:5px;align-items:flex-end">
-            ${bars || '<div style="color:#9aabb7">Hələ məlumat yoxdur.</div>'}
+            ${bars || '<div style="color:#718096">Hələ məlumat yoxdur.</div>'}
           </div>
         </div>
 
         <div style="
           margin-top:14px;
-          background:#18242d;
-          border:1px solid #293944;
+          background:#172333fff;
+          border:1px solid #e3eaf2;
           border-radius:12px;
           padding:15px;
-          color:#cbd5dc;
+          color:#34465c;
         ">
-          <div style="font-size:12px;color:#9aabb7">Ən uğurlu proqnoz növü</div>
+          <div style="font-size:12px;color:#718096">Ən uğurlu proqnoz növü</div>
           <div style="font-size:17px;font-weight:700;margin-top:7px">
             ${bestType}
           </div>
-          <div style="font-size:12px;color:#9aabb7;margin-top:5px">
+          <div style="font-size:12px;color:#718096;margin-top:5px">
             Seçilmiş dövr: ${analyticsPeriod} gün
           </div>
         </div>
@@ -178,7 +178,7 @@
       } catch (error) {
         statsBox.insertAdjacentHTML(
           'beforeend',
-          `<div style="color:#ff9b8e;margin-top:15px">
+          `<div style="color:#c43b49;margin-top:15px">
             Analitika yüklənmədi: ${error.message}
           </div>`
         );
@@ -186,7 +186,7 @@
 
     } catch (error) {
       statsBox.innerHTML = `
-        <div style="color:#ff9b8e;padding:15px">
+        <div style="color:#c43b49;padding:15px">
           Statistika xətası: ${error.message}
         </div>
       `;
@@ -217,12 +217,12 @@
           ? `${item.actual_home_goals} : ${item.actual_away_goals}`
           : 'Gözlənilir';
 
-        const statusColor = item.settled ? '#28b88a' : '#e5b95c';
+        const statusColor = item.settled ? '#1769e0' : '#a66b08';
 
         return `
           <div style="
-            background:#18242d;
-            border:1px solid #293944;
+            background:#172333fff;
+            border:1px solid #e3eaf2;
             border-radius:12px;
             padding:15px;
             margin-bottom:10px;
@@ -233,7 +233,7 @@
               gap:10px;
               flex-wrap:wrap;
             ">
-              <strong style="color:#fff">
+              <strong style="color:#172333">
                 ${item.home_team || ''} – ${item.away_team || ''}
               </strong>
               <span style="color:${statusColor};font-size:12px">
@@ -241,7 +241,7 @@
               </span>
             </div>
 
-            <div style="color:#9aabb7;font-size:12px;margin-top:8px">
+            <div style="color:#718096;font-size:12px;margin-top:8px">
               ${date}
             </div>
 
@@ -251,14 +251,14 @@
               gap:10px;
               flex-wrap:wrap;
               margin-top:12px;
-              color:#cbd5dc;
+              color:#34465c;
               font-size:13px;
             ">
               <span>Proqnoz: ${item.predicted_home_goals} – ${item.predicted_away_goals}</span>
               <span>Nəticə: ${result}</span>
             </div>
 
-            <div style="color:#9aabb7;font-size:12px;margin-top:8px">
+            <div style="color:#718096;font-size:12px;margin-top:8px">
               1X2: ${item.predicted_result || '-'} |
               Over 2.5: ${item.predicted_over_25 ? 'Bəli' : 'Xeyr'} |
               BTTS: ${item.predicted_btts ? 'Bəli' : 'Xeyr'}
@@ -269,7 +269,7 @@
 
     } catch (error) {
       historyBox.innerHTML = `
-        <div style="color:#ff9b8e;padding:15px">
+        <div style="color:#c43b49;padding:15px">
           Tarixçə xətası: ${error.message}
         </div>
       `;
