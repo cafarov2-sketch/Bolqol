@@ -13,7 +13,7 @@ function merge(a,b){const map=new Map();[...(a||[]),...(b||[])].forEach(m=>{cons
 async function json(url){const r=await fetch(url,{cache:'no-store'});if(!r.ok)throw Error(url+' '+r.status);return r.json()}
 async function refresh(){
  if(state.busy)return;state.busy=true;$('update-label').textContent='Yenilənir…';
- const urls=['/api/fixtures?date='+state.date,'/api/football-data/matches?date='+state.date,'/api/sportapi/matches?date='+state.date];
+ const urls=['/api/fixtures?date='+state.date,'/api/football-data/matches?date='+state.date,'/api/sportapi/matches?date='+state.date+'&all=1'];
  const results=await Promise.allSettled(urls.map(json));let all=[];
  results.forEach((r,i)=>{if(r.status==='fulfilled'){const d=r.value;const arr=Array.isArray(d)?d:Array.isArray(d.matches)?d.matches:[];all=merge(all,arr)}});
  state.matches=all.sort((a,b)=>new Date(a.fixture?.date||0)-new Date(b.fixture?.date||0));
