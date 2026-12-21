@@ -166,6 +166,9 @@ img{max-width:100%}
 .bolqol-analysis-top{display:flex;justify-content:space-between;gap:10px}
 .bolqol-analysis-kicker{color:#75869b;font-size:9px;font-weight:950;letter-spacing:.8px}
 .bolqol-analysis-choice{color:var(--blue);font-size:20px;font-weight:950}
+.bolqol-about-trigger{appearance:none;border:0;background:transparent;padding:0;margin:0;font:inherit;color:var(--blue);cursor:pointer;text-align:left}
+.bolqol-about-trigger:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:3px}
+.bolqol-analysis-details[hidden]{display:none}
 .bolqol-analysis-confidence b{color:var(--navy);font-size:20px}
 .bolqol-analysis-footnote{color:#8794a6;font-size:9px}
 @keyframes liveBlink{0%,100%{opacity:1}50%{opacity:.35}}
