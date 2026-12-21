@@ -1540,7 +1540,7 @@ app.get('/api/football-data/matches', async (req, res) => {
     }
 
     const date = String(req.query.date || new Date().toISOString().slice(0, 10));
-    if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(date) ||
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) ||
         Number.isNaN(Date.parse(date + 'T00:00:00Z'))) {
       return res.status(400).json({
         ok: false,
