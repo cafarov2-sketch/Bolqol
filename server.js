@@ -6,6 +6,7 @@ const PORT = process.env.PORT || 3000;
 
 const API_TOKEN = process.env.SPORTMONKS_API_KEY;
 const API_FOOTBALL_KEY = process.env.API_FOOTBALL_KEY;
+const FOOTBALL_DATA_API_KEY = process.env.FOOTBALL_DATA_API_KEY;
 
 const API_BASE = 'https://api.sportmonks.com/v3/football';
 
@@ -1464,6 +1465,62 @@ app.get('/api/predictions/history', async (req, res) => {
 
     res.status(500).json({
       error: 'Proqnoz tarixcesi alina bilmedi.'
+    });
+  }
+});
+
+/* FOOTBALL-DATA.ORG COMPETITIONS */
+app.get('/api/football-data/competitions', async (req, res) => {
+  try {
+    if (!FOOTBALL_DATA_API_KEY) {
+      return res.status(503).json({
+        ok: false,
+        connected: false,
+        error: 'FOOTBALL_DATA_API_KEY tapilmadi.'
+      });
+    }
+
+    const response = await fetch(
+      'https://api.football-data.org/v4/competitions',
+      {
+        headers: {
+          'X-Auth-Token': FOOTBALL_DATA_API_KEY
+        }
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      return res.status(response.status).json({
+        ok: false,
+        connected: false,
+        error: data.message || 'Football-Data API xetasi'
+      });
+    }
+
+    const competitions = (data.competitions || []).map(item => ({
+      id: item.id,
+      name: item.name,
+      code: item.code,
+      country: item.area?.name || '',
+      plan: item.plan || ''
+    }));
+
+    res.set('Cache-Control', 'no-store');
+    res.json({
+      ok: true,
+      connected: true,
+      provider: 'Football-Data.org',
+      total: competitions.length,
+      competitions
+    });
+  } catch (error) {
+    console.error('FOOTBALL-DATA ERROR:', error.message);
+    res.status(503).json({
+      ok: false,
+      connected: false,
+      error: error.message
     });
   }
 });
