@@ -149,27 +149,38 @@ const keyMatchesDate = document.getElementById('key-matches-date');
 function getKeyLeaguePriority(match) {
   const league = String(match.league?.name || '').toLocaleLowerCase('en');
   const country = String(match.league?.country || '').toLocaleLowerCase('en');
-  // Nigeriya liqalarını "Günün əsas oyunları" seçiminə daxil etmə.
-  if (/nigeria|nigerian/.test(country) || /nigerian premier league|nigeria premier league/.test(league)) {
-    return -1000;
-  }
   const priorities = [
-    [/champions league|uefa champions/, 110],
-    [/europa league|uefa europa/, 104],
-    [/conference league/, 98],
-    [/premier league/, 96],
-    [/la liga|primera division/, 94],
-    [/serie a/, 92],
-    [/bundesliga/, 90],
-    [/ligue 1/, 88],
-    [/primeira liga|portuguese league/, 84],
-    [/eredivisie/, 82],
-    [/super lig|süper lig/, 80],
-    [/saudi.*league|professional league/, 76],
-    [/mls|major league soccer/, 72]
+    [/premier league/, 100],
+    [/la liga|primera division/, 99],
+    [/serie a/, 98],
+    [/primeira liga|liga portugal|portuguese league/, 97],
+    [/super lig|süper lig|turkish super/, 96],
+    [/bundesliga/, 95],
+    [/ligue 1/, 94]
   ];
   const found = priorities.find(([pattern]) => pattern.test(league));
-  return found ? found[1] : 20;
+  if (!found) return -1000;
+  const countryOk =
+    (/england|english/.test(country) && /premier league/.test(league)) ||
+    (/spain|spanish/.test(country) && /la liga|primera division/.test(league)) ||
+    (/italy|italian/.test(country) && /serie a/.test(league)) ||
+    (/portugal|portuguese/.test(country) && /primeira liga|liga portugal|portuguese league/.test(league)) ||
+    (/turkey|türkiye|turkish/.test(country) && /super lig|süper lig|turkish super/.test(league)) ||
+    (/germany|german/.test(country) && /bundesliga/.test(league)) ||
+    (/france|french/.test(country) && /ligue 1/.test(league));
+  return countryOk ? found[1] : -1000;
+}
+
+function getKeyLeagueCountry(match) {
+  const country = String(match.league?.country || '').toLocaleLowerCase('en');
+  if (/england|english/.test(country)) return 'england';
+  if (/spain|spanish/.test(country)) return 'spain';
+  if (/italy|italian/.test(country)) return 'italy';
+  if (/portugal|portuguese/.test(country)) return 'portugal';
+  if (/turkey|türkiye|turkish/.test(country)) return 'turkey';
+  if (/germany|german/.test(country)) return 'germany';
+  if (/france|french/.test(country)) return 'france';
+  return '';
 }
 
 function renderKeyMatchPrediction(data, match = {}) {
@@ -244,10 +255,11 @@ function renderKeyMatches(matches) {
     .trim()
     .replace(/\\s+/g, ' ');
 
-  const candidates = (Array.isArray(matches) ? matches : [])
+  const eligible = (Array.isArray(matches) ? matches : [])
     .filter(match => {
       const status = String(match.fixture?.status?.short || '').toUpperCase();
-      return !['PST', 'POSTPONED', 'CANC', 'CANCELLED', 'ABD', 'AWD', 'WO'].includes(status);
+      return !['PST', 'POSTPONED', 'CANC', 'CANCELLED', 'ABD', 'AWD', 'WO'].includes(status) &&
+        getKeyLeaguePriority(match) > 0;
     })
     .sort((a, b) => {
       const score = match => {
@@ -259,23 +271,32 @@ function renderKeyMatches(matches) {
       if (priorityDiff) return priorityDiff;
       return new Date(a.fixture?.date || 0) - new Date(b.fixture?.date || 0);
     })
-    // Eyni ev sahibi/qonaq cütlüyü eyni tarixdə müxtəlif API-lərdən gələrsə,
-    // ən yaxşı mənbədən olan bir kart saxlanılır.
+    // Eyni komandaların müxtəlif mənbələrdən gələn təkrar matçlarını sil.
     .filter((match, index, list) => {
       const home = teamKey(match.teams?.home?.name);
       const away = teamKey(match.teams?.away?.name);
       const date = String(match.fixture?.date || '').slice(0, 10);
       if (!home || !away || !date) return true;
-      const duplicate = list.slice(0, index).some(previous => {
+      return !list.slice(0, index).some(previous => {
         const previousDate = String(previous.fixture?.date || '').slice(0, 10);
         const sameTeams =
           (teamKey(previous.teams?.home?.name) === home && teamKey(previous.teams?.away?.name) === away) ||
           (teamKey(previous.teams?.home?.name) === away && teamKey(previous.teams?.away?.name) === home);
         return sameTeams && previousDate === date;
       });
-      return !duplicate;
-    })
-    .slice(0, 8);
+    });
+
+  // Əvvəlcə yeddi ölkənin hər birindən ən yaxşı matçı yerləşdir,
+  // sonra səkkiz yeri həmin liqaların növbəti əsas oyunları ilə tamamla.
+  const countryOrder = ['england', 'spain', 'italy', 'portugal', 'turkey', 'germany', 'france'];
+  const selected = countryOrder
+    .map(country => eligible.find(match => getKeyLeagueCountry(match) === country))
+    .filter(Boolean);
+  const selectedIds = new Set(selected.map(match => String(match.fixture?.id)));
+  const candidates = [
+    ...selected,
+    ...eligible.filter(match => !selectedIds.has(String(match.fixture?.id)))
+  ].slice(0, 8);
 
   if (!candidates.length) {
     keyMatchesGrid.innerHTML = '<div class="key-matches-empty">Bu tarix üçün əsas oyun seçimi mövcud deyil.</div>';
