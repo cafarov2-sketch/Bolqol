@@ -1,6 +1,6 @@
 (() => {
 const $=id=>document.getElementById(id);
-const state={date:localDate(),filter:'live',matches:[],expanded:new Set(),events:new Map(),timer:null,busy:false};
+const state={date:localDate(),filter:'all',matches:[],expanded:new Set(),events:new Map(),timer:null,busy:false};
 function localDate(offset=0){const d=new Date();d.setDate(d.getDate()+offset);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function status(m){const s=m.fixture?.status||{};return String(s.short||s.long||'').toUpperCase()}
