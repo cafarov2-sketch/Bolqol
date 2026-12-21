@@ -2010,31 +2010,6 @@ async function loadTeamForm(home, away, fixture) {
           : 'Az statistik məlumat';
 
     box.innerHTML = `
-      <h3>📊 Son 5 oyun</h3>
-
-      ${renderTeamForm(homeForm, home.name)}
-      ${renderTeamForm(awayForm, away.name)}
-
-      <h3>🏟️ Ev və səfər statistikası</h3>
-
-      ${renderSplitStats(`${home.name} — ev oyunları`, homeSplit)}
-      ${renderSplitStats(`${away.name} — səfər oyunları`, awaySplit)}
-
-      <div style="
-        padding:14px;
-        background:#fff;
-        border:1px solid #e3e8ef;
-        border-radius:10px;
-        margin-bottom:14px
-      ">
-        <h3>⚔️ H2H — Qarşılıqlı oyunlar</h3>
-        ${h2hData
-          ? renderH2H(h2hData, home, away)
-          : '<p>Qarşılıqlı oyun məlumatı əldə edilmədi.</p>'}
-      </div>
-
-      ${renderPrediction(prediction, home.name, away.name)}
-
       <section style="
         margin-top:18px;
         padding:16px;
@@ -2076,6 +2051,33 @@ async function loadTeamForm(home, away, fixture) {
           Proqnoz nəticəyə zəmanət vermir.
         </p>
       </section>
+
+      <h3>📊 Son 5 oyun</h3>
+
+      ${renderTeamForm(homeForm, home.name)}
+      ${renderTeamForm(awayForm, away.name)}
+
+      <h3>🏟️ Ev və səfər statistikası</h3>
+
+      ${renderSplitStats(`${home.name} — ev oyunları`, homeSplit)}
+      ${renderSplitStats(`${away.name} — səfər oyunları`, awaySplit)}
+
+      <div style="
+        padding:14px;
+        background:#fff;
+        border:1px solid #e3e8ef;
+        border-radius:10px;
+        margin-bottom:14px
+      ">
+        <h3>⚔️ H2H — Qarşılıqlı oyunlar</h3>
+        ${h2hData
+          ? renderH2H(h2hData, home, away)
+          : '<p>Qarşılıqlı oyun məlumatı əldə edilmədi.</p>'}
+      </div>
+
+      ${renderPrediction(prediction, home.name, away.name)}
+
+
     `;
 
   } catch (error) {
