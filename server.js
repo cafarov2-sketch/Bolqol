@@ -387,6 +387,33 @@ function convertMatch(match) {
   };
 }
 
+/* LIVE SCORES — seçilmiş tarixdən asılı olmayan canlı oyunlar */
+const liveCache = { time: 0, data: [] };
+app.get('/api/live', async (req, res) => {
+  try {
+    if (liveCache.time && Date.now() - liveCache.time < 15000) {
+      res.set('Cache-Control', 'no-store');
+      return res.json(liveCache.data);
+    }
+    const fixtures = await sportmonksAllPages('/livescores', {
+      include: 'participants;scores;state;league.country;periods'
+    });
+    const liveMatches = fixtures.map(convertMatch).filter(match => {
+      const status = String(match.fixture?.status?.short || '').toUpperCase();
+      const label = String(match.fixture?.status?.long || '').toLowerCase();
+      return ['LIVE','1H','2H','HT','ET','P','BT','INPLAY','IN_PLAY'].includes(status) ||
+        /live|in[ -]?play|progress|first half|second half|half[ -]?time|extra[ -]?time|penalt|break time/i.test(label);
+    });
+    liveCache.time = Date.now();
+    liveCache.data = liveMatches;
+    res.set('Cache-Control', 'no-store');
+    res.json(liveMatches);
+  } catch (error) {
+    console.error('LIVE SCORES ERROR:', error.message);
+    res.status(503).json({ error: error.message });
+  }
+});
+
 /* FIXTURES */
 
 app.get('/api/fixtures', async (req, res) => {
