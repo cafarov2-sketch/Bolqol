@@ -327,12 +327,10 @@ if (keyMatchesGrid) {
     if (aboutToggle) {
       const content = aboutToggle.closest('.bolqol-analysis')?.querySelector('.bolqol-about-content');
       if (!content) return;
-      const expanded = aboutToggle.getAttribute('aria-expanded') !== 'true';
-      content.hidden = !expanded;
-      aboutToggle.setAttribute('aria-expanded', String(expanded));
-      aboutToggle.innerHTML = expanded
-        ? 'OYUN HAQQINDA <span>−</span>'
-        : 'OYUN HAQQINDA <span>＋</span>';
+      // Mavi başlıq yalnız təhlili açır; açıldıqdan sonra bağlanmır.
+      content.hidden = false;
+      aboutToggle.setAttribute('aria-expanded', 'true');
+      aboutToggle.innerHTML = 'OYUN HAQQINDA';
       return;
     }
 
