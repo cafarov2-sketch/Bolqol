@@ -522,24 +522,40 @@ function renderMatches(matches) {
 
   const live = matches.filter(isLive);
   const groups = new Map();
+  const normalizeLeagueLabel = value => String(value || '')
+    .normalize('NFD')
+    .replace(/[\\u0300-\\u036f]/g, '')
+    .toLocaleLowerCase('az')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim()
+    .replace(/\\s+/g, ' ');
 
   matches.forEach(match => {
     const leagueName = match.league?.name || 'Digər oyunlar';
     const country = match.league?.country || '';
-    // Eyni adlı turnirlər fərqli ölkələrdə keçirilirsə, ayrı qruplarda göstər.
-    const key = `${country.toLocaleLowerCase('az')}::${leagueName.toLocaleLowerCase('az')}`;
+    // Eyni liqa müxtəlif mənbələrdə fərqli ölkə yazılışı ilə gələ bilər.
+    // Buna görə qruplaşdırmada əsas açar normallaşdırılmış liqa adıdır.
+    const key = normalizeLeagueLabel(leagueName) || 'digər oyunlar';
 
     if (!groups.has(key)) {
       groups.set(key, {
         country,
         name: leagueName,
         flag: match.league?.flag || '',
-        matches: []
+        matches: [],
+        fixtureIds: new Set()
       });
     }
 
     const group = groups.get(key);
+    if (!group.country && country) group.country = country;
     if (!group.flag && match.league?.flag) group.flag = match.league.flag;
+
+    // API-lər eyni oyunu təkrar qaytararsa, eyni kartı ikinci dəfə göstərmə.
+    const fixtureId = match.fixture?.id;
+    const fixtureKey = fixtureId == null ? null : String(fixtureId);
+    if (fixtureKey && group.fixtureIds.has(fixtureKey)) return;
+    if (fixtureKey) group.fixtureIds.add(fixtureKey);
     group.matches.push(match);
   });
 
