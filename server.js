@@ -1824,7 +1824,19 @@ app.get('/api/sportapi/matches', async (req, res) => {
     ]);
 
     const matches = (result.data || [])
-      .filter(match => allowedSportApiLeagues.has(Number(match.league_id)))
+      .filter(match => {
+        const leagueCountry = String(
+          match.league_zone || match.country_name || match.country || ''
+        ).toLowerCase();
+        const leagueName = String(match.league_name || '').toLowerCase();
+
+        // Əsas liqalar ID siyahısında olmasa belə İngiltərə və İtaliya oyunlarını buraxma.
+        const englandOrItaly =
+          /england|italy|italia|gb-eng|\\bit\\b/.test(leagueCountry) ||
+          /premier league|championship|league one|league two|serie a|serie b|coppa italia/.test(leagueName);
+
+        return allowedSportApiLeagues.has(Number(match.league_id)) || englandOrItaly;
+      })
       .map(match => {
       const status = String(match.status || 'Scheduled');
       const statusUpper = status.toUpperCase();
