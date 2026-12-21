@@ -1329,3 +1329,68 @@ footer {
   }
 }
 
+/* MATÇ KARTLARINDA TAM SİMMETRİYA */
+.match {
+  grid-template-columns: minmax(0, 1fr) minmax(64px, auto) minmax(0, 1fr);
+  column-gap: 10px;
+}
+.match > .team {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  justify-self: stretch;
+}
+.match > .team:first-child {
+  justify-content: flex-start;
+  text-align: left;
+}
+.match > .team:nth-child(3) {
+  flex-direction: row-reverse;
+  justify-content: flex-start;
+  text-align: right;
+}
+.match > .team span {
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.25;
+}
+.match > .team:nth-child(3) span {
+  text-align: right;
+}
+.match > .score {
+  justify-self: center;
+  align-self: center;
+  width: 100%;
+  text-align: center;
+}
+@media (max-width: 650px) {
+  .match {
+    grid-template-columns: minmax(0, 1fr) 58px minmax(0, 1fr);
+    column-gap: 6px;
+  }
+  .match > .team {
+    gap: 5px;
+  }
+  .match > .team .team-logo {
+    flex: 0 0 23px;
+    width: 23px !important;
+    height: 23px !important;
+    max-width: 23px !important;
+    max-height: 23px !important;
+  }
+  .match > .team span {
+    font-size: 13px !important;
+  }
+}
+@media (max-width: 380px) {
+  .match {
+    grid-template-columns: minmax(0, 1fr) 50px minmax(0, 1fr);
+    column-gap: 4px;
+  }
+  .match > .team span {
+    font-size: 12px !important;
+  }
+}
+
