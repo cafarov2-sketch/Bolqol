@@ -2140,15 +2140,3 @@ body{background:#fff!important}
 .key-analysis-toggle span{font-size:13px;line-height:1}
 
 
-/* Desktopda əsas oyun kartlarının hündürlüyünü məzmuna uyğun saxla */
-@media(min-width:651px){
-  .key-matches-grid{align-items:start!important}
-  .key-match-card{
-    align-self:start!important;
-    height:auto!important;
-    min-height:0!important;
-    max-height:none!important;
-    box-sizing:border-box;
-  }
-  .key-match-card>*{min-width:0}
-}
