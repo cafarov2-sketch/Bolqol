@@ -462,12 +462,21 @@ app.get('/api/match/:id', async (req, res) => {
 
     const converted = convertMatch(match);
 
-    const statistics = (match.statistics || []).map(item => ({
-      type_id: item.type_id,
-      name: item.type?.name || '',
-      value: item.data?.value ?? null,
-      location: item.location || ''
-    }));
+    const statistics = (match.statistics || []).map(item => {
+      const participant = (match.participants || []).find(
+        p => String(p.id) === String(item.participant_id)
+      );
+      const location = item.location ||
+        participant?.meta?.location ||
+        participant?.location ||
+        '';
+      return {
+        type_id: item.type_id,
+        name: item.type?.name || item.name || '',
+        value: item.data?.value ?? item.value ?? null,
+        location: String(location).toLowerCase()
+      };
+    });
 
     const events = (match.events || []).map(event => ({
       id: event.id,
