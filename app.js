@@ -316,11 +316,14 @@ if (keyMatchesGrid) {
     const id = button.dataset.openKeyMatch;
     const target = [...document.querySelectorAll('.match[data-match-id]')]
       .find(card => card.dataset.matchId === String(id));
+    document.getElementById('games')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     if (target) {
       target.scrollIntoView({ behavior: 'smooth', block: 'center' });
       target.click();
     } else {
-      document.getElementById('games')?.scrollIntoView({ behavior: 'smooth' });
+      // Əsas oyun kartının ID-si siyahıdakı kartla uyğun gəlməsə də,
+      // detalları birbaşa həmin matç ID-si ilə aç.
+      loadMatchDetails(id);
     }
   });
 }
