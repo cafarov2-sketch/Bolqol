@@ -1233,47 +1233,56 @@ async function savePrediction(prediction, home, away, fixture) {
 
 /* ANA SƏHİFƏ ÜÇÜN İZAHLI PROQNOZ */
 
-function buildHomeExplanation(prediction, home, away, homeForm, awayForm, homeSplit, awaySplit) {
+function buildHomeExplanation(prediction, home, away, homeForm, awayForm, homeSplit, awaySplit, h2hMatches = []) {
   const explanations = [];
+  const formStats = matches => {
+    const list = Array.isArray(matches) ? matches : [];
+    const wins = list.filter(m => m.result === 'W').length;
+    const draws = list.filter(m => m.result === 'D').length;
+    const losses = list.filter(m => m.result === 'L').length;
+    const goals = list.reduce((sum, m) => {
+      const parts = String(m.score || '').split(/[-:]/).map(Number);
+      return {
+        scored: sum.scored + (Number.isFinite(parts[0]) ? parts[0] : 0),
+        conceded: sum.conceded + (Number.isFinite(parts[1]) ? parts[1] : 0)
+      };
+    }, { scored: 0, conceded: 0 });
+    return { played: list.length, wins, draws, losses, ...goals };
+  };
 
-  const getPoints = matches => (matches || []).reduce(
-    (sum, match) => sum +
-      (match.result === 'W' ? 3 :
-       match.result === 'D' ? 1 : 0),
-    0
-  );
+  const hf = formStats(homeForm?.matches);
+  const af = formStats(awayForm?.matches);
 
-  const homePoints = getPoints(homeForm?.matches);
-  const awayPoints = getPoints(awayForm?.matches);
-
-  if (homePoints > awayPoints + 2) {
+  if (hf.played && af.played) {
     explanations.push(
-      `${home.name} son oyunlarda daha yaxşı formadadır.`
-    );
-  } else if (awayPoints > homePoints + 2) {
-    explanations.push(
-      `${away.name} son oyunlarda daha yaxşı nəticə göstərib.`
+      `Son ${hf.played} oyunda ${home.name} ${hf.wins} qələbə, ${hf.draws} heç-heçə və ${hf.losses} məğlubiyyət alıb; ${hf.scored} qol vurub, ${hf.conceded} qol buraxıb. ${away.name} isə son ${af.played} görüşdə ${af.wins} qələbə, ${af.draws} heç-heçə və ${af.losses} məğlubiyyətlə yadda qalıb; vurduğu qolların sayı ${af.scored}, buraxdığı qolların sayı ${af.conceded}-dir.`
     );
   } else {
-    explanations.push(
-      'Komandaların son oyunlardakı forması bir-birinə yaxındır.'
-    );
+    explanations.push('Komandaların son oyun forması üzrə kifayət qədər məlumat yoxdur; qiymətləndirmə mövcud ev-səfər göstəricilərinə əsaslanır.');
   }
 
-  if (homeSplit?.played && awaySplit?.played) {
-    explanations.push(
-      `${home.name} evdə ${homeSplit.wins} qələbə qazanıb, ${away.name} səfərdə ${awaySplit.wins} dəfə qalib gəlib.`
-    );
+  if (homeSplit?.played || awaySplit?.played) {
+    const homeText = homeSplit?.played
+      ? `${home.name} öz meydanında ${homeSplit.played} oyunun ${homeSplit.wins} oyununda qalib gəlib, orta hesabla ${Number(homeSplit.averageScored || 0).toFixed(2)} qol vurub və ${Number(homeSplit.averageConceded || 0).toFixed(2)} qol buraxıb`
+      : `${home.name} üçün ev oyunlarının statistikası məhduddur`;
+    const awayText = awaySplit?.played
+      ? `${away.name} səfərdə ${awaySplit.played} oyunun ${awaySplit.wins} oyununda qalib gəlib, orta hesabla ${Number(awaySplit.averageScored || 0).toFixed(2)} qol vurub və ${Number(awaySplit.averageConceded || 0).toFixed(2)} qol buraxıb`
+      : `${away.name} üçün səfər statistikası məhduddur`;
+    explanations.push(`${homeText}. ${awayText}.`);
+  }
+
+  if (Array.isArray(h2hMatches) && h2hMatches.length) {
+    explanations.push(`Komandaların qarşılıqlı oyun statistikası da modelə daxil edilib: ${h2hMatches.length} əvvəlki görüş nəzərə alınıb.`);
   }
 
   const outcomes = [
-    { label: '1', name: home.name, value: prediction.home },
-    { label: 'X', name: 'Heç-heçə', value: prediction.draw },
-    { label: '2', name: away.name, value: prediction.away }
+    { label: '1', name: home.name, value: Number(prediction.home) || 0 },
+    { label: 'X', name: 'heç-heçə', value: Number(prediction.draw) || 0 },
+    { label: '2', name: away.name, value: Number(prediction.away) || 0 }
   ].sort((a, b) => b.value - a.value);
 
   explanations.push(
-    `Modelin ən yüksək ehtimal verdiyi nəticə ${outcomes[0].label} — ${outcomes[0].name} (${outcomes[0].value}%) variantıdır.`
+    `Yekun model hesablamasında əsas seçim ${outcomes[0].label} — ${outcomes[0].name} nəticəsidir (${outcomes[0].value}% ehtimal). Ən real hesab ${prediction.bestScore}, gözlənilən qol göstəricisi ${prediction.homeGoals} : ${prediction.awayGoals}-dir. 2.5 üst ehtimalı ${prediction.over25}%, alt ehtimalı ${prediction.under25}%, hər iki komandanın qol vurma ehtimalı isə ${prediction.bttsYes}% təşkil edir.`
   );
 
   return explanations.join(' ');
@@ -1419,7 +1428,8 @@ async function buildFixturePrediction(match) {
       homeForm,
       awayForm,
       homeSplit,
-      awaySplit
+      awaySplit,
+      h2hData?.matches || []
     )
   };
 }
