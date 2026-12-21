@@ -2076,3 +2076,21 @@ body{background:#fff!important}
 .key-match-card .key-match-league{
   color:#fff!important;
 }
+
+
+/* Günün əsas oyunları: 3-cü, 4-cü və 8-ci kartlar üçün yeni rənglər */
+.key-match-card.tone-2{
+  background:#f5edbd!important;
+  border-color:#ddcf83!important;
+  color:#5b4d19!important;
+}
+.key-match-card.tone-3{
+  background:#f5d1b8!important;
+  border-color:#dfa783!important;
+  color:#68402a!important;
+}
+.key-match-card.tone-7{
+  background:#cce7f0!important;
+  border-color:#91c5d7!important;
+  color:#285064!important;
+}
