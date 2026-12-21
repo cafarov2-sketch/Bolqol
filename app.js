@@ -191,6 +191,7 @@ function renderKeyMatchPrediction(data) {
       <div><small>ÜST 2.5</small><b>${p.over25}%</b></div>
     </div>
     <p class="key-prediction-explanation">${esc(explanation)}</p>
+    <button class="key-analysis-toggle" type="button" data-toggle-analysis aria-expanded="false">Ətraflı təhlil <span>＋</span></button>
   `;
 }
 
@@ -299,6 +300,17 @@ function renderKeyMatches(matches) {
 
 if (keyMatchesGrid) {
   keyMatchesGrid.addEventListener('click', event => {
+    const analysisToggle = event.target.closest('[data-toggle-analysis]');
+    if (analysisToggle) {
+      const card = analysisToggle.closest('.key-match-card');
+      const expanded = card?.classList.toggle('analysis-expanded') || false;
+      analysisToggle.setAttribute('aria-expanded', String(expanded));
+      analysisToggle.innerHTML = expanded
+        ? 'Qısa göstər <span>−</span>'
+        : 'Ətraflı təhlil <span>＋</span>';
+      return;
+    }
+
     const button = event.target.closest('[data-open-key-match]');
     if (!button) return;
     const id = button.dataset.openKeyMatch;
