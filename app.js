@@ -534,28 +534,23 @@ function renderMatches(matches) {
   const canonicalLeagueKey = value => {
     let name = normalizeLeagueLabel(value);
     const aliases = {
-      'english premier league': 'premier league',
-      'england premier league': 'premier league',
-      'premier league england': 'premier league',
-      'spanish la liga': 'la liga',
-      'spain la liga': 'la liga',
       'laliga': 'la liga',
-      'italian serie a': 'serie a',
-      'italy serie a': 'serie a',
-      'german bundesliga': 'bundesliga',
       'bundesliga 1': 'bundesliga',
-      'french ligue 1': 'ligue 1',
-      'france ligue 1': 'ligue 1',
-      'portuguese primeira liga': 'primeira liga',
-      'netherlands eredivisie': 'eredivisie',
-      'dutch eredivisie': 'eredivisie',
-      'turkish super lig': 'super lig',
-      'turkiye super lig': 'super lig',
       'uefa champions league': 'champions league',
       'uefa europa league': 'europa league',
       'uefa europa conference league': 'conference league',
       'uefa conference league': 'conference league'
     };
+
+    // Provayderlər ölkəni liqa adının əvvəlinə, sonuna və ya mötərizəyə yaza bilir.
+    name = name
+      .replace(/^(england|english)\\s+/, '')
+      .replace(/\\s+(england|english)$/, '')
+      .replace(/\\s+england\\s+/g, ' ')
+      .replace(/^(spain|spanish|italy|italian|germany|german|france|french|portugal|portuguese|netherlands|dutch|turkey|turkish)\\s+/, '')
+      .replace(/\\s+(england|spain|italy|germany|france|portugal|netherlands|turkey)$/, '')
+      .trim();
+
     return aliases[name] || name;
   };
 
