@@ -185,7 +185,7 @@ function renderKeyMatchPrediction(data, match = {}) {
       <div class="bolqol-analysis bolqol-analysis-unavailable">
         <div class="bolqol-analysis-top">
           <div>
-            <button class="bolqol-analysis-kicker bolqol-story-toggle" type="button" data-toggle-match-story aria-expanded="false">OYUN HAQQINDA <span aria-hidden="true">＋</span></button>
+            <span class="bolqol-analysis-kicker">OYUN HAQQINDA</span>
             <strong class="bolqol-analysis-choice">${status}</strong>
           </div>
           <div class="bolqol-analysis-confidence">
@@ -193,7 +193,7 @@ function renderKeyMatchPrediction(data, match = {}) {
             <span>${isLive(match) || isFinished(match) ? 'cari hesab' : 'oyun hesabı'}</span>
           </div>
         </div>
-        <div class="bolqol-match-story-content" data-match-story-content hidden><p class="key-prediction-explanation">${detail}. Matçın təhlili üçün əlavə statistika gözlənilir.</p></div>
+        <p class="key-prediction-explanation">${detail}. Matçın təhlili üçün əlavə statistika gözlənilir.</p>
       </div>
     `;
   }
@@ -208,7 +208,8 @@ function renderKeyMatchPrediction(data, match = {}) {
           <strong class="bolqol-analysis-choice">OYUN HAQQINDA</strong>
         </div>
       </div>
-      <div class="bolqol-match-story-content" data-match-story-content hidden><div class="key-prediction-explanation bolqol-match-story">${esc([explanation, liveScore].filter(Boolean).join(' '))}</div><div class="bolqol-analysis-footnote">Təhlil komandaların son oyunları, ev-səfər göstəriciləri və qarşılıqlı görüşləri əsasında hazırlanır.</div></div>
+      <div class="key-prediction-explanation bolqol-match-story">${esc([explanation, liveScore].filter(Boolean).join(' '))}</div>
+      <div class="bolqol-analysis-footnote">Təhlil komandaların son oyunları, ev-səfər göstəriciləri və qarşılıqlı görüşləri əsasında hazırlanır.</div>
     </div>
   `;
 }
@@ -320,20 +321,6 @@ function renderKeyMatches(matches) {
 
 if (keyMatchesGrid) {
   keyMatchesGrid.addEventListener('click', event => {
-    const storyToggle = event.target.closest('[data-toggle-match-story]');
-    if (storyToggle) {
-      const box = storyToggle.closest('.bolqol-analysis');
-      const content = box?.querySelector('[data-match-story-content]');
-      if (content) {
-        const expanded = content.hidden;
-        content.hidden = !expanded;
-        storyToggle.setAttribute('aria-expanded', String(expanded));
-        const mark = storyToggle.querySelector('span');
-        if (mark) mark.textContent = expanded ? '−' : '＋';
-      }
-      return;
-    }
-
     const analysisToggle = event.target.closest('[data-toggle-analysis]');
     if (analysisToggle) {
       const card = analysisToggle.closest('.key-match-card');
