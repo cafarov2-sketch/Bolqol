@@ -486,7 +486,7 @@ app.get('/api/fixtures', async (req, res) => {
 });
 
 /* FOOTBALL-DATA.ORG — ehtiyat futbol mənbəyi */
-const FOOTBALL_DATA_COMPETITIONS = 'CL,WC,EC,PL,PD,SA,BL1,FL1,PPL';
+const FOOTBALL_DATA_COMPETITIONS = 'BSA,ELC,PL,CL,EC,FL1,BL1,SA,DED,PPL,CLI,PD,WC';
 const footballDataCache = new Map();
 async function footballDataMatches(from, to) {
   if (!FOOTBALL_DATA_API_KEY) return [];
