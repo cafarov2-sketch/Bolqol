@@ -2122,6 +2122,11 @@ function renderDetails(data) {
     </div>
 
     <div class="league-group" style="padding:16px;margin-top:14px">
+      <h3>📊 Komandaların statistikası və analiz</h3>
+      <div id="team-form-content">Yüklənir...</div>
+    </div>
+
+    <div class="league-group" style="padding:16px;margin-top:14px">
       <h3>Matç statistikası</h3>
       ${renderStatistics(data.statistics)}
     </div>
@@ -2129,11 +2134,6 @@ function renderDetails(data) {
     <div class="league-group" style="padding:16px;margin-top:14px">
       <h3>⚽ Matç hadisələri</h3>
       ${renderEvents(data.events)}
-    </div>
-
-    <div class="league-group" style="padding:16px;margin-top:14px">
-      <h3>📊 Komandaların statistikası və analiz</h3>
-      <div id="team-form-content">Yüklənir...</div>
     </div>
   `;
 
