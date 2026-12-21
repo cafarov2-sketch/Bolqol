@@ -10,6 +10,7 @@ let refreshTimer = null;
 let requestNumber = 0;
 
 const savedPredictionRequests = new Set();
+const matchesById = new Map();
 const homePredictionCache = new Map();
 
 function getDate(offset = 0) {
@@ -88,7 +89,8 @@ function renderMatch(match) {
   const id = match.fixture?.id;
 
   const isFootballData = match.provider === 'Football-Data.org';
-  const showPrediction = !isFootballData && !isLive(match) && !isFinished(match);
+  const isSportAPI = match.provider === 'SportAPI';
+  const showPrediction = !isFootballData && !isSportAPI && !isLive(match) && !isFinished(match);
 
   return `
     <div class="match" data-match-id="${esc(id)}" style="cursor:pointer">
@@ -124,7 +126,7 @@ function renderMatch(match) {
       ` : ''}
 
       <div class="meta" style="grid-column:1/-1;text-align:center">
-        ${isFootballData ? 'Football-Data.org · Ətraflı statistika mövcud deyil' : 'Matç statistikası ›'}
+        ${isFootballData ? 'Football-Data.org · Ətraflı statistika mövcud deyil' : isSportAPI ? 'SportAPI · Matç statistikası ›' : 'Matç statistikası ›'}
       </div>
     </div>
   `;
@@ -134,6 +136,10 @@ function renderMatch(match) {
 
 function renderMatches(matches) {
   if (!Array.isArray(matches)) matches = [];
+  matchesById.clear();
+  matches.forEach(match => {
+    if (match.fixture?.id != null) matchesById.set(String(match.fixture.id), match);
+  });
 
   if (!matches.length) {
     matchesBox.innerHTML = '<div class="empty">Bu tarix üçün oyun tapılmadı.</div>';
@@ -1457,6 +1463,71 @@ function renderDetails(data) {
   loadTeamForm(home, away, data.fixture);
 }
 
+function renderSportApiDetails(match, statistics) {
+  const home = match.teams?.home || {};
+  const away = match.teams?.away || {};
+  const goals = match.goals || {};
+  const stats = statistics?.statistics || null;
+  const labels = {
+    shots: 'Ümumi zərbələr',
+    shots_on_target: 'Qapıya dəqiq zərbələr',
+    shots_off_target: 'Qapıdan kənar zərbələr',
+    fouls: 'Faullar',
+    total_passes: 'Ötürmələr',
+    pass_accuracy: 'Ötürmə dəqiqliyi (%)',
+    tackles: 'Müdafiə müdaxilələri',
+    tackle_success: 'Müdaxilələrin uğuru (%)',
+    saves: 'Qapıçının seyvləri',
+    yellow_cards: 'Sarı vərəqələr',
+    red_cards: 'Qırmızı vərəqələr',
+    corners: 'Künc zərbələri',
+    possession: 'Topa sahibolma (%)'
+  };
+
+  let statsHtml = '<p class="empty">Bu oyun üçün statistika hələ mövcud deyil.</p>';
+  if (stats && stats.home && stats.away) {
+    const rows = Object.keys(labels).filter(key =>
+      stats.home[key] != null || stats.away[key] != null
+    );
+    if (rows.length) {
+      statsHtml = rows.map(key => `
+        <div style="display:grid;grid-template-columns:1fr 1.5fr 1fr;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid #e3e8ef;text-align:center">
+          <strong>${esc(stats.home[key] ?? '-')}</strong>
+          <span style="font-size:13px;color:#64748b">${labels[key]}</span>
+          <strong>${esc(stats.away[key] ?? '-')}</strong>
+        </div>
+      `).join('');
+    }
+  }
+
+  matchesBox.innerHTML = `
+    <div style="margin-bottom:15px">
+      <button id="back-to-matches">← Oyunlara qayıt</button>
+    </div>
+    <div class="league-group" style="padding:16px">
+      <div style="text-align:center;color:#718096;font-size:13px">${esc(match.league?.name || '')}</div>
+      <div style="display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;text-align:center;padding:18px 0">
+        <div>${teamHTML(home)}</div>
+        <strong style="font-size:25px">${goals.home ?? '-'} : ${goals.away ?? '-'}</strong>
+        <div>${teamHTML(away)}</div>
+      </div>
+      <div style="text-align:center;color:#718096;font-size:12px">${esc(match.fixture?.status?.long || 'Matç statistikası')}</div>
+    </div>
+    <div class="league-group" style="padding:16px;margin-top:14px">
+      <h3>📊 Matç statistikası</h3>
+      <div style="display:grid;grid-template-columns:1fr 1.5fr 1fr;gap:8px;text-align:center;font-size:12px;color:#64748b;padding:8px 0">
+        <strong>${esc(home.name)}</strong><span>Göstərici</span><strong>${esc(away.name)}</strong>
+      </div>
+      ${statsHtml}
+      <p style="font-size:11px;color:#94a3b8;margin-top:12px">Mənbə: SportAPI</p>
+    </div>
+    <div class="league-group" style="padding:16px;margin-top:14px">
+      <h3>ℹ️ Qeyd</h3>
+      <p>Bu oyun üçün SportAPI mənbəyindən əldə edilən statistik göstəricilər göstərilir. Komandaların forma və qarşılıqlı oyun analizi bu mənbə üçün hələ qoşulmayıb.</p>
+    </div>
+  `;
+}
+
 async function loadMatchDetails(id) {
   if (!id) return;
 
@@ -1466,6 +1537,17 @@ async function loadMatchDetails(id) {
   matchesBox.innerHTML = '<div class="empty">Matç məlumatları yüklənir...</div>';
 
   try {
+    const selectedMatch = matchesById.get(String(id));
+    if (selectedMatch?.provider === 'SportAPI') {
+      const sportApiId = selectedMatch.sportApiId || String(id).replace(/^sp-/, '');
+      const response = await fetch(`/api/sportapi/stats/${sportApiId}`);
+      if (!response.ok) throw new Error('SportAPI statistikası tapılmadı');
+      const statistics = await response.json();
+      if (current !== requestNumber) return;
+      renderSportApiDetails(selectedMatch, statistics);
+      return;
+    }
+
     const response = await fetch(`/api/match/${id}`);
     if (!response.ok) throw new Error('Matç tapılmadı');
 
@@ -1492,9 +1574,10 @@ async function loadMatches() {
   statusBox.textContent = 'Oyunlar yüklənir...';
 
   try {
-    const [sportmonksResponse, footballDataResponse] = await Promise.all([
+    const [sportmonksResponse, footballDataResponse, sportApiResponse] = await Promise.all([
       fetch(`/api/fixtures?date=${selectedDate}`),
-      fetch(`/api/football-data/matches?date=${selectedDate}`).catch(() => null)
+      fetch(`/api/football-data/matches?date=${selectedDate}`).catch(() => null),
+      fetch(`/api/sportapi/matches?date=${selectedDate}`).catch(() => null)
     ]);
 
     if (!sportmonksResponse.ok) throw new Error('Server xətası');
@@ -1538,7 +1621,19 @@ async function loadMatches() {
       }));
     }
 
-    const allMatches = [...sportmonksMatches, ...footballDataMatches]
+    let sportApiMatches = [];
+    if (sportApiResponse?.ok) {
+      const sportApiData = await sportApiResponse.json();
+      const existing = new Set(sportmonksMatches.map(match =>
+        `${String(match.teams?.home?.name || '').toLowerCase()}|${String(match.teams?.away?.name || '').toLowerCase()}`
+      ));
+      sportApiMatches = (sportApiData.matches || []).filter(match => {
+        const key = `${String(match.teams?.home?.name || '').toLowerCase()}|${String(match.teams?.away?.name || '').toLowerCase()}`;
+        return !existing.has(key);
+      });
+    }
+
+    const allMatches = [...sportmonksMatches, ...sportApiMatches, ...footballDataMatches]
       .sort((a, b) => new Date(a.fixture?.date) - new Date(b.fixture?.date));
 
     renderMatches(allMatches);
