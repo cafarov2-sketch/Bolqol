@@ -2117,6 +2117,11 @@ function renderDetails(data) {
     </div>
 
     <div class="league-group" style="padding:16px;margin-top:14px">
+      <h3>🧠 BOLQOL — İzahlı proqnoz</h3>
+      <div id="detail-bolqol-explanation">Komandaların statistikası əsasında təhlil hazırlanır...</div>
+    </div>
+
+    <div class="league-group" style="padding:16px;margin-top:14px">
       <h3>Matç statistikası</h3>
       ${renderStatistics(data.statistics)}
     </div>
@@ -2132,7 +2137,33 @@ function renderDetails(data) {
     </div>
   `;
 
+  loadDetailBolqolPrediction(data);
   loadTeamForm(home, away, data.fixture);
+}
+
+async function loadDetailBolqolPrediction(match) {
+  const box = document.getElementById('detail-bolqol-explanation');
+  if (!box) return;
+  try {
+    const result = await buildFixturePrediction(match);
+    const currentBox = document.getElementById('detail-bolqol-explanation');
+    if (!currentBox) return;
+    if (!result) {
+      currentBox.innerHTML = '<p class="empty">Bu oyun üçün etibarlı izahlı proqnoz hazırlamağa kifayət qədər statistik məlumat yoxdur.</p>';
+      return;
+    }
+    const homeName = match.teams?.home?.name || 'Ev sahibi';
+    const awayName = match.teams?.away?.name || 'Qonaq';
+    currentBox.innerHTML =
+      (result.prediction ? renderPrediction(result.prediction, homeName, awayName) : '') +
+      (result.explanation
+        ? '<p class="key-prediction-explanation" style="line-height:1.65;margin-top:12px">' + esc(result.explanation) + '</p>'
+        : '');
+  } catch (error) {
+    console.warn('BOLQOL izahlı proqnoz yüklənmədi:', error);
+    const currentBox = document.getElementById('detail-bolqol-explanation');
+    if (currentBox) currentBox.innerHTML = '<p class="empty">İzahlı proqnozu hazırda əldə etmək mümkün olmadı.</p>';
+  }
 }
 
 async function loadSportApiTeamAnalysis(home, away) {
@@ -2241,7 +2272,7 @@ function renderSportApiDetails(match, statistics) {
       <div style="text-align:center;color:#718096;font-size:12px">${esc(match.fixture?.status?.long || 'Matç statistikası')}</div>
     </div>
     <div class="league-group" style="padding:16px;margin-top:14px">
-      <h3>🧠 BOLQOL avtomatik proqnozu</h3>
+      <h3>🧠 BOLQOL — İzahlı proqnoz</h3>
       <div id="sportapi-match-prediction">Proqnoz hesablanır...</div>
     </div>
     <div class="league-group" style="padding:16px;margin-top:14px">
