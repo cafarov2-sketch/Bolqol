@@ -1829,8 +1829,19 @@ app.get('/api/sportapi/matches', async (req, res) => {
           match.league_zone || match.country_name || match.country || ''
         ).toLowerCase();
         const leagueName = String(match.league_name || '').toLowerCase();
+        const leagueGender = String(
+          match.league_gender || match.gender || match.category || ''
+        ).toLowerCase();
 
-        // Əsas liqalar ID siyahısında olmasa belə İngiltərə və İtaliya oyunlarını buraxma.
+        // Qadınlar liqalarını bütün hallarda siyahıdan çıxar.
+        const isWomensLeague =
+          /women|woman|ladies|female|\\bwsl\\b|\\bwo\\b/.test(
+            leagueName + ' ' + leagueGender
+          );
+
+        if (isWomensLeague) return false;
+
+        // Əsas liqalar ID siyahısında olmasa belə İngiltərə və İtaliyanın kişi liqalarını buraxma.
         const englandOrItaly =
           /england|italy|italia|gb-eng|\\bit\\b/.test(leagueCountry) ||
           /premier league|championship|league one|league two|serie a|serie b|coppa italia/.test(leagueName);
