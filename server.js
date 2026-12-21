@@ -1797,7 +1797,8 @@ app.get('/api/sportapi/matches', async (req, res) => {
       });
     }
 
-    const cached = sportApiMatchesCache.get(date);
+    const cacheKey = `${date}:${req.query.all === '1' ? 'all' : 'main'}`;
+    const cached = sportApiMatchesCache.get(cacheKey);
     if (cached && Date.now() - cached.time < 60000) {
       return res.json(cached.data);
     }
@@ -1825,6 +1826,10 @@ app.get('/api/sportapi/matches', async (req, res) => {
 
     const matches = (result.data || [])
       .filter(match => {
+        // Canli merkez ucun SportAPI-nin butun liqalarini goster.
+        // Ana sehife ucun kohne esas-liqa filtri saxlanilir.
+        if (req.query.all === '1') return true;
+
         const leagueCountry = String(
           match.league_zone || match.country_name || match.country || ''
         ).toLowerCase();
@@ -1904,7 +1909,7 @@ app.get('/api/sportapi/matches', async (req, res) => {
     }).filter(match => match.fixture.date);
 
     const data = { ok: true, provider: 'SportAPI', date, total: matches.length, matches };
-    sportApiMatchesCache.set(date, { time: Date.now(), data });
+    sportApiMatchesCache.set(cacheKey, { time: Date.now(), data });
     res.set('Cache-Control', 'public, max-age=30');
     res.json(data);
   } catch (error) {
