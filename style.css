@@ -329,3 +329,28 @@ img{max-width:100%}
   .match-stat-home,.match-stat-away{font-size:12px}
   .match-stat-name{font-size:10px}
 }
+
+
+/* Team recent form — compact balanced summary */
+.team-form-card{padding:15px;margin:14px 0;min-width:0;overflow:hidden}
+.team-form-header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.team-form-heading{margin:0;font-size:15px;font-weight:900;color:#172b45}
+.team-form-caption{font-size:9px;font-weight:900;letter-spacing:.6px;color:#8190a4;white-space:nowrap}
+.team-form-sequence{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin-bottom:13px}
+.team-form-chip{display:flex;align-items:center;justify-content:center;min-height:34px;border-radius:8px;font-size:14px;font-weight:950}
+.team-form-chip.win{background:#e5f7ee;color:#07865b}
+.team-form-chip.draw{background:#fff4df;color:#a16b12}
+.team-form-chip.loss{background:#fff0f2;color:#d13d50}
+.team-form-extra{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:12px 0}
+.team-form-extra>div{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;padding:10px 4px;border:1px solid #e7edf5;border-radius:9px;background:#f7f9fc;text-align:center}
+.team-form-extra strong{font-size:19px;line-height:1.1;font-weight:950;color:#1c3d63;font-variant-numeric:tabular-nums}
+.team-form-extra span{font-size:9px;font-weight:750;color:#74849a;line-height:1.25}
+.team-form-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.team-form-summary .team-form-stat{display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;padding:9px 5px;border-radius:9px;font-size:10px}
+.team-form-summary .team-form-stat strong{font-size:17px;font-weight:950;font-variant-numeric:tabular-nums}
+.team-form-list{margin-top:10px}
+.team-form-row{display:grid;grid-template-columns:22px minmax(0,1fr) 48px minmax(82px,auto);align-items:center;gap:8px}
+.team-form-opponent{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;font-weight:750;color:#3e526d}
+.team-form-score{text-align:center;font-size:12px;font-variant-numeric:tabular-nums}
+.team-form-result{text-align:right;font-size:10px;font-weight:850}
+@media(max-width:420px){.team-form-card{padding:12px}.team-form-sequence{gap:5px}.team-form-row{grid-template-columns:18px minmax(0,1fr) 42px minmax(74px,auto);gap:5px}.team-form-opponent{font-size:10px}.team-form-result{font-size:9px}}
