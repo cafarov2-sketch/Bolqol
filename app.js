@@ -93,50 +93,49 @@ function isFinished(match) {
 
 /* ANA SƏHİFƏ MATÇ KARTI */
 
+function getMatchTime(match) {
+  if (isLive(match)) {
+    const minute = match.fixture?.status?.minute;
+    const short = String(match.fixture?.status?.short || '').toUpperCase();
+    const label = short === 'HT' || short === 'BT' ? 'FASİL' : 'CANLI';
+    return `<span class="match-time-live">${label}</span><small>${minute != null ? esc(minute) + "'" : '•'}</small>`;
+  }
+  if (isFinished(match)) return '<span class="match-time-finished">BİTİB</span>';
+  const short = String(match.fixture?.status?.short || '').toUpperCase();
+  if (['PST', 'POSTPONED'].includes(short)) return '<span class="match-time-delayed">TƏXİRƏ SALINIB</span>';
+  if (['CANC', 'CANCELLED', 'ABD', 'AWD', 'WO'].includes(short)) return '<span class="match-time-delayed">LƏĞV EDİLİB</span>';
+  const date = match.fixture?.date;
+  if (!date) return '<span>--:--</span>';
+  return new Date(date).toLocaleTimeString('az-AZ', {
+    hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Baku'
+  });
+}
+
+/* FUTBOL24 ÜSLUBUNDA YIĞCAM OYUN SƏTRİ */
 function renderMatch(match) {
   const home = match.teams?.home || {};
   const away = match.teams?.away || {};
   const goals = match.goals || {};
   const id = match.fixture?.id;
-
   const isFootballData = match.provider === 'Football-Data.org';
   const isSportAPI = match.provider === 'SportAPI';
-  const showPrediction = !isFootballData && !isSportAPI && !isLive(match) && !isFinished(match);
+  const live = isLive(match);
+  const finished = isFinished(match);
+  const showPrediction = !isFootballData && !isSportAPI && !live && !finished;
 
   return `
-    <div class="match" data-match-id="${esc(id)}" style="cursor:pointer">
+    <div class="match ${live ? 'match-live' : ''}" data-match-id="${esc(id)}" style="cursor:pointer">
+      <div class="match-time">${getMatchTime(match)}</div>
       ${teamHTML(home)}
-
-      <div class="score">
-        ${goals.home ?? '-'} : ${goals.away ?? '-'}
-        <div class="meta">${getStatus(match)}</div>
-      </div>
-
+      <div class="score">${goals.home ?? '-'} : ${goals.away ?? '-'}</div>
       ${teamHTML(away)}
-
       ${showPrediction ? `
-        <div
-          id="home-prediction-${esc(id)}"
-          style="
-            grid-column:1/-1;
-            margin-top:12px;
-            padding:13px;
-            border:1px solid #dce4ee;
-            border-radius:11px;
-            background:#f8fafc;
-            cursor:pointer;
-          "
-        >
-          <div style="font-weight:700;margin-bottom:8px">
-            🧠 BOLQOL — İzahlı proqnoz
-          </div>
-          <div style="font-size:13px;color:#64748b">
-            Proqnoz hesablanır...
-          </div>
+        <div id="home-prediction-${esc(id)}" style="grid-column:1/-1;margin-top:8px;padding:11px 13px;border:1px solid #dce4ee;border-radius:9px;background:#f8fafc;cursor:pointer">
+          <div style="font-weight:700;margin-bottom:6px">🧠 BOLQOL — İzahlı proqnoz</div>
+          <div style="font-size:13px;color:#64748b">Proqnoz hesablanır...</div>
         </div>
       ` : ''}
-
-      <div class="meta" style="grid-column:1/-1;text-align:center">
+      <div class="meta match-row-footer" style="grid-column:1/-1;text-align:center">
         ${isFootballData ? 'Football-Data.org · Ətraflı statistika mövcud deyil' : isSportAPI ? 'SportAPI · Matç statistikası ›' : 'Matç statistikası ›'}
       </div>
     </div>
