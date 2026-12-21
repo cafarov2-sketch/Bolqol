@@ -127,7 +127,8 @@ app.get('/api/health', (req, res) => {
     service: 'BOLQOL',
     provider: 'Sportmonks',
     tokenConfigured: Boolean(API_TOKEN),
-    databaseConfigured: Boolean(supabase)
+    databaseConfigured: Boolean(supabase),
+    openAiConfigured: Boolean(OPENAI_API_KEY)
   });
 });
 
