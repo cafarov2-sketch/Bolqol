@@ -1394,3 +1394,57 @@ footer {
   }
 }
 
+
+/* MATÇ HADİSƏLƏRİ — ZAMAN XƏTTİ */
+.event-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin-top: 8px;
+}
+.event-row {
+  display: grid;
+  grid-template-columns: 42px 30px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  padding: 12px 4px;
+  border-bottom: 1px solid #e8edf3;
+}
+.event-row:last-child { border-bottom: 0; }
+.event-minute {
+  color: #64748b;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.event-icon {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #f1f5f9;
+  font-size: 15px;
+}
+.event-goal .event-icon { background: #dcfce7; }
+.event-yellow-card .event-icon { background: #fef3c7; }
+.event-red-card .event-icon { background: #fee2e2; }
+.event-substitution .event-icon { background: #dbeafe; }
+.event-content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  min-width: 0;
+  font-size: 13px;
+}
+.event-player { color: #1e293b; font-weight: 600; }
+.event-related, .event-detail, .event-team {
+  color: #64748b;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 420px) {
+  .event-row { grid-template-columns: 36px 28px minmax(0, 1fr); gap: 8px; }
+}
