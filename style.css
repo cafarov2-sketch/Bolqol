@@ -354,3 +354,44 @@ img{max-width:100%}
 .team-form-score{text-align:center;font-size:12px;font-variant-numeric:tabular-nums}
 .team-form-result{text-align:right;font-size:10px;font-weight:850}
 @media(max-width:420px){.team-form-card{padding:12px}.team-form-sequence{gap:5px}.team-form-row{grid-template-columns:18px minmax(0,1fr) 42px minmax(74px,auto);gap:5px}.team-form-opponent{font-size:10px}.team-form-result{font-size:9px}}
+
+
+/* Team form typography and spacing correction */
+.team-form-card,
+.team-form-card *{box-sizing:border-box}
+.team-form-card{width:100%;min-width:0;overflow:hidden}
+.team-form-header{min-width:0;flex-wrap:wrap;align-items:flex-start}
+.team-form-heading{min-width:0;line-height:1.35;overflow-wrap:anywhere}
+.team-form-sequence{width:100%;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.team-form-chip{width:100%;min-width:0;min-height:38px;line-height:1}
+.team-form-summary{width:100%;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.team-form-summary .team-form-stat{
+  min-width:0;min-height:66px;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:5px;padding:10px 4px;
+  line-height:1.25;text-align:center;white-space:normal
+}
+.team-form-summary .team-form-stat strong{
+  display:block;margin:0;font-size:20px;line-height:1.1
+}
+.team-form-summary .team-form-stat span{
+  display:block;max-width:100%;font-size:10px;line-height:1.25;
+  white-space:normal;overflow-wrap:anywhere;text-align:center
+}
+.team-form-extra{width:100%;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.team-form-extra>div{min-width:0;min-height:66px;padding:9px 4px;gap:6px}
+.team-form-extra strong{display:block;line-height:1.15}
+.team-form-extra span{display:block;max-width:100%;line-height:1.25;white-space:normal;overflow-wrap:anywhere;text-align:center}
+.team-form-row{
+  width:100%;min-width:0;grid-template-columns:22px minmax(0,1fr) 48px minmax(76px,auto);
+  gap:7px;padding:10px 2px;line-height:1.35
+}
+.team-form-index,.team-form-score,.team-form-result{display:block;line-height:1.35;white-space:nowrap}
+.team-form-opponent{min-width:0;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:420px){
+  .team-form-sequence{gap:5px}
+  .team-form-summary,.team-form-extra{gap:5px}
+  .team-form-summary .team-form-stat{min-height:62px;padding:9px 3px;gap:4px}
+  .team-form-summary .team-form-stat strong,.team-form-extra strong{font-size:17px}
+  .team-form-summary .team-form-stat span,.team-form-extra span{font-size:9px}
+  .team-form-row{grid-template-columns:18px minmax(0,1fr) 42px minmax(70px,auto);gap:5px}
+}
