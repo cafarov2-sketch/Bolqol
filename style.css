@@ -1813,3 +1813,36 @@ footer {
 .live-nav-button.has-live .live-nav-dot { animation:liveBlink 1s infinite; }
 .live-match-progress { min-width:0; }
 .live-latest-event { min-width:0; }
+
+
+/* GÜNÜN ƏSAS OYUNLARI */
+.key-matches-section{max-width:1200px;margin:24px auto 34px;padding:0 22px}
+.key-matches-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:15px}
+.key-matches-heading h2{margin:5px 0 4px;font-size:24px;line-height:1.25;letter-spacing:-.5px;color:var(--text)}
+.key-matches-heading p{margin:0;color:var(--muted);font-size:12px}
+.key-matches-date{flex-shrink:0;padding:7px 11px;border:1px solid var(--line);border-radius:20px;background:#fff;color:#65748a;font-size:11px;font-weight:700}
+.key-matches-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
+.key-match-card{min-width:0;padding:14px;background:#fff;border:1px solid var(--line);border-radius:13px;box-shadow:0 3px 12px #1723330a;display:flex;flex-direction:column;gap:11px}
+.key-match-card.is-live{border-color:#f1c4c8;box-shadow:0 3px 14px #e5394510}
+.key-match-card-head{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:25px}
+.key-match-league{min-width:0;color:#6d7b8d;font-size:10px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.key-match-time{flex-shrink:0;padding:4px 7px;border-radius:5px;background:#f0f4f8;color:#536174;font-size:9px;font-weight:850;white-space:nowrap}
+.key-match-card.is-live .key-match-time{background:#fff0f1;color:#d92e40}
+.key-match-teams{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:7px;min-height:58px;padding:8px 0;border-top:1px solid #eef1f5;border-bottom:1px solid #eef1f5}
+.key-match-team{min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center}
+.key-match-team img,.key-team-placeholder{width:30px;height:30px;object-fit:contain;display:grid;place-items:center;font-size:22px}
+.key-match-team b{width:100%;font-size:11px;line-height:1.3;overflow-wrap:anywhere}
+.key-match-score{font-size:13px;font-weight:900;color:var(--red);white-space:nowrap}
+.key-match-analysis-title{font-size:10px;font-weight:900;letter-spacing:.35px;color:var(--blue)}
+.key-match-prediction{min-height:94px}
+.key-prediction-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.key-prediction-stats>div{min-width:0;padding:8px 4px;border-radius:8px;background:#f1f5f9;text-align:center}
+.key-prediction-stats small{display:block;min-height:25px;color:#718096;font-size:9px;line-height:1.25}
+.key-prediction-stats b{display:block;color:#172333;font-size:13px;overflow-wrap:anywhere}
+.key-prediction-explanation{margin:8px 0 0;color:#64748b;font-size:10px;line-height:1.45}
+.key-prediction-unavailable{padding:12px 9px;background:#f7f9fc;border-radius:8px;color:#7b8796;font-size:11px;line-height:1.5}
+.key-match-open{display:flex;align-items:center;justify-content:space-between;width:100%;margin-top:auto;padding:9px 11px;border:1px solid #dce5f0;border-radius:8px;background:#f8fafc;color:var(--blue);font-size:11px;font-weight:800}
+.key-match-open:hover{background:#edf4ff}
+.key-matches-empty{grid-column:1/-1;padding:20px;border:1px dashed #ccd6e2;border-radius:11px;background:#fff;text-align:center;color:var(--muted);font-size:12px}
+@media(max-width:1000px){.key-matches-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){.key-matches-section{margin:18px auto 25px;padding:0 13px}.key-matches-heading h2{font-size:21px}.key-matches-heading p{font-size:11px}.key-matches-grid{grid-template-columns:1fr;gap:10px}.key-match-card{padding:13px}.key-match-teams{grid-template-columns:minmax(0,1fr) 58px minmax(0,1fr)}.key-match-team{flex-direction:row;justify-content:flex-start;text-align:left}.key-match-team.away{flex-direction:row-reverse;text-align:right}.key-match-team b{font-size:12px}.key-match-team img,.key-team-placeholder{flex:0 0 27px;width:27px;height:27px}.key-match-analysis-title{margin-top:1px}}
