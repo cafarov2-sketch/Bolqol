@@ -2273,10 +2273,11 @@ async function loadMatches() {
 
   try {
     // Provayderlərdən biri cavab verməsə, digərlərinin oyunlarını yenə göstər.
-    const [sportmonksResponse, footballDataResponse, sportApiResponse] = await Promise.all([
+    const [sportmonksResponse, footballDataResponse, sportApiResponse, liveResponse] = await Promise.all([
       fetch(`/api/fixtures?date=${selectedDate}`).catch(() => null),
       fetch(`/api/football-data/matches?date=${selectedDate}`).catch(() => null),
-      fetch(`/api/sportapi/matches?date=${selectedDate}`).catch(() => null)
+      fetch(`/api/sportapi/matches?date=${selectedDate}`).catch(() => null),
+      fetch('/api/live', { cache: 'no-store' }).catch(() => null)
     ]);
 
     const readMatches = async response => {
@@ -2289,10 +2290,11 @@ async function loadMatches() {
       }
     };
 
-    const [sportmonksMatches, footballDataRaw, sportApiRaw] = await Promise.all([
+    const [sportmonksMatches, footballDataRaw, sportApiRaw, liveRaw] = await Promise.all([
       readMatches(sportmonksResponse),
       readMatches(footballDataResponse),
-      readMatches(sportApiResponse)
+      readMatches(sportApiResponse),
+      readMatches(liveResponse)
     ]);
 
     if (!sportmonksResponse?.ok && !footballDataResponse?.ok && !sportApiResponse?.ok) {
@@ -2350,6 +2352,8 @@ async function loadMatches() {
       .sort((a, b) => new Date(a.fixture?.date) - new Date(b.fixture?.date));
 
     renderMatches(allMatches);
+    // Canlı oyunları seçilmiş günün matçlarından asılı saxlamırıq.
+    renderLiveGames(liveResponse?.ok ? liveRaw : allMatches.filter(isLive));
 
     statusBox.textContent = `${selectedDate} · ${allMatches.length} oyun`;
 
