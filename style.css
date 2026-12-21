@@ -1044,3 +1044,28 @@ footer {
     min-width: 50px;
   }
 }
+
+/* Komanda adlarını böyütmək */
+.match .team {
+  font-size: 17px !important;
+  font-weight: 700 !important;
+  line-height: 1.4 !important;
+}
+
+.match .team span {
+  font-size: 17px !important;
+  font-weight: 700 !important;
+}
+
+.match .team-logo {
+  width: 30px !important;
+  height: 30px !important;
+  object-fit: contain;
+}
+
+@media (max-width: 600px) {
+  .match .team,
+  .match .team span {
+    font-size: 16px !important;
+  }
+}
