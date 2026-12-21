@@ -2094,3 +2094,16 @@ body{background:#fff!important}
   border-color:#91c5d7!important;
   color:#285064!important;
 }
+
+
+/* 4-cü və 5-ci əsas oyun kartlarının yeni rəngləri */
+.key-match-card.tone-3{
+  background:#d9eee9!important;
+  border-color:#9bcfc3!important;
+  color:#28564d!important;
+}
+.key-match-card.tone-4{
+  background:#f2e0c9!important;
+  border-color:#d9bb91!important;
+  color:#604629!important;
+}
