@@ -1562,3 +1562,47 @@ footer {
   .live-match-list .score { min-width: 58px; font-size: 17px; }
   .live-match-list .team { font-size: 10px; }
 }
+
+/* FUTBOL24 ÜSLUBU — BÜTÜN OYUNLAR ÜÇÜN YIĞCAM NƏTİCƏ CƏDVƏLİ */
+.matches { display:block; gap:0; }
+.league-group { margin:0 0 13px; border:1px solid #dfe5ed; border-radius:9px; background:#fff; box-shadow:0 2px 7px #17233308; }
+.league-title { min-height:43px; padding:10px 13px; background:#edf2f7; color:#263548; font-size:12px; }
+.league-title:hover { background:#e5edf6; }
+.league-name { display:flex; align-items:center; gap:7px; }
+.league-name img { width:18px; height:18px; object-fit:contain; }
+.league-count { font-size:10px; color:#78879a; }
+.league-matches { display:block; }
+.match { display:grid; grid-template-columns:76px minmax(0,1fr) 76px minmax(0,1fr); align-items:center; gap:10px; min-height:57px; padding:10px 13px; border:0; border-bottom:1px solid #edf0f4; border-radius:0; background:#fff; transition:background .15s ease; }
+.match:hover { background:#f7faff; }
+.match:last-child { border-bottom:0; }
+.match-time { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; color:#66758a; font-size:12px; font-weight:750; font-variant-numeric:tabular-nums; text-align:center; line-height:1.25; }
+.match-time small { font-size:10px; color:#d7192d; }
+.match-time-live { color:#d7192d; font-size:10px; font-weight:900; letter-spacing:.3px; }
+.match-time-finished { color:#8792a1; font-size:10px; font-weight:800; }
+.match-time-delayed { color:#b7791f; font-size:9px; font-weight:800; }
+.match > .team { display:flex; align-items:center; width:100%; min-width:0; gap:7px; font-size:13px !important; font-weight:650 !important; }
+.match > .team:nth-child(2) { justify-content:flex-start; text-align:left; }
+.match > .team:nth-child(4) { justify-content:flex-end; flex-direction:row-reverse; text-align:right; }
+.match > .team span { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:13px !important; font-weight:650 !important; }
+.match > .team .team-logo { width:23px !important; height:23px !important; max-width:23px !important; max-height:23px !important; flex:0 0 23px; }
+.match > .score { justify-self:center; width:100%; min-width:0; color:#253449; font-size:17px; font-weight:900; line-height:1.2; white-space:nowrap; }
+.match-live > .score { color:#d7192d; }
+.match-row-footer { padding-top:5px; color:#9aa4b2; font-size:9px; }
+.match > [id^="home-prediction-"] { margin-top:4px !important; }
+@media (max-width:650px) {
+  .league-title { min-height:40px; padding:9px 10px; }
+  .match { grid-template-columns:48px minmax(0,1fr) 52px minmax(0,1fr); gap:5px; min-height:54px; padding:9px 7px; }
+  .match-time { font-size:10px; }
+  .match-time-live, .match-time-finished { font-size:8px; }
+  .match > .team { gap:4px; }
+  .match > .team span { font-size:11px !important; }
+  .match > .team .team-logo { width:19px !important; height:19px !important; max-width:19px !important; max-height:19px !important; flex-basis:19px; }
+  .match > .score { font-size:14px; }
+  .match-row-footer { font-size:8px; }
+}
+@media (max-width:380px) {
+  .match { grid-template-columns:43px minmax(0,1fr) 46px minmax(0,1fr); gap:3px; padding:8px 5px; }
+  .match > .team span { font-size:10px !important; }
+  .match > .team .team-logo { width:17px !important; height:17px !important; max-width:17px !important; max-height:17px !important; flex-basis:17px; }
+  .match > .score { font-size:13px; }
+}
