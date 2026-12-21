@@ -128,7 +128,8 @@ app.get('/api/health', (req, res) => {
     provider: 'Sportmonks',
     tokenConfigured: Boolean(API_TOKEN),
     databaseConfigured: Boolean(supabase),
-    openAiConfigured: Boolean(OPENAI_API_KEY)
+    openAiConfigured: Boolean(OPENAI_API_KEY),
+    footballDataConfigured: Boolean(FOOTBALL_DATA_API_KEY)
   });
 });
 
