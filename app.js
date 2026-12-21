@@ -182,12 +182,22 @@ function renderKeyMatchPrediction(data, match = {}) {
       ? 'Matçın cari nəticəsi'
       : 'Statistik proqnoz bu qarşılaşma üçün əlçatan deyil';
     return `
-      <div class="key-prediction-stats">
-        <div><small>Matçın vəziyyəti</small><b>${status}</b></div>
-        <div><small>${isLive(match) || isFinished(match) ? 'Cari hesab' : 'Oyun'}</small><b>${score}</b></div>
-        <div><small>Proqnoz ehtimalı</small><b>Hesablanmayıb</b></div>
+      <div class="bolqol-analysis bolqol-analysis-unavailable">
+        <div class="bolqol-analysis-top">
+          <div>
+            <span class="bolqol-analysis-kicker">BOLQOL MATÇ MƏLUMATI</span>
+            <strong class="bolqol-analysis-choice">${status}</strong>
+          </div>
+          <div class="bolqol-analysis-confidence">
+            <b>${score}</b>
+            <span>${isLive(match) || isFinished(match) ? 'cari hesab' : 'oyun hesabı'}</span>
+          </div>
+        </div>
+        <div class="bolqol-unavailable-note">
+          <span class="bolqol-unavailable-icon">i</span>
+          <span><b>Proqnoz ehtimalı hesablanmayıb</b><small>${detail}. Bu oyun üçün kifayət qədər statistik məlumat yoxdur.</small></span>
+        </div>
       </div>
-      <p class="key-prediction-explanation">${detail}. Rəqəmlər yalnız mənbədə mövcud olan məlumatlara əsasən göstərilir.</p>
     `;
   }
 
