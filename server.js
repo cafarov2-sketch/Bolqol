@@ -1915,6 +1915,59 @@ app.get('/api/sportapi/team-logo/:id', async (req, res) => {
   }
 });
 
+/* SPORTAPI TEAM DETAILS WITH RECENT MATCHES */
+const sportApiTeamCache = new Map();
+
+app.get('/api/sportapi/team/:id', async (req, res) => {
+  try {
+    const id = String(req.params.id || '');
+    if (!/^[0-9]+$/.test(id)) {
+      return res.status(400).json({ ok: false, error: 'Komanda ID-si yanlisdir.' });
+    }
+
+    const cached = sportApiTeamCache.get(id);
+    if (cached && Date.now() - cached.time < 6 * 60 * 60 * 1000) {
+      return res.json(cached.data);
+    }
+
+    if (!SPORTAPI_KEY) {
+      return res.status(503).json({ ok: false, error: 'SPORTAPI_KEY tapilmadi.' });
+    }
+
+    const response = await fetch(
+      `https://sportapi.ai/api/teams/${id}`,
+      { headers: { 'X-Api-Key': SPORTAPI_KEY } }
+    );
+    const result = await response.json();
+
+    if (!response.ok || result.success !== true) {
+      return res.status(response.status || 502).json({
+        ok: false,
+        error: result.error || result.message || `HTTP ${response.status}`
+      });
+    }
+
+    const data = {
+      ok: true,
+      provider: 'SportAPI',
+      team: result.team || null,
+      matches: Array.isArray(result.matches) ? result.matches : []
+    };
+
+    sportApiTeamCache.set(id, { time: Date.now(), data });
+    if (sportApiTeamCache.size > 300) {
+      const oldestKey = sportApiTeamCache.keys().next().value;
+      sportApiTeamCache.delete(oldestKey);
+    }
+
+    res.set('Cache-Control', 'public, max-age=300');
+    res.json(data);
+  } catch (error) {
+    console.error('SPORTAPI TEAM ERROR:', error.message);
+    res.status(503).json({ ok: false, error: error.message });
+  }
+});
+
 /* SPORTAPI MATCH STATISTICS TEST */
 app.get('/api/sportapi/stats/:id', async (req, res) => {
   try {
