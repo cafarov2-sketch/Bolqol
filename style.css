@@ -1806,3 +1806,10 @@ footer {
   .live-latest-info b { font-size:9px; }
   .live-latest-score { font-size:10px; }
 }
+
+
+/* CANLI MƏRKƏZİ — mobil və yenilənmə düzəlişləri */
+.live-games-panel[hidden] { display:none !important; }
+.live-nav-button.has-live .live-nav-dot { animation:liveBlink 1s infinite; }
+.live-match-progress { min-width:0; }
+.live-latest-event { min-width:0; }
