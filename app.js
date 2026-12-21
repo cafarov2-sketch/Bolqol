@@ -263,6 +263,8 @@ function renderKeyMatches(matches) {
 
   keyMatchesGrid.innerHTML = candidates.map(match => {
     const home = match.teams?.home || {};
+    // Əsas oyun kartından açılan təhlil üçün tam matç obyektini saxla.
+    if (match.fixture?.id != null) matchesById.set(String(match.fixture.id), match);
     const away = match.teams?.away || {};
     const fixtureId = match.fixture?.id;
     const live = isLive(match);
@@ -314,17 +316,9 @@ if (keyMatchesGrid) {
     const button = event.target.closest('[data-open-key-match]');
     if (!button) return;
     const id = button.dataset.openKeyMatch;
-    const target = [...document.querySelectorAll('.match[data-match-id]')]
-      .find(card => card.dataset.matchId === String(id));
+    // Ümumi proqnoz siyahısına deyil, seçilmiş əsas oyunun öz təhlilinə keç.
     document.getElementById('games')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    if (target) {
-      target.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      target.click();
-    } else {
-      // Əsas oyun kartının ID-si siyahıdakı kartla uyğun gəlməsə də,
-      // detalları birbaşa həmin matç ID-si ilə aç.
-      loadMatchDetails(id);
-    }
+    loadMatchDetails(id);
   });
 }
 
