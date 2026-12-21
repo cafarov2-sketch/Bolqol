@@ -277,7 +277,7 @@ function renderKeyMatches(matches) {
     const homeLogo = home.logo ? '<img src="' + esc(home.logo) + '" alt="" loading="lazy" onerror="this.style.display=\'none\'">' : '<span class="key-team-placeholder">⚽</span>';
     const awayLogo = away.logo ? '<img src="' + esc(away.logo) + '" alt="" loading="lazy" onerror="this.style.display=\'none\'">' : '<span class="key-team-placeholder">⚽</span>';
     return `
-      <article class="key-match-card ${live ? 'is-live' : ''}" data-key-match-id="${esc(fixtureId)}">
+      <article class="key-match-card tone-${candidates.indexOf(match) % 8} ${live ? 'is-live' : ''}" data-key-match-id="${esc(fixtureId)}">
         <div class="key-match-card-head">
           <span class="key-match-league">${esc(league || 'Futbol')}</span>
           <span class="key-match-time">${esc(stateLabel)}</span>
