@@ -233,12 +233,12 @@ function renderKeyMatches(matches) {
     const home = match.teams?.home || {};
     const away = match.teams?.away || {};
     const fixtureId = match.fixture?.id;
+    const live = isLive(match);
+    const finished = isFinished(match);
     const canPredict = !live && !finished &&
       match.provider !== 'SportAPI' &&
       match.provider !== 'Football-Data.org' && home.id && away.id && fixtureId;
     const league = [match.league?.country, match.league?.name].filter(Boolean).join(' · ');
-    const live = isLive(match);
-    const finished = isFinished(match);
     const score = match.goals || {};
     const stateLabel = live
       ? (match.fixture?.status?.minute != null ? 'CANLI · ' + match.fixture.status.minute + "'" : 'CANLI')
