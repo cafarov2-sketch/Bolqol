@@ -185,7 +185,7 @@ function renderKeyMatchPrediction(data, match = {}) {
       <div class="bolqol-analysis bolqol-analysis-unavailable">
         <div class="bolqol-analysis-top">
           <div>
-            <button class="bolqol-analysis-kicker bolqol-about-toggle" type="button" data-toggle-about aria-expanded="false">OYUN HAQQINDA <span aria-hidden="true">＋</span></button>
+            <span class="bolqol-analysis-kicker">OYUN HAQQINDA</span>
             <strong class="bolqol-analysis-choice">${status}</strong>
           </div>
           <div class="bolqol-analysis-confidence">
@@ -194,7 +194,6 @@ function renderKeyMatchPrediction(data, match = {}) {
           </div>
         </div>
         <p class="key-prediction-explanation">${detail}. Matçın təhlili üçün əlavə statistika gözlənilir.</p>
-        <div class="bolqol-about-extra" data-about-extra hidden><b>Təhlil haqqında</b><p>Statistik məlumatlar yeniləndikcə komandaların forması, ev və səfər nəticələri, qol göstəriciləri əsasında daha dolğun təhlil hazırlanır.</p></div>
       </div>
     `;
   }
@@ -205,13 +204,12 @@ function renderKeyMatchPrediction(data, match = {}) {
     <div class="bolqol-analysis bolqol-written-analysis">
       <div class="bolqol-analysis-top">
         <div>
-          <button class="bolqol-analysis-kicker bolqol-about-toggle" type="button" data-toggle-about aria-expanded="false">OYUN HAQQINDA <span aria-hidden="true">＋</span></button>
+          <span class="bolqol-analysis-kicker">BOLQOL MATÇ TƏHLİLİ</span>
           <strong class="bolqol-analysis-choice">OYUN HAQQINDA</strong>
         </div>
       </div>
       <div class="key-prediction-explanation bolqol-match-story">${esc([explanation, liveScore].filter(Boolean).join(' '))}</div>
       <div class="bolqol-analysis-footnote">Təhlil komandaların son oyunları, ev-səfər göstəriciləri və qarşılıqlı görüşləri əsasında hazırlanır.</div>
-      <div class="bolqol-about-extra" data-about-extra hidden><b>Təhlilin detalları</b><p>Model komandaların son 5 qarşılaşmasını, ev sahibinin ev oyunlarındakı və qonaq komandanın səfər oyunlarındakı göstəricilərini, həmçinin mövcud olduqda qarşılıqlı görüşləri nəzərə alır. Bu məlumatlar əsasında qol ehtimalları hesablanır və 1X2, qol sayı və hər iki komandanın qol vurması üzrə statistik qiymətləndirmə hazırlanır.</p></div>
     </div>
   `;
 }
@@ -323,19 +321,6 @@ function renderKeyMatches(matches) {
 
 if (keyMatchesGrid) {
   keyMatchesGrid.addEventListener('click', event => {
-    const aboutToggle = event.target.closest('[data-toggle-about]');
-    if (aboutToggle) {
-      const panel = aboutToggle.closest('.bolqol-analysis')?.querySelector('[data-about-extra]');
-      if (panel) {
-        panel.hidden = !panel.hidden;
-        const expanded = !panel.hidden;
-        aboutToggle.setAttribute('aria-expanded', String(expanded));
-        const icon = aboutToggle.querySelector('span');
-        if (icon) icon.textContent = expanded ? '−' : '＋';
-      }
-      return;
-    }
-
     const analysisToggle = event.target.closest('[data-toggle-analysis]');
     if (analysisToggle) {
       const card = analysisToggle.closest('.key-match-card');
