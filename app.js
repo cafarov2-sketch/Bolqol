@@ -233,7 +233,8 @@ function renderKeyMatches(matches) {
     const home = match.teams?.home || {};
     const away = match.teams?.away || {};
     const fixtureId = match.fixture?.id;
-    const canPredict = match.provider !== 'SportAPI' &&
+    const canPredict = !live && !finished &&
+      match.provider !== 'SportAPI' &&
       match.provider !== 'Football-Data.org' && home.id && away.id && fixtureId;
     const league = [match.league?.country, match.league?.name].filter(Boolean).join(' · ');
     const live = isLive(match);
@@ -258,7 +259,7 @@ function renderKeyMatches(matches) {
         <div class="key-match-analysis-title">🧠 BOLQOL STATİSTİK TƏHLİLİ</div>
         ${canPredict
           ? '<div id="key-prediction-' + esc(fixtureId) + '" class="key-match-prediction">Proqnoz hesablanır…</div>'
-          : '<div class="key-prediction-unavailable">Bu qarşılaşma üçün statistik proqnoz mövcud deyil.</div>'}
+          : '<div class="key-prediction-unavailable">' + (live ? 'Oyun canlı davam edir. Cari hesab yuxarıda göstərilir.' : finished ? 'Oyun başa çatıb. Yekun hesab yuxarıda göstərilir.' : 'Bu qarşılaşma üçün statistik proqnoz mövcud deyil.') + '</div>'}
         <button class="key-match-open" type="button" data-open-key-match="${esc(fixtureId)}">Oyunun təhlilinə bax <span>→</span></button>
       </article>
     `;
