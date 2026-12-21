@@ -1867,3 +1867,16 @@ footer {
 .key-match-card.tone-7 .key-match-analysis-title,.key-match-card.tone-7 .key-match-open{color:#9d3973}
 .key-match-card .key-match-open{background:rgba(255,255,255,.72);border-color:rgba(90,110,135,.18)}
 .key-match-card.is-live{box-shadow:0 3px 14px #e5394510}
+
+
+/* Günün əsas oyunları — bir qədər daha tünd rəng palitrası */
+.key-match-card.tone-0{background:#dce9fb;border-color:#a9c5ee}
+.key-match-card.tone-1{background:#dcefe3;border-color:#a9d5ba}
+.key-match-card.tone-2{background:#e8dcf8;border-color:#c7b0eb}
+.key-match-card.tone-3{background:#f5e5c9;border-color:#e5c58e}
+.key-match-card.tone-4{background:#f5dfe2;border-color:#e7b2ba}
+.key-match-card.tone-5{background:#d9eeec;border-color:#a5d4cf}
+.key-match-card.tone-6{background:#e2e5e9;border-color:#bdc5cf}
+.key-match-card.tone-7{background:#f1dce9;border-color:#dfb2ce}
+.key-match-card .key-match-open{background:rgba(255,255,255,.58);border-color:rgba(65,80,105,.25)}
+.key-match-card .key-prediction-stats>div{background:rgba(255,255,255,.58)}
