@@ -242,9 +242,7 @@ function renderPredictionIntoBox(box, data) {
 function renderKeyMatches(matches) {
   if (!keyMatchesGrid) return;
   if (keyMatchesDate) {
-    keyMatchesDate.textContent = new Date(selectedDate + 'T12:00:00').toLocaleDateString('az-AZ', {
-      day: 'numeric', month: 'long', year: 'numeric'
-    });
+    keyMatchesDate.textContent = 'Yaxın 7 günün oyunları';
   }
 
   const teamKey = value => String(value || '')
