@@ -1069,3 +1069,30 @@ footer {
     font-size: 16px !important;
   }
 }
+
+
+/* Səliqəli komanda forması */
+.team-form-card{padding:14px;margin:0 0 14px;border:1px solid #e3e8ef;border-radius:13px;background:#fff}
+.team-form-header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.team-form-heading{margin:0;font-size:16px;font-weight:700;color:#172333}
+.team-form-caption{color:#718096;font-size:11px;white-space:nowrap}
+.team-form-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-bottom:12px}
+.team-form-stat{display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 4px;border-radius:9px}
+.team-form-stat strong{font-size:20px;line-height:1.2}
+.team-form-stat span{font-size:11px;font-weight:600}
+.team-form-stat.win{background:#e8f7ee;color:#16834e}
+.team-form-stat.draw{background:#fff6df;color:#a66b08}
+.team-form-stat.loss{background:#ffeded;color:#d3333d}
+.team-form-list{display:flex;flex-direction:column}
+.team-form-row{display:grid;grid-template-columns:22px minmax(0,1fr) auto auto;align-items:center;gap:8px;min-height:43px;padding:7px 0;border-bottom:1px solid #edf0f4}
+.team-form-row:last-child{border-bottom:0}
+.team-form-index{display:grid;place-items:center;width:21px;height:21px;border-radius:50%;background:#f1f5f9;color:#64748b;font-size:10px;font-weight:700}
+.team-form-opponent{min-width:0;color:#334155;font-size:12px;overflow-wrap:anywhere}
+.team-form-score{color:#172333;font-size:13px;white-space:nowrap}
+.team-form-result{min-width:75px;padding:5px 7px;border-radius:7px;text-align:center;font-size:10px;font-weight:700;white-space:nowrap}
+.team-form-result.win{background:#e8f7ee;color:#16834e}
+.team-form-result.draw{background:#fff6df;color:#a66b08}
+.team-form-result.loss{background:#ffeded;color:#d3333d}
+.team-form-result.unknown{background:#f1f5f9;color:#64748b}
+.team-form-empty{margin:8px 0 0;color:#718096;font-size:13px}
+@media(max-width:380px){.team-form-card{padding:11px}.team-form-row{grid-template-columns:19px minmax(0,1fr) auto auto;gap:5px}.team-form-result{min-width:65px;padding:5px 4px;font-size:9px}.team-form-opponent{font-size:11px}}
