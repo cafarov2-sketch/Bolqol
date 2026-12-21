@@ -3,6 +3,9 @@ const statusBox = document.getElementById('status');
 const refreshButton = document.getElementById('refresh');
 const todayButton = document.getElementById('today');
 const tomorrowButton = document.getElementById('tomorrow');
+const liveNavButton = document.getElementById('live-nav-button');
+const liveNavCount = document.getElementById('live-nav-count');
+const liveGamesPanel = document.getElementById('live-games-panel');
 
 let selectedDate = getDate(0);
 let showingDetails = false;
@@ -140,6 +143,63 @@ function renderMatch(match) {
   `;
 }
 
+/* CANLI OYUNLAR PƏNCƏRƏSİ */
+function renderLiveGames(liveMatches) {
+  const live = Array.isArray(liveMatches) ? liveMatches : [];
+  if (liveNavCount) liveNavCount.textContent = String(live.length);
+  if (liveNavButton) {
+    liveNavButton.setAttribute('aria-label', `Canlı oyunlar: ${live.length}`);
+    liveNavButton.classList.toggle('has-live', live.length > 0);
+  }
+  if (!liveGamesPanel) return;
+
+  if (!live.length) {
+    liveGamesPanel.innerHTML = `
+      <div class="live-panel-heading">
+        <strong><span class="live-pulse">●</span> CANLI OYUNLAR</strong>
+        <span class="live-total">0 oyun</span>
+      </div>
+      <div class="empty">Hazırda canlı futbol oyunu yoxdur.</div>
+    `;
+    return;
+  }
+
+  const groups = new Map();
+  live.forEach(match => {
+    const league = match.league || {};
+    const key = `${String(league.country || '').toLocaleLowerCase('az')}::${String(league.name || 'Digər oyunlar').toLocaleLowerCase('az')}`;
+    if (!groups.has(key)) groups.set(key, {
+      country: league.country || '',
+      name: league.name || 'Digər oyunlar',
+      flag: league.flag || '',
+      matches: []
+    });
+    const group = groups.get(key);
+    if (!group.flag && league.flag) group.flag = league.flag;
+    group.matches.push(match);
+  });
+
+  const groupHTML = [...groups.values()].map(group => `
+    <section class="live-league">
+      <div class="live-league-title">
+        <span>${group.flag ? `<img src="${esc(group.flag)}" alt="" loading="lazy">` : ''}
+          ${esc([group.country, group.name].filter(Boolean).join(' · '))}</span>
+        <span>${group.matches.length} oyun</span>
+      </div>
+      <div class="live-match-list">${group.matches.map(renderMatch).join('')}</div>
+    </section>
+  `).join('');
+
+  liveGamesPanel.innerHTML = `
+    <div class="live-panel-heading">
+      <strong><span class="live-pulse">●</span> CANLI OYUNLAR</strong>
+      <span class="live-total">${live.length} oyun</span>
+    </div>
+    ${groupHTML}
+    <div class="live-panel-foot">Canlı nəticələr avtomatik olaraq hər 30 saniyədən bir yenilənir.</div>
+  `;
+}
+
 /* MATÇLARIN SİYAHISI */
 
 function renderMatches(matches) {
@@ -179,17 +239,6 @@ function renderMatches(matches) {
 
   let html = '';
 
-  if (live.length) {
-    html += `
-      <div class="league-group live-section">
-        <div class="league-title">🔴 CANLI OYUNLAR <span class="league-count">${live.length} oyun</span></div>
-        <div class="league-matches">
-          ${live.map(renderMatch).join('')}
-        </div>
-      </div>
-    `;
-  }
-
   const sortedGroups = [...groups.values()].sort((a, b) => {
     const countryOrder = a.country.localeCompare(b.country, 'az');
     return countryOrder || a.name.localeCompare(b.name, 'az');
@@ -218,6 +267,7 @@ function renderMatches(matches) {
   });
 
   matchesBox.innerHTML = html;
+  renderLiveGames(live);
 
   // Ana səhifədəki proqnozları yüklə
   loadHomePredictions(matches);
@@ -1802,6 +1852,17 @@ matchesBox.addEventListener('click', event => {
   if (card) {
     if (String(card.dataset.matchId).startsWith('fd-')) return;
     loadMatchDetails(card.dataset.matchId);
+  }
+});
+
+liveNavButton?.addEventListener('click', () => {
+  if (!liveGamesPanel) return;
+  const willOpen = liveGamesPanel.hidden;
+  liveGamesPanel.hidden = !willOpen;
+  liveNavButton.setAttribute('aria-expanded', String(willOpen));
+  liveNavButton.classList.toggle('active', willOpen);
+  if (willOpen) {
+    document.getElementById('games')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 });
 
