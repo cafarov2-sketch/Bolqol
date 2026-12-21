@@ -859,21 +859,45 @@ function renderTeamForm(data, fallbackName) {
   if (!matches.length) {
     return `<section class="team-form-card"><h4 class="team-form-heading">${esc(fallbackName)}</h4><p class="team-form-empty">Son oyun məlumatı tapılmadı.</p></section>`;
   }
+
   const wins = matches.filter(m => m.result === 'W').length;
   const draws = matches.filter(m => m.result === 'D').length;
   const losses = matches.filter(m => m.result === 'L').length;
   const resultLabel = result => ({ W: 'Qələbə', D: 'Heç-heçə', L: 'Məğlubiyyət' })[result] || 'Naməlum';
   const resultClass = result => ({ W: 'win', D: 'draw', L: 'loss' })[result] || 'unknown';
+  const goals = matches.reduce((total, match) => {
+    const parts = String(match.score || '').match(/(\\d+)\\s*[-:]\\s*(\\d+)/);
+    if (parts) {
+      total.scored += Number(parts[1]);
+      total.conceded += Number(parts[2]);
+    }
+    return total;
+  }, { scored: 0, conceded: 0 });
+  const points = wins * 3 + draws;
+  const formLetters = matches.map(m => m.result).join('');
+  const formBadgeHTML = result => {
+    const label = result === 'W' ? 'Q' : result === 'D' ? 'H' : 'M';
+    return `<span class="team-form-chip ${resultClass(result)}" title="${resultLabel(result)}">${label}</span>`;
+  };
+
   return `
     <section class="team-form-card">
       <div class="team-form-header">
         <h4 class="team-form-heading">${esc(data.team || fallbackName)}</h4>
-        <span class="team-form-caption">Son ${matches.length} oyun</span>
+        <span class="team-form-caption">SON ${matches.length} OYUN</span>
+      </div>
+      <div class="team-form-sequence" aria-label="Son oyunların forması">
+        ${matches.map(m => formBadgeHTML(m.result)).join('')}
       </div>
       <div class="team-form-summary">
         <div class="team-form-stat win"><strong>${wins}</strong><span>Qələbə</span></div>
         <div class="team-form-stat draw"><strong>${draws}</strong><span>Heç-heçə</span></div>
         <div class="team-form-stat loss"><strong>${losses}</strong><span>Məğlubiyyət</span></div>
+      </div>
+      <div class="team-form-extra">
+        <div><strong>${goals.scored}</strong><span>Vurulan qol</span></div>
+        <div><strong>${goals.conceded}</strong><span>Buraxılan qol</span></div>
+        <div><strong>${points}/${matches.length * 3}</strong><span>Toplanan xal</span></div>
       </div>
       <div class="team-form-list">
         ${matches.map((m, index) => `
