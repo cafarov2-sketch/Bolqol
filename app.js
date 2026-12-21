@@ -335,25 +335,50 @@ function renderStatistics(stats) {
 
 function renderEvents(events) {
   if (!Array.isArray(events) || !events.length) {
-    return '<p>Matç hadisələri mövcud deyil.</p>';
+    return '<p class="empty">Matç hadisələri mövcud deyil.</p>';
   }
 
-  return events.map(event => {
-    const type = event.type || 'Hadisə';
-    const icon = /goal/i.test(type) ? '⚽' :
-      /card/i.test(type) ? '🟨' :
-      /subst/i.test(type) ? '🔄' : '•';
+  const sorted = [...events].sort((a, b) =>
+    Number(a.minute ?? a.time?.elapsed ?? 0) - Number(b.minute ?? b.time?.elapsed ?? 0)
+  );
 
-    return `
-      <div style="padding:9px 0;border-bottom:1px solid #e3e8ef">
-        <strong>${esc(event.minute ?? '')}'</strong>
-        ${icon}
-        ${esc(type)}
-        ${esc(event.player)}
-        ${event.related_player ? `(${esc(event.related_player)})` : ''}
-      </div>
-    `;
-  }).join('');
+  return `
+    <div class="event-timeline">
+      ${sorted.map(event => {
+        const rawType = String(event.type || event.type?.name || 'Hadisə');
+        const detail = String(event.detail || event.comments || '');
+        const kind = /goal/i.test(rawType) ? 'goal' :
+          /card/i.test(rawType) ? (/red/i.test(detail) ? 'red-card' : 'yellow-card') :
+          /subst/i.test(rawType) ? 'substitution' : 'other';
+        const icon = kind === 'goal' ? '⚽' :
+          kind === 'red-card' ? '🟥' :
+          kind === 'yellow-card' ? '🟨' :
+          kind === 'substitution' ? '🔄' : '•';
+        const label = kind === 'goal' ? 'Qol' :
+          kind === 'red-card' ? 'Qırmızı vərəqə' :
+          kind === 'yellow-card' ? 'Sarı vərəqə' :
+          kind === 'substitution' ? 'Əvəzetmə' : rawType;
+        const minute = event.minute ?? event.time?.elapsed ?? '';
+        const player = event.player || event.player_name || event.player?.name || '';
+        const related = event.related_player || event.related_player_name || event.assist?.name || '';
+        const team = event.team?.name || event.team_name || '';
+
+        return `
+          <div class="event-row event-${kind}">
+            <div class="event-minute">${esc(minute)}'</div>
+            <div class="event-icon">${icon}</div>
+            <div class="event-content">
+              <strong>${esc(label)}</strong>
+              ${player ? `<span class="event-player">${esc(player)}</span>` : ''}
+              ${related ? `<span class="event-related">${kind === 'substitution' ? 'Daxil oldu: ' : 'Əlavə məlumat: '}${esc(related)}</span>` : ''}
+              ${detail && !/red|yellow/i.test(detail) ? `<span class="event-detail">${esc(detail)}</span>` : ''}
+              ${team ? `<span class="event-team">${esc(team)}</span>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('')}
+    </div>
+  `;
 }
 
 /* KOMANDA FORMASI */
