@@ -1606,3 +1606,101 @@ footer {
   .match > .team .team-logo { width:17px !important; height:17px !important; max-width:17px !important; max-height:17px !important; flex-basis:17px; }
   .match > .score { font-size:13px; }
 }
+
+
+/* FIX: matç sətirlərində sabit sütunlar və real simmetriya */
+#matches .match,
+.live-games-panel .match {
+  display: grid !important;
+  grid-template-columns: 68px minmax(0, 1fr) 72px minmax(0, 1fr) !important;
+  align-items: center !important;
+  column-gap: 10px !important;
+  row-gap: 0 !important;
+}
+#matches .match > .match-time,
+.live-games-panel .match > .match-time {
+  grid-column: 1 !important;
+  grid-row: 1 !important;
+  justify-self: stretch !important;
+}
+#matches .match > .home-team,
+.live-games-panel .match > .home-team {
+  grid-column: 2 !important;
+  grid-row: 1 !important;
+  justify-content: flex-start !important;
+  flex-direction: row !important;
+  text-align: left !important;
+}
+#matches .match > .score,
+.live-games-panel .match > .score {
+  grid-column: 3 !important;
+  grid-row: 1 !important;
+  justify-self: stretch !important;
+  width: 100% !important;
+  text-align: center !important;
+  font-variant-numeric: tabular-nums;
+}
+#matches .match > .away-team,
+.live-games-panel .match > .away-team {
+  grid-column: 4 !important;
+  grid-row: 1 !important;
+  justify-content: flex-start !important;
+  flex-direction: row-reverse !important;
+  text-align: right !important;
+}
+#matches .match > .home-team span,
+#matches .match > .away-team span,
+.live-games-panel .match > .home-team span,
+.live-games-panel .match > .away-team span {
+  flex: 1 1 auto;
+  min-width: 0 !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+}
+#matches .match > .home-team span { text-align: left !important; }
+#matches .match > .away-team span { text-align: right !important; }
+#matches .match > .match-row-footer,
+#matches .match > [id^="home-prediction-"],
+.live-games-panel .match > .match-row-footer {
+  grid-column: 1 / -1 !important;
+  grid-row: auto !important;
+}
+@media (max-width: 650px) {
+  #matches .match,
+  .live-games-panel .match {
+    grid-template-columns: 43px minmax(0, 1fr) 48px minmax(0, 1fr) !important;
+    column-gap: 5px !important;
+    padding-left: 7px !important;
+    padding-right: 7px !important;
+  }
+  #matches .match > .home-team,
+  #matches .match > .away-team,
+  .live-games-panel .match > .home-team,
+  .live-games-panel .match > .away-team { gap: 4px !important; }
+  #matches .match > .home-team .team-logo,
+  #matches .match > .away-team .team-logo,
+  .live-games-panel .match > .home-team .team-logo,
+  .live-games-panel .match > .away-team .team-logo {
+    width: 19px !important; height: 19px !important;
+    max-width: 19px !important; max-height: 19px !important;
+    flex: 0 0 19px !important;
+  }
+  #matches .match > .home-team span,
+  #matches .match > .away-team span,
+  .live-games-panel .match > .home-team span,
+  .live-games-panel .match > .away-team span { font-size: 11px !important; }
+  #matches .match > .score,
+  .live-games-panel .match > .score { font-size: 14px !important; }
+}
+@media (max-width: 380px) {
+  #matches .match,
+  .live-games-panel .match {
+    grid-template-columns: 38px minmax(0, 1fr) 43px minmax(0, 1fr) !important;
+    column-gap: 3px !important;
+  }
+  #matches .match > .home-team span,
+  #matches .match > .away-team span,
+  .live-games-panel .match > .home-team span,
+  .live-games-panel .match > .away-team span { font-size: 10px !important; }
+}
