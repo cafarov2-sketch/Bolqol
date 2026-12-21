@@ -1645,6 +1645,58 @@ app.get('/api/football-data/matches', async (req, res) => {
 });
 
 
+/* SPORTAPI LEAGUE DIRECTORY */
+let sportApiLeaguesCache = null;
+
+app.get('/api/sportapi/leagues', async (req, res) => {
+  try {
+    if (!SPORTAPI_KEY) {
+      return res.status(503).json({ ok: false, error: 'SPORTAPI_KEY tapilmadi.' });
+    }
+
+    if (sportApiLeaguesCache && Date.now() - sportApiLeaguesCache.time < 86400000) {
+      return res.json(sportApiLeaguesCache.data);
+    }
+
+    const response = await fetch('https://sportapi.ai/api/leagues', {
+      headers: { 'X-Api-Key': SPORTAPI_KEY }
+    });
+    const result = await response.json();
+
+    if (!response.ok || result.success !== true) {
+      return res.status(response.status || 502).json({
+        ok: false,
+        error: result.error || result.message || `HTTP ${response.status}`
+      });
+    }
+
+    const countries = (result.data || []).map(country => ({
+      country: country.country,
+      leagues: (country.leagues || []).map(league => ({
+        id: league.id,
+        name: league.name,
+        has_fixtures: league.has_fixtures,
+        has_standings: league.has_standings,
+        fixtures_count: league.fixtures_count
+      }))
+    }));
+
+    const data = {
+      ok: true,
+      provider: 'SportAPI',
+      countries,
+      totalLeagues: countries.reduce((sum, item) => sum + item.leagues.length, 0)
+    };
+
+    sportApiLeaguesCache = { time: Date.now(), data };
+    res.set('Cache-Control', 'public, max-age=3600');
+    res.json(data);
+  } catch (error) {
+    console.error('SPORTAPI LEAGUES ERROR:', error.message);
+    res.status(503).json({ ok: false, error: error.message });
+  }
+});
+
 /* SPORTAPI CONNECTION TEST */
 app.get('/api/sportapi/test', async (req, res) => {
   try {
