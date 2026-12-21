@@ -1835,7 +1835,7 @@ app.get('/api/sportapi/matches', async (req, res) => {
 
         // Qadınlar liqalarını bütün hallarda siyahıdan çıxar.
         const isWomensLeague =
-          /women|woman|ladies|female|\\bwsl\\b|\\bwo\\b/.test(
+          /women|woman|ladies|female|wsl|\\bwo\\b/.test(
             leagueName + ' ' + leagueGender
           );
 
