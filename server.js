@@ -465,6 +465,53 @@ app.get('/api/fixtures', async (req, res) => {
   }
 });
 
+/* YAXIN GÜNLƏRİN ƏSAS OYUNLARI */
+const keyFixturesCache = new Map();
+
+app.get('/api/key-fixtures', async (req, res) => {
+  try {
+    const from = String(req.query.from || '');
+    const to = String(req.query.to || '');
+    const validDate = value =>
+      /^\\d{4}-\\d{2}-\\d{2}$/.test(value) &&
+      !Number.isNaN(Date.parse(value + 'T00:00:00Z'));
+
+    if (!validDate(from) || !validDate(to)) {
+      return res.status(400).json({ error: 'Tarix YYYY-MM-DD formatinda olmalidir.' });
+    }
+
+    const start = Date.parse(from + 'T00:00:00Z');
+    const end = Date.parse(to + 'T00:00:00Z');
+    const days = Math.round((end - start) / 86400000) + 1;
+    if (days < 1 || days > 14) {
+      return res.status(400).json({ error: 'Tarix araligi 1-14 gun olmalidir.' });
+    }
+
+    const cacheKey = from + ':' + to;
+    const cached = keyFixturesCache.get(cacheKey);
+    if (cached && Date.now() - cached.time < 5 * 60 * 1000) {
+      res.set('Cache-Control', 'public, max-age=60');
+      return res.json(cached.data);
+    }
+
+    const fixtures = await sportmonksAllPages(
+      `/fixtures/between/${from}/${to}`,
+      { include: 'participants;scores;state;league.country;periods' }
+    );
+
+    const converted = fixtures
+      .map(convertMatch)
+      .sort((a, b) => new Date(a.fixture?.date) - new Date(b.fixture?.date));
+
+    keyFixturesCache.set(cacheKey, { time: Date.now(), data: converted });
+    res.set('Cache-Control', 'public, max-age=60');
+    res.json(converted);
+  } catch (error) {
+    console.error('KEY FIXTURES ERROR:', error.message);
+    res.status(503).json({ error: error.message });
+  }
+});
+
 /* MATCH DETAILS */
 
 app.get('/api/match/:id', async (req, res) => {
