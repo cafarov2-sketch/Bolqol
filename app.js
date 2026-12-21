@@ -180,12 +180,12 @@ function renderKeyMatchPrediction(data, match = {}) {
     const score = hasScore ? `${goals.home ?? '-'} : ${goals.away ?? '-'}` : 'Gözlənilir';
     const detail = isLive(match) || isFinished(match)
       ? 'Matçın cari nəticəsi'
-      : 'Statistik proqnoz bu qarşılaşma üçün əlçatan deyil';
+      : 'Bu qarşılaşma üçün statistik məlumat hələ kifayət deyil';
     return `
       <div class="bolqol-analysis bolqol-analysis-unavailable">
         <div class="bolqol-analysis-top">
           <div>
-            <span class="bolqol-analysis-kicker">BOLQOL MATÇ MƏLUMATI</span>
+            <span class="bolqol-analysis-kicker">OYUN HAQQINDA</span>
             <strong class="bolqol-analysis-choice">${status}</strong>
           </div>
           <div class="bolqol-analysis-confidence">
@@ -193,60 +193,22 @@ function renderKeyMatchPrediction(data, match = {}) {
             <span>${isLive(match) || isFinished(match) ? 'cari hesab' : 'oyun hesabı'}</span>
           </div>
         </div>
-        <div class="bolqol-unavailable-note">
-          <span class="bolqol-unavailable-icon">i</span>
-          <span><b>Proqnoz ehtimalı hesablanmayıb</b><small>${detail}. Bu oyun üçün kifayət qədər statistik məlumat yoxdur.</small></span>
-        </div>
+        <p class="key-prediction-explanation">${detail}. Matçın təhlili üçün əlavə statistika gözlənilir.</p>
       </div>
     `;
   }
 
-  const p = data.prediction;
-  const outcomes = [
-    { label: '1', name: 'Ev sahibi', value: Number(p.home) || 0 },
-    { label: 'X', name: 'Heç-heçə', value: Number(p.draw) || 0 },
-    { label: '2', name: 'Qonaq', value: Number(p.away) || 0 }
-  ];
-  const best = [...outcomes].sort((a, b) => b.value - a.value)[0];
-  const explanation = String(data.explanation || '');
+  const explanation = String(data.explanation || '').trim();
   return `
-    <div class="bolqol-analysis">
+    <div class="bolqol-analysis bolqol-written-analysis">
       <div class="bolqol-analysis-top">
         <div>
-          <span class="bolqol-analysis-kicker">BOLQOL PROQNOZU</span>
-          <strong class="bolqol-analysis-choice">${best.label} <small>${best.name}</small></strong>
-        </div>
-        <div class="bolqol-analysis-confidence">
-          <b>${best.value}%</b>
-          <span>ehtimal</span>
+          <span class="bolqol-analysis-kicker">BOLQOL MATÇ TƏHLİLİ</span>
+          <strong class="bolqol-analysis-choice">OYUN HAQQINDA</strong>
         </div>
       </div>
-      <div class="bolqol-probability-track" role="img" aria-label="1: ${outcomes[0].value}%, X: ${outcomes[1].value}%, 2: ${outcomes[2].value}%">
-        <span class="prob-home" style="width:${Math.max(0, Math.min(100, outcomes[0].value))}%"></span>
-        <span class="prob-draw" style="width:${Math.max(0, Math.min(100, outcomes[1].value))}%"></span>
-        <span class="prob-away" style="width:${Math.max(0, Math.min(100, outcomes[2].value))}%"></span>
-      </div>
-      <div class="bolqol-probability-labels">
-        <span><i class="prob-dot prob-home-dot"></i>1 <b>${p.home}%</b></span>
-        <span><i class="prob-dot prob-draw-dot"></i>X <b>${p.draw}%</b></span>
-        <span><i class="prob-dot prob-away-dot"></i>2 <b>${p.away}%</b></span>
-      </div>
-      <div class="bolqol-analysis-extra">
-        <span>⚽ Ehtimallı hesab <b>${esc(p.bestScore)}</b></span>
-      </div>
-      <div style="margin-top:12px;padding:11px 12px;background:rgba(255,255,255,.72);border:1px solid #e2e8f0;border-radius:9px">
-        <div style="font-size:12px;font-weight:800;color:#334155;margin-bottom:9px">⚽ 2.5 QOL — ALT / ÜST EHTİMALI</div>
-        <div style="display:flex;justify-content:space-between;gap:10px;font-size:12px;margin-bottom:6px">
-          <span>ALT 2.5 <b style="color:#2563eb">${Number(p.under25) || 0}%</b></span>
-          <span>ÜST 2.5 <b style="color:#0f9f6e">${Number(p.over25) || 0}%</b></span>
-        </div>
-        <div role="img" aria-label="ALT 2.5: ${p.under25}%, ÜST 2.5: ${p.over25}%" style="display:flex;overflow:hidden;height:9px;border-radius:99px;background:#e2e8f0">
-          <span style="width:${Math.max(0,Math.min(100,Number(p.under25)||0))}%;background:#3b82f6"></span>
-          <span style="width:${Math.max(0,Math.min(100,Number(p.over25)||0))}%;background:#10b981"></span>
-        </div>
-      </div>
-      <p class="key-prediction-explanation">${esc(explanation)}</p>
-      <button class="key-analysis-toggle" type="button" data-toggle-analysis aria-expanded="false">Ətraflı təhlil <span>＋</span></button>
+      <div class="key-prediction-explanation bolqol-match-story">${esc(explanation || 'Bu oyun üçün təhlil mətni hazırlana bilmədi.')}</div>
+      <div class="bolqol-analysis-footnote">Təhlil komandaların son oyunları, ev-səfər göstəriciləri və qarşılıqlı görüşləri əsasında hazırlanır.</div>
     </div>
   `;
 }
