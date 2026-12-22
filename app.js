@@ -1619,8 +1619,7 @@ async function loadHomePredictions(matches) {
   const upcoming = matches.filter(match =>
     !isFinished(match) &&
     (isLive(match) || new Date(match.fixture?.date).getTime() > Date.now()) &&
-    match.provider !== 'Football-Data.org' &&
-    match.teams?.home?.id && match.teams?.away?.id && match.fixture?.id
+    match.fixture?.id
   );
 
   // Eyni oyunun əsas siyahıdakı və seçilmiş oyunlar bölməsindəki kartlarını birlikdə yenilə.
@@ -1629,6 +1628,26 @@ async function loadHomePredictions(matches) {
 
     await Promise.all(batch.map(async match => {
       const id = match.fixture?.id;
+
+      // Football-Data.org oyunlarında ID-lər ilkin siyahıda olmur.
+      // Seçilmiş kart üçün matç detalını soruşub Sportmonks komanda ID-lərini tap.
+      if ((!match.teams?.home?.id || !match.teams?.away?.id) &&
+          String(id).startsWith('fd-')) {
+        try {
+          const detailResponse = await fetch('/api/match/' + encodeURIComponent(String(id)));
+          if (detailResponse.ok) {
+            const detail = await detailResponse.json();
+            if (detail.teams?.home?.id && detail.teams?.away?.id) {
+              match.teams = detail.teams;
+              match.fixture = { ...match.fixture, ...detail.fixture };
+              match.provider = 'Sportmonks';
+            }
+          }
+        } catch (mappingError) {
+          console.warn('BOLQOL komanda uyğunlaşdırılması alınmadı:', id, mappingError);
+        }
+      }
+
       const getBoxes = () => [
         document.getElementById(`home-prediction-${id}`),
         document.getElementById(`key-prediction-${id}`)
@@ -1639,6 +1658,14 @@ async function loadHomePredictions(matches) {
 
       let boxes = getBoxes();
       if (!boxes.length) return;
+
+      if (!match.teams?.home?.id || !match.teams?.away?.id) {
+        boxes.filter(box => box.classList.contains('key-match-prediction'))
+          .forEach(box => {
+            box.innerHTML = renderKeyMatchPrediction(null, match);
+          });
+        return;
+      }
 
       if (homePredictionCache.has(id)) {
         boxes.forEach(box => renderPredictionIntoBox(box, homePredictionCache.get(id)));
