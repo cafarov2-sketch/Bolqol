@@ -545,3 +545,45 @@ img{max-width:100%}
  .forecast-form-chip{width:24px;height:24px}
  .forecast-probability-panel{padding:13px}
 }
+
+
+/* BOLQOL SIGNATURE PREMIUM — visual refinement, no layout or logic changes */
+:root{--bg:#f1f5fa;--surface:#fff;--ink:#13243b;--blue:#155fce;--blue-2:#104ba7;--navy:#0d2039;--line:#e2e9f2;--shadow:0 14px 38px rgba(16,39,70,.075)}
+body{background:radial-gradient(ellipse at 50% -240px,rgba(52,119,207,.10),transparent 58%),#f1f5fa;letter-spacing:.005em}
+.site-header{background:rgba(255,255,255,.91);border-bottom-color:rgba(213,224,238,.9);box-shadow:0 8px 28px rgba(14,35,61,.055)}
+.header-inner{min-height:80px}
+.brand{position:relative;letter-spacing:-2px;font-size:30px;text-shadow:0 2px 10px rgba(21,95,206,.08)}
+.brand:after{content:"";width:5px;height:5px;margin:16px 0 0 4px;border-radius:50%;background:#d5a84b;box-shadow:0 0 0 3px rgba(213,168,75,.13)}
+.main-nav a{position:relative;padding:9px 0;color:#4b5f79;font-weight:800}
+.main-nav a:after{content:"";position:absolute;left:0;right:100%;bottom:2px;height:2px;border-radius:3px;background:linear-gradient(90deg,#155fce,#6ba7f5);transition:right .2s ease}
+.main-nav a:hover:after{right:0}
+.header-action,.cta{background:linear-gradient(135deg,#155fce 0%,#347fe0 100%);box-shadow:0 8px 19px rgba(21,95,206,.22)}
+.hero{position:relative;border-color:#e0e8f3;background:radial-gradient(circle at 88% 14%,rgba(75,139,225,.16),transparent 30%),linear-gradient(118deg,#fff 0%,#f8fbff 56%,#edf4ff 100%);box-shadow:0 18px 48px rgba(19,45,79,.085)}
+.hero:before{content:"";position:absolute;left:0;top:34px;bottom:34px;width:3px;border-radius:0 4px 4px 0;background:linear-gradient(#d9b45e,#155fce)}
+.hero h1{letter-spacing:-3px}
+.hero-visual{border:4px solid rgba(255,255,255,.95);box-shadow:0 22px 48px rgba(8,27,51,.23)}
+.hero-visual-label{display:flex;align-items:center;gap:8px;padding:8px 11px;border:1px solid rgba(255,255,255,.2);border-radius:8px;background:rgba(8,25,47,.48);backdrop-filter:blur(8px)}
+.hero-visual-label:before{content:"";width:6px;height:6px;border-radius:50%;background:#e3bb66;box-shadow:0 0 0 3px rgba(227,187,102,.18)}
+.eyebrow{letter-spacing:1.55px}
+.key-matches-heading h2,.section h2,.section-head h2{letter-spacing:-.8px}
+.key-match-card{border-color:#e1e8f1;border-radius:17px;box-shadow:0 9px 25px rgba(18,43,75,.065)}
+.key-match-card:before{height:3px}
+.key-match-card:hover{transform:translateY(-4px);box-shadow:0 18px 34px rgba(18,43,75,.12)}
+.key-match-prediction{border-color:#e4ebf4;background:linear-gradient(145deg,#f6f9fe,#fff)}
+.key-prediction-stats>div{border:1px solid #edf1f6;box-shadow:0 2px 7px rgba(18,43,75,.025)}
+.page-layout{gap:27px}
+.section{border-color:#e1e8f1;border-radius:19px;box-shadow:0 8px 25px rgba(18,43,75,.045)}
+.section-head button,#refresh-prediction-stats{border-color:#dce6f2;background:linear-gradient(180deg,#fff,#f5f8fc)}
+.matches{border-color:#e1e8f1;border-radius:14px}
+.league-title{background:linear-gradient(90deg,#edf3fb,#f7f9fc);color:#1d3859}
+.league-title:hover{background:#e8f1fc}
+.match{min-height:65px}
+.match:hover{background:#f5f9ff}
+.match>.score{font-variant-numeric:tabular-nums}
+.live-games-panel{border-color:#f0cbd1;box-shadow:0 7px 20px rgba(196,54,75,.045)}
+.sidebar-ad,.sidebar-info{border-color:#e1e8f1;box-shadow:0 8px 24px rgba(18,43,75,.045)}
+.site-footer{position:relative;overflow:hidden;background:radial-gradient(circle at 85% -30%,rgba(69,126,200,.25),transparent 35%),linear-gradient(120deg,#0b1b31,#122b4b)}
+.site-footer:before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:linear-gradient(90deg,#d4ad5d,#246dca 45%,#d4ad5d)}
+.site-footer .brand:after{display:none}
+button:focus-visible,a:focus-visible{outline:3px solid rgba(21,95,206,.28);outline-offset:3px}
+@media(max-width:650px){.header-inner{min-height:0}.hero:before{top:18px;bottom:18px}.hero h1{letter-spacing:-1.8px}.key-match-card{box-shadow:0 7px 18px rgba(18,43,75,.06)}.section{box-shadow:0 5px 17px rgba(18,43,75,.04)}}
