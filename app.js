@@ -6,24 +6,6 @@ const tomorrowButton = document.getElementById('tomorrow');
 const liveNavButton = document.getElementById('live-nav-button');
 const liveNavCount = document.getElementById('live-nav-count');
 const liveGamesPanel = document.getElementById('live-games-panel');
-const themeToggle = document.getElementById('theme-toggle');
-
-function applyTheme(theme) {
-  const dark = theme === 'dark';
-  document.body.classList.toggle('theme-dark', dark);
-  if (themeToggle) {
-    themeToggle.textContent = dark ? '☀️ Açıq rejim' : '🌙 Tünd rejim';
-    themeToggle.setAttribute('aria-label', dark ? 'Açıq rəng rejiminə keç' : 'Tünd rəng rejiminə keç');
-  }
-}
-const savedTheme = localStorage.getItem('bolqol-theme');
-applyTheme(savedTheme === 'dark' ? 'dark' : 'light');
-themeToggle?.addEventListener('click', () => {
-  const next = document.body.classList.contains('theme-dark') ? 'light' : 'dark';
-  localStorage.setItem('bolqol-theme', next);
-  applyTheme(next);
-});
-
 let selectedDate = getDate(0);
 let showingDetails = false;
 let refreshTimer = null;
