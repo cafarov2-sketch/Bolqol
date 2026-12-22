@@ -41,7 +41,7 @@ async function sportmonks(endpoint, params = {}) {
     url.searchParams.set(key, value);
   });
 
-  const response = await fetch(url);
+  const response = await fetch(url, { signal: AbortSignal.timeout(12000) });
   const data = await response.json();
 
   if (!response.ok || data.message || data.errors) {
