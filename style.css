@@ -668,3 +668,17 @@ body.theme-dark .theme-toggle{border-color:#526170;background:#29333e;color:#edf
 body.theme-dark .theme-toggle:hover{background:#354352}
 @media(max-width:900px){.header-inner{gap:12px}.theme-toggle{padding:8px 9px}}
 @media(max-width:650px){.theme-toggle{font-size:10px;padding:7px 8px}.header-inner{flex-wrap:wrap;padding-top:10px;padding-bottom:10px}}
+
+
+/* Key match analysis: resilient text visibility and predictable loading/fallback states */
+.key-match-card .key-match-prediction{display:block;min-width:0;min-height:70px;overflow:visible;visibility:visible;opacity:1}
+.key-match-card .bolqol-analysis{display:block;min-width:0;overflow:visible;visibility:visible;opacity:1}
+.key-match-card .bolqol-about-content{display:block;min-width:0;overflow-wrap:anywhere;word-break:normal}
+.key-match-card .bolqol-match-story,
+.key-match-card .key-prediction-explanation{display:block!important;visibility:visible!important;opacity:1!important;color:#52657d!important;font-size:11px!important;line-height:1.6!important;white-space:normal!important;overflow:visible!important}
+.key-match-card .key-prediction-loading,
+.key-match-card .key-prediction-unavailable{display:block;padding:8px 9px;border-radius:8px;background:#eef4fc;color:#435b78;font-size:11px;line-height:1.5;font-weight:650}
+body.theme-dark .key-match-card .bolqol-match-story,
+body.theme-dark .key-match-card .key-prediction-explanation{color:#e1e8ef!important}
+body.theme-dark .key-match-card .key-prediction-loading,
+body.theme-dark .key-match-card .key-prediction-unavailable{background:#303b47;color:#dce7f2}
