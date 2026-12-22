@@ -784,3 +784,7 @@ body{background:radial-gradient(ellipse at 50% -240px,rgba(91,143,201,.13),trans
 .key-match-card .bolqol-match-story,
 .key-match-card .bolqol-analysis-choice,
 .key-match-card .bolqol-analysis-confidence b{color:#ffffff!important}
+
+
+/* BOLQOL — gold heading trial for match analysis */
+.key-match-card .bolqol-analysis-kicker{color:#f5c542!important;text-shadow:0 0 8px rgba(245,197,66,.16)}
