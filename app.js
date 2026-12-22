@@ -201,7 +201,7 @@ function getKeyLeaguePriority(match) {
 }
 
 function renderKeyMatchPrediction(data, match = {}) {
-  if (!data?.prediction && !data?.explanation) {
+  if (!data?.prediction) {
     const rawStats = Array.isArray(match.statistics) ? match.statistics : [];
     const labels = {
       possession: 'Topa sahibolma', ball_possession: 'Topa sahibolma',
@@ -245,21 +245,7 @@ function renderKeyMatchPrediction(data, match = {}) {
     `;
   }
 
-  const explanation = String(data.explanation || '').trim();
-  const shortExplanation = explanation.split(/(?<=[.!?])\s+/).slice(0, 2).join(' ').slice(0, 300);
-  const liveScore = isLive(match) ? 'Canlı hesab: ' + (match.goals?.home ?? 0) + ' : ' + (match.goals?.away ?? 0) + '. Oyun davam edir və yekun qiymətləndirmə dəyişə bilər.' : '';
-  return `
-    <div class="bolqol-analysis bolqol-written-analysis">
-      <div class="bolqol-analysis-top">
-        <div>
-          <span class="bolqol-analysis-kicker">BOLQOL MATÇ TƏHLİLİ</span>
-        </div>
-      </div>
-      <div class="bolqol-about-content">
-        <div class="key-prediction-explanation bolqol-match-story">${esc([shortExplanation, liveScore].filter(Boolean).join(' '))}</div>
-      </div>
-    </div>
-  `;
+  return renderHomePrediction(data);
 }
 
 function renderPredictionIntoBox(box, data) {
@@ -1676,7 +1662,7 @@ async function loadHomePredictions(matches) {
         boxes = getBoxes();
         boxes.forEach(box => {
           if (box.classList.contains('key-match-prediction')) {
-            box.innerHTML = '<div class="key-prediction-unavailable">Statistik məlumatı əldə etmək mümkün olmadı.</div>';
+            box.innerHTML = renderKeyMatchPrediction(null, box._bolqolMatch || {});
           } else {
             box.innerHTML = `
               <div style="font-weight:700;margin-bottom:8px">🧠 BOLQOL — İzahlı proqnoz</div>
