@@ -221,13 +221,25 @@ function renderKeyMatchPrediction(data, match = {}) {
       .slice(0, 4)
       .map(item => `<div class="bolqol-stat-line"><span>${esc(item.label)}</span><b>${esc(item.value)}</b></div>`)
       .join('');
+    const homeName = String(match.teams?.home?.name || 'Ev sahibi');
+    const awayName = String(match.teams?.away?.name || 'Qonaq');
+    const leagueName = String(match.league?.name || 'Bu qarşılaşma');
+    const live = isLive(match);
+    const finished = isFinished(match);
+    const score = match.goals || {};
+    const shortFallback = finished
+      ? `${homeName} – ${awayName} görüşü ${score.home ?? '-'}:${score.away ?? '-'} hesabı ilə başa çatıb. Nəticə oyunun yekun hesabını göstərir; əlavə statistika olmadan komandaların üstünlük dərəcəsini qiymətləndirmək düzgün olmaz.`
+      : live
+        ? `${homeName} – ${awayName} görüşü davam edir. Hazırkı hesab ${score.home ?? 0}:${score.away ?? 0}-dır. Oyunun yekun istiqaməti üçün zərbələr, təhlükəli hücumlar və topa sahibolma göstəriciləri vacibdir.`
+        : `${leagueName} çərçivəsində ${homeName} ev sahibi, ${awayName} isə qonaq tərəfdir. Ev meydanı ${homeName} üçün amil ola bilər, lakin mövcud mənbədə son forma və heyət statistikası tam olmadığından konkret qalib proqnozu vermirik.`;
     return `
       <div class="bolqol-analysis bolqol-analysis-unavailable">
         <div class="bolqol-analysis-top">
-          <span class="bolqol-analysis-kicker">BOLQOL MATÇ TƏHLİLİ</span>
+          <span class="bolqol-analysis-kicker">BOLQOL QISA TƏHLİL</span>
         </div>
         <div class="bolqol-about-content">
-          ${statsHTML || '<p class="key-prediction-explanation">Bu matç üzrə statistik göstəricilər hələ təqdim edilməyib.</p>'}
+          ${statsHTML ? '<div class="bolqol-stat-list">' + statsHTML + '</div>' : ''}
+          <p class="key-prediction-explanation bolqol-match-story">${esc(shortFallback)}</p>
         </div>
       </div>
     `;
