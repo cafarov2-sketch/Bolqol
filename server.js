@@ -485,6 +485,16 @@ app.get('/api/fixtures', async (req, res) => {
   }
 });
 
+async function parseProviderJson(response, provider) {
+  const raw = await response.text();
+  try {
+    return JSON.parse(raw);
+  } catch {
+    const detail = String(raw || '').replace(/\s+/g, ' ').slice(0, 180);
+    throw new Error(provider + ' JSON əvəzinə mətn qaytardı (HTTP ' + response.status + '): ' + (detail || 'boş cavab'));
+  }
+}
+
 /* FOOTBALL-DATA.ORG — ehtiyat futbol mənbəyi */
 const FOOTBALL_DATA_COMPETITIONS = 'BSA,ELC,PL,CL,EC,FL1,BL1,SA,DED,PPL,CLI,PD,WC';
 const footballDataCache = new Map();
@@ -507,7 +517,7 @@ async function footballDataMatches(from, to) {
     url.searchParams.set('dateTo', chunkTo);
     url.searchParams.set('competitions', FOOTBALL_DATA_COMPETITIONS);
     const response = await fetch(url, { headers: { 'X-Auth-Token': FOOTBALL_DATA_API_KEY } });
-    const data = await response.json();
+    const data = await parseProviderJson(response, 'Football-Data.org');
     if (!response.ok) throw new Error('Football-Data.org: ' + (data.message || 'API xətası'));
     (data.matches || []).forEach(m => matches.push({
       fixture:{id:'fd-'+m.id,date:m.utcDate,status:{short:statusMap[m.status]||m.status||'NS',long:m.status||'Naməlum',minute:null,seconds:null}},
@@ -563,7 +573,7 @@ app.get('/api/key-fixtures', async (req, res) => {
       url.searchParams.set('page', '1');
       url.searchParams.set('include', 'participants;scores;state;league.country;periods');
       const response = await fetch(url);
-      const data = await response.json();
+      const data = await parseProviderJson(response, 'Sportmonks');
       if (!response.ok || data.message || data.errors) {
         throw new Error(JSON.stringify({
           status: response.status,
