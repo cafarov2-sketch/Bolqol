@@ -185,26 +185,33 @@ function getKeyLeaguePriority(match) {
 
 function renderKeyMatchPrediction(data, match = {}) {
   if (!data?.prediction && !data?.explanation) {
-    const status = isLive(match) ? 'CANLI DAVAM EDİR' : isFinished(match) ? 'OYUN BAŞA ÇATIB' : 'BAŞLAMAYIB';
-    const goals = match.goals || {};
-    const hasScore = goals.home != null || goals.away != null;
-    const score = hasScore ? `${goals.home ?? '-'} : ${goals.away ?? '-'}` : '—';
-    const detail = isLive(match) || isFinished(match)
-      ? 'Matçın cari nəticəsi'
-      : 'Bu qarşılaşma üçün statistik məlumat hələ kifayət deyil';
+    const rawStats = Array.isArray(match.statistics) ? match.statistics : [];
+    const labels = {
+      possession: 'Topa sahibolma', ball_possession: 'Topa sahibolma',
+      shots: 'Zərbələr', total_shots: 'Ümumi zərbələr',
+      shots_on_target: 'Qapıya dəqiq zərbələr', corners: 'Künc zərbələri',
+      yellow_cards: 'Sarı vərəqələr', red_cards: 'Qırmızı vərəqələr',
+      fouls: 'Qayda pozuntuları', offsides: 'Ofsaydlar
+    };
+    const statsHTML = rawStats
+      .map(item => {
+        const rawName = String(item.type?.name || item.type || item.name || '').toLowerCase().replace(/[\\s-]+/g, '_');
+        const label = labels[rawName] || item.type?.name || item.name;
+        const value = item.data?.value ?? item.value ?? item.total;
+        return label && value != null && value !== '' ? { label, value } : null;
+      })
+      .filter(Boolean)
+      .slice(0, 4)
+      .map(item => `<div class="bolqol-stat-line"><span>${esc(item.label)}</span><b>${esc(item.value)}</b></div>`)
+      .join('');
     return `
       <div class="bolqol-analysis bolqol-analysis-unavailable">
         <div class="bolqol-analysis-top">
-          <div>
-            <span class="bolqol-analysis-kicker">BOLQOL MATÇ TƏHLİLİ</span>
-            <strong class="bolqol-analysis-choice">${status}</strong>
-          </div>
-          <div class="bolqol-analysis-confidence">
-            <b>${score}</b>
-            <span>${isLive(match) || isFinished(match) ? 'cari hesab' : 'oyun hesabı'}</span>
-          </div>
+          <span class="bolqol-analysis-kicker">BOLQOL MATÇ TƏHLİLİ</span>
         </div>
-        <div class="bolqol-about-content"><p class="key-prediction-explanation">${detail}. Matç üçün statistik məlumat hazırda kifayət deyil.</p></div>
+        <div class="bolqol-about-content">
+          ${statsHTML || '<p class="key-prediction-explanation">Bu matç üzrə statistik göstəricilər hələ təqdim edilməyib.</p>'}
+        </div>
       </div>
     `;
   }
