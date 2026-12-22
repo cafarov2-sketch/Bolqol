@@ -698,7 +698,7 @@ app.get('/api/match/:id', async (req, res) => {
     if (id.startsWith('fd-')) {
       if (!FOOTBALL_DATA_API_KEY) return res.status(503).json({error:'Football-Data.org açarı təyin edilməyib.'});
       const fdId=id.slice(3);
-      if(!/^\\d+$/.test(fdId)) return res.status(400).json({error:'Matç ID-si yanlışdır.'});
+      if(!/^[0-9]+$/.test(fdId)) return res.status(400).json({error:'Matç ID-si yanlışdır.'});
       const response=await fetch('https://api.football-data.org/v4/matches/'+fdId,{headers:{'X-Auth-Token':FOOTBALL_DATA_API_KEY}});
       const data=await response.json();
       if(!response.ok) return res.status(response.status).json({error:data.message||'Matç tapılmadı.'});
