@@ -615,12 +615,12 @@ app.get('/api/key-fixtures', async (req, res) => {
 /* FOOTBALL-DATA.ORG komanda adlarını Sportmonks ID-ləri ilə uyğunlaşdır */
 const teamLookupCache = new Map();
 function normalizeTeamName(value) {
-  let name = String(value || '').normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase();
-  name = name.replace(/\\b(sporting clube de portugal)\\b/g, 'sporting cp').replace(/\\b(bayern munich)\\b/g, 'bayern munchen');
-  name = name.replace(/\\b(man utd)\\b/g, 'manchester united').replace(/\\b(man city)\\b/g, 'manchester city');
+  let name = String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  name = name.replace(/\b(sporting clube de portugal)\b/g, 'sporting cp').replace(/\b(bayern munich)\b/g, 'bayern munchen');
+  name = name.replace(/\b(man utd)\b/g, 'manchester united').replace(/\b(man city)\b/g, 'manchester city');
   name = name.replace(/[^a-z0-9]+/g, ' ').trim();
   const ignored = new Set(['fc','cf','afc','sc','club','clube','football','de','do','da','the']);
-  return name.split(/\\s+/).filter(word => word && !ignored.has(word)).join(' ');
+  return name.split(/\s+/).filter(word => word && !ignored.has(word)).join(' ');
 }
 function teamNameSimilarity(left, right) {
   const a=normalizeTeamName(left), b=normalizeTeamName(right);
