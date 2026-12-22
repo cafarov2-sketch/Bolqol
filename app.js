@@ -210,7 +210,7 @@ function renderKeyMatchPrediction(data, match = {}) {
   }
 
   const explanation = String(data.explanation || '').trim();
-  const shortExplanation = explanation.split(/(?<=[.!?])\\s+/).slice(0, 2).join(' ').slice(0, 300);
+  const shortExplanation = explanation.split(/(?<=[.!?])\s+/).slice(0, 2).join(' ').slice(0, 300);
   const liveScore = isLive(match) ? 'Canlı hesab: ' + (match.goals?.home ?? 0) + ' : ' + (match.goals?.away ?? 0) + '. Oyun davam edir və yekun qiymətləndirmə dəyişə bilər.' : '';
   return `
     <div class="bolqol-analysis bolqol-written-analysis">
