@@ -601,161 +601,86 @@ button:focus-visible,a:focus-visible{outline:3px solid rgba(21,95,206,.28);outli
 @media(max-width:650px){.key-match-card .bolqol-analysis-kicker{font-size:12px}.key-match-card .bolqol-match-story{font-size:11px;line-height:1.5}}
 
 
-/* BOLQOL DARK THEME — reversible visual trial */
-:root{
- color-scheme:dark;
- --bg:#081321;--surface:#101f31;--surface-2:#14263a;--ink:#e7eef8;
- --muted:#9aabc0;--line:#263a51;--navy:#edf4ff;
- --blue:#69a7ff;--blue-2:#8bbaff;
- --shadow:0 14px 38px rgba(0,0,0,.25);
-}
-body{background:radial-gradient(ellipse at 50% -240px,rgba(49,111,190,.2),transparent 58%),#081321;color:#e7eef8}
-.site-header{background:rgba(10,24,40,.94);border-color:#263a51;box-shadow:0 8px 28px rgba(0,0,0,.24)}
-.brand{color:#f1f6ff}.brand span{color:#75adff}
-.main-nav a,.footer-links a{color:#b5c5d8}
-.hero{border-color:#2a4059;background:radial-gradient(circle at 88% 14%,rgba(75,139,225,.2),transparent 30%),linear-gradient(118deg,#14263b,#101f32 58%,#142b45);box-shadow:var(--shadow)}
-.hero h1,.key-matches-heading h2,.section h2,.section-head h2,.sidebar-info h3{color:#f0f5fd}
-.hero p,.section-description,.about p{color:#a9b9cc}
-.hero-secondary{border-color:#344b65;background:#1a2d43;color:#dce8f7}
-.hero-visual{border-color:#243a53}
-.ad-placeholder{border-color:#33475e;background:#101f31;color:#9aabc0}
-.ad-placeholder strong{color:#b5c5d8}
-.key-match-card,.section,.sidebar-ad,.sidebar-info,.forecast-list-card,.forecast-article-head,.forecast-article-section{background:#101f31;border-color:#2a4058;color:#e7eef8;box-shadow:var(--shadow)}
-.key-match-card:hover{box-shadow:0 18px 34px rgba(0,0,0,.32)}
-.key-match-league{background:#1c3048;color:#c5d7ed}
-.key-match-time{background:#17283c;border-color:#30445c;color:#b6c6d9}
-.key-match-prediction,.bolqol-analysis{background:linear-gradient(145deg,#15283d,#101f31);border-color:#2b425b}
-.key-prediction-stats>div,.key-match-open{background:#192d43;border-color:#30465e}
-.key-prediction-stats b,.key-match-team b,.key-match-open{color:#e0ebfa}
-.key-prediction-stats small,.key-prediction-explanation,.bolqol-match-story{color:#a9bad0}
-.key-match-analysis-title{color:#9fb2ca}
-.key-match-open:hover{background:#203954;border-color:#4773a5}
-.key-matches-date{background:#172d47;border-color:#315174;color:#b9d7ff}
-.matches,.league-group{background:#101f31;border-color:#2a4058}
-.league-title{background:#192d43;color:#d7e5f6}
-.league-title:hover{background:#203954}
-.league-count{color:#9db0c8}
-.match{background:#101f31;border-color:#24384e;color:#e1eaf6}
-.match:hover{background:#172a40}
-.match-time,.match-row-footer{color:#9aabc0}
-.match>.score{color:#dce9fb}
-.match>[id^="home-prediction-"]{background:#172a40!important;border-color:#30465e!important}
-.datebar{background:#14263a;border-color:#2b4058}
-.datebar button{color:#aabbd0}
-.datebar button.active{background:#294362;color:#fff}
-.section-head button,#refresh-prediction-stats{background:#192d43;border-color:#344b65;color:#c9dcf4}
-.section-head button:hover,#refresh-prediction-stats:hover{background:#203954}
-.key-matches-empty,.empty{background:#101f31;border-color:#334a63;color:#a8b9cd}
-.sidebar-ad{background:linear-gradient(145deg,#14263a,#101f31)}
-.sidebar-ad-content strong,.sidebar-info p{color:#a9bad0}
-.sidebar-info>a{color:#82b5ff}
-.details-score,.match-details,.match-detail-panel,.team-form-card{background:#101f31;border-color:#2a4058;color:#e5eef9}
-.team-form-heading,.team-form-opponent,.event-player{color:#e2ebf7}
-.team-form-caption,.team-form-stat,.team-form-extra span,.team-form-result,.event-detail,.event-related{color:#a8b9ce}
-.team-form-extra>div,.team-form-stat{background:#192d43;border-color:#30465e}
-.team-form-extra strong{color:#e5effc}
-.team-form-row{border-color:#2a4058}
-.match-stat-home,.match-stat-away{color:#dce9fa}
-.match-stat-name{color:#a8b9ce}
-.match-stat-track{background:#263b53}
-.live-games-panel{background:#101f31;border-color:#653744}
-.live-panel-heading{background:#291b28;color:#ff9aa8}
-.live-total{color:#e6a1ac}
-.live-league{border-color:#49303b}
-.live-league-title{background:#211d2a;color:#e2c2c8}
-.live-match-list,.live-events-box{background:#101f31}
-.live-events-box,.live-event,.live-latest-event{border-color:#3a3040;background:#192638;color:#dce7f5}
-.live-events-heading{color:#c3d1e2}
-.live-event-filters button{background:#17283c;border-color:#35465b;color:#b3c4d8}
-.live-event-filters button.active{background:#3b2530;color:#ffacb7}
-.live-progress-track{background:#293c52}
-.forecasts-hero{background:linear-gradient(120deg,#14263b,#101f32);border-color:#2a4058}
-.forecasts-hero h1,.forecast-article-head h1,.forecast-article-section h2,.forecast-stat b,.forecast-pick strong{color:#edf4ff}
-.forecasts-hero p,.forecast-article-section p,.forecast-muted{color:#adbed2}
-.forecast-list-meta,.forecast-team-visual strong{color:#dce8f7}
-.forecast-matchline,.forecast-team-visual strong{color:#e6eef9}
-.forecast-match-visual,.forecast-probability-panel,.forecast-stat,.forecast-form-strip{background:#172a40;border-color:#30465e}
-.forecast-probability-panel h3,.forecast-prob-row>div{color:#d0deef}
-.forecast-prob-row b{color:#e4efff}
-.forecast-prob-row>i{background:#2b4058}
-.forecast-pick{background:#18314d;border-color:#355779}
-.forecast-back,.forecasts-eyebrow{color:#83b7ff}
-.forecast-team-placeholder,.forecast-vs span{background:#203954;color:#9bc6ff}
-.bolqol-analysis-kicker{color:#8bbaff}
-.bolqol-analysis-choice{color:#83b7ff}
-.bolqol-analysis-confidence b{color:#e8f1ff}
-.bolqol-stat-line{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid #2a4058;color:#b9c9dc;font-size:11px}
-.bolqol-stat-line b{color:#f0f5fd;font-variant-numeric:tabular-nums}
-.site-footer{background:radial-gradient(circle at 85% -30%,rgba(69,126,200,.2),transparent 35%),linear-gradient(120deg,#050d18,#0b1c30)}
-@media(max-width:650px){.hero{background:linear-gradient(135deg,#14263b,#101f32)}}
-
-/* BOLQOL DARK THEME — VARIANT 2: QRAFIT QARA,
-GÜMÜŞ VƏ MAVİ */
+/* BOLQOL graphite dark mode variables */
+body.theme-dark{color-scheme:dark;--bg:#11151b;--surface:#1b2129;--surface-2:#242c36;--ink:#edf1f6;--muted:#a2adba;--line:#39434f;--navy:#e9eef5;--blue:#62a8ff;--blue-2:#8bc2ff;--shadow:0 14px 38px rgba(0,0,0,.32)}
+body.theme-dark GÜMÜŞ VƏ MAVİ */
 :root{
  color-scheme:dark;
  --bg:#11151b;--surface:#1b2129;--surface-2:#242c36;--ink:#edf1f6;
  --muted:#a2adba;--line:#39434f;--navy:#e9eef5;
  --blue:#62a8ff;--blue-2:#8bc2ff;
  --shadow:0 14px 38px rgba(0,0,0,.32);
-}body{background:radial-gradient(ellipse at 50% -240px,rgba(91,143,201,.13),transparent 58%),#11151b;color:#edf1f6}.site-header{background:rgba(22,27,34,.96);border-color:#39434f;box-shadow:0 8px 28px rgba(0,0,0,.3)}.brand{color:#f4f6f9}.brand span{color:#78b7ff}.main-nav a,
-.footer-links a{color:#c0c9d3}.hero{border-color:#3b4652;background:radial-gradient(circle at 88% 14%,rgba(91,153,224,.17),transparent 30%),linear-gradient(118deg,#252e39,#1b222b 58%,#283543);box-shadow:var(--shadow)}.hero h1,
-.key-matches-heading h2,
-.section h2,
-.section-head h2,
-.sidebar-info h3{color:#f3f6fa}.hero p,
-.section-description,
-.about p{color:#b3bdc8}.hero-secondary{border-color:#4a5663;background:#2b333e;color:#e1e7ee}.hero-visual{border-color:#3b4652}.ad-placeholder{border-color:#414c58;background:#1b2129;color:#aab4c0}.ad-placeholder strong{color:#d1d8e0}.key-match-card,
-.section,
-.sidebar-ad,
-.sidebar-info,
-.forecast-list-card,
-.forecast-article-head,
-.forecast-article-section{background:#1b2129;border-color:#39434f;color:#edf1f6;box-shadow:var(--shadow)}.key-match-card:hover{box-shadow:0 18px 34px rgba(0,0,0,.4)}.key-match-league{background:#303a46;color:#d6dee7}.key-match-time{background:#252d37;border-color:#424d59;color:#c2ccd7}.key-match-prediction,
-.bolqol-analysis{background:linear-gradient(145deg,#252f3a,#1b2129);border-color:#3d4a58}.key-prediction-stats>div,
-.key-match-open{background:#29333e;border-color:#46525f}.key-prediction-stats b,
-.key-match-team b,
-.key-match-open{color:#edf3f9}.key-prediction-stats small,
-.key-prediction-explanation,
-.bolqol-match-story{color:#b3bfcc}.key-match-analysis-title{color:#b5c0cc}.key-match-open:hover{background:#304153;border-color:#5d91c4}.key-matches-date{background:#263544;border-color:#46617c;color:#b9d9ff}.matches,
-.league-group{background:#1b2129;border-color:#39434f}.league-title{background:#29333e;color:#e0e6ed}.league-title:hover{background:#34404d}.league-count{color:#aeb9c5}.match{background:#1b2129;border-color:#333e49;color:#e8edf3}.match:hover{background:#252e38}.match-time,
-.match-row-footer{color:#a8b3bf}.match>.score{color:#e7edf5}.match>[id^="home-prediction-"]{background:#252e38!important;border-color:#46525f!important}.datebar{background:#222b35;border-color:#3b4652}.datebar button{color:#b8c2cd}.datebar button.active{background:#36516b;color:#fff}.section-head button,
-#refresh-prediction-stats{background:#29333e;border-color:#46525f;color:#d7e1eb}.section-head button:hover,
-#refresh-prediction-stats:hover{background:#34404d}.key-matches-empty,
-.empty{background:#1b2129;border-color:#414d59;color:#b4bfcb}.sidebar-ad{background:linear-gradient(145deg,#252f3a,#1b2129)}.sidebar-ad-content strong,
-.sidebar-info p{color:#b8c3ce}.sidebar-info>a{color:#83bdff}.details-score,
-.match-details,
-.match-detail-panel,
-.team-form-card{background:#1b2129;border-color:#39434f;color:#edf1f6}.team-form-heading,
-.team-form-opponent,
-.event-player{color:#e8edf3}.team-form-caption,
-.team-form-stat,
-.team-form-extra span,
-.team-form-result,
-.event-detail,
-.event-related{color:#adb8c4}.team-form-extra>div,
-.team-form-stat{background:#29333e;border-color:#46525f}.team-form-extra strong{color:#edf2f8}.team-form-row{border-color:#39434f}.match-stat-home,
-.match-stat-away{color:#e2eaf2}.match-stat-name{color:#adb8c4}.match-stat-track{background:#3a4652}.live-games-panel{background:#1b2129;border-color:#4b5662}.live-panel-heading{background:#2a3039;color:#ff9ca8}.live-total{color:#e7a6b0}.live-league{border-color:#424b56}.live-league-title{background:#252d36;color:#e2e8ef}.live-match-list,
-.live-events-box{background:#1b2129}.live-events-box,
-.live-event,
-.live-latest-event{border-color:#3e4853;background:#252e38;color:#e1e8f0}.live-events-heading{color:#cbd4de}.live-event-filters button{background:#252e38;border-color:#46515d;color:#c0cad4}.live-event-filters button.active{background:#34404d;color:#a9d2ff}.live-progress-track{background:#3b4652}.forecasts-hero{background:linear-gradient(120deg,#252f3a,#1b222b);border-color:#39434f}.forecasts-hero h1,
-.forecast-article-head h1,
-.forecast-article-section h2,
-.forecast-stat b,
-.forecast-pick strong{color:#f0f4f8}.forecasts-hero p,
-.forecast-article-section p,
-.forecast-muted{color:#b6c1cc}.forecast-list-meta,
-.forecast-team-visual strong{color:#e1e8ef}.forecast-matchline,
-.forecast-team-visual strong{color:#e9eef4}.forecast-match-visual,
-.forecast-probability-panel,
-.forecast-stat,
-.forecast-form-strip{background:#252e38;border-color:#46525f}.forecast-probability-panel h3,
-.forecast-prob-row>div{color:#d5dee7}.forecast-prob-row b{color:#eff5fb}.forecast-prob-row>i{background:#3b4652}.forecast-pick{background:#263a4e;border-color:#46617c}.forecast-back,
-.forecasts-eyebrow{color:#8bc2ff}.forecast-team-placeholder,
-.forecast-vs span{background:#304153;color:#a9d2ff}.bolqol-analysis-kicker{color:#9acaff}.bolqol-analysis-choice{color:#8bc2ff}.bolqol-analysis-confidence b{color:#f0f5fb}.bolqol-stat-line{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid #39434f;color:#c0cad4;font-size:11px}.bolqol-stat-line b{color:#f0f4f8;font-variant-numeric:tabular-nums}.site-footer{background:radial-gradient(circle at 85% -30%,rgba(91,143,201,.13),transparent 35%),linear-gradient(120deg,#0d1117,#1a222c)}
-@media(max-width:650px){.hero{background:linear-gradient(135deg,#252f3a,#1b222b)}}
-
-/* BOLQOL match analysis — white typography and gold heading */
+}body.theme-dark body{background:radial-gradient(ellipse at 50% -240px,rgba(91,143,201,.13),transparent 58%),#11151b;color:#edf1f6}body.theme-dark .site-header{background:rgba(22,27,34,.96);border-color:#39434f;box-shadow:0 8px 28px rgba(0,0,0,.3)}body.theme-dark .brand{color:#f4f6f9}body.theme-dark .brand span{color:#78b7ff}body.theme-dark .main-nav a,
+body.theme-dark .footer-links a{color:#c0c9d3}body.theme-dark .hero{border-color:#3b4652;background:radial-gradient(circle at 88% 14%,rgba(91,153,224,.17),transparent 30%),linear-gradient(118deg,#252e39,#1b222b 58%,#283543);box-shadow:var(--shadow)}body.theme-dark .hero h1,
+body.theme-dark .key-matches-heading h2,
+body.theme-dark .section h2,
+body.theme-dark .section-head h2,
+body.theme-dark .sidebar-info h3{color:#f3f6fa}body.theme-dark .hero p,
+body.theme-dark .section-description,
+body.theme-dark .about p{color:#b3bdc8}body.theme-dark .hero-secondary{border-color:#4a5663;background:#2b333e;color:#e1e7ee}body.theme-dark .hero-visual{border-color:#3b4652}body.theme-dark .ad-placeholder{border-color:#414c58;background:#1b2129;color:#aab4c0}body.theme-dark .ad-placeholder strong{color:#d1d8e0}body.theme-dark .key-match-card,
+body.theme-dark .section,
+body.theme-dark .sidebar-ad,
+body.theme-dark .sidebar-info,
+body.theme-dark .forecast-list-card,
+body.theme-dark .forecast-article-head,
+body.theme-dark .forecast-article-section{background:#1b2129;border-color:#39434f;color:#edf1f6;box-shadow:var(--shadow)}body.theme-dark .key-match-card:hover{box-shadow:0 18px 34px rgba(0,0,0,.4)}body.theme-dark .key-match-league{background:#303a46;color:#d6dee7}body.theme-dark .key-match-time{background:#252d37;border-color:#424d59;color:#c2ccd7}body.theme-dark .key-match-prediction,
+body.theme-dark .bolqol-analysis{background:linear-gradient(145deg,#252f3a,#1b2129);border-color:#3d4a58}body.theme-dark .key-prediction-stats>div,
+body.theme-dark .key-match-open{background:#29333e;border-color:#46525f}body.theme-dark .key-prediction-stats b,
+body.theme-dark .key-match-team b,
+body.theme-dark .key-match-open{color:#edf3f9}body.theme-dark .key-prediction-stats small,
+body.theme-dark .key-prediction-explanation,
+body.theme-dark .bolqol-match-story{color:#b3bfcc}body.theme-dark .key-match-analysis-title{color:#b5c0cc}body.theme-dark .key-match-open:hover{background:#304153;border-color:#5d91c4}body.theme-dark .key-matches-date{background:#263544;border-color:#46617c;color:#b9d9ff}body.theme-dark .matches,
+body.theme-dark .league-group{background:#1b2129;border-color:#39434f}body.theme-dark .league-title{background:#29333e;color:#e0e6ed}body.theme-dark .league-title:hover{background:#34404d}body.theme-dark .league-count{color:#aeb9c5}body.theme-dark .match{background:#1b2129;border-color:#333e49;color:#e8edf3}body.theme-dark .match:hover{background:#252e38}body.theme-dark .match-time,
+body.theme-dark .match-row-footer{color:#a8b3bf}body.theme-dark .match>.score{color:#e7edf5}body.theme-dark .match>[id^="home-prediction-"]{background:#252e38!important;border-color:#46525f!important}body.theme-dark .datebar{background:#222b35;border-color:#3b4652}body.theme-dark .datebar button{color:#b8c2cd}body.theme-dark .datebar button.active{background:#36516b;color:#fff}body.theme-dark .section-head button,
+body.theme-dark #refresh-prediction-stats{background:#29333e;border-color:#46525f;color:#d7e1eb}body.theme-dark .section-head button:hover,
+body.theme-dark #refresh-prediction-stats:hover{background:#34404d}body.theme-dark .key-matches-empty,
+body.theme-dark .empty{background:#1b2129;border-color:#414d59;color:#b4bfcb}body.theme-dark .sidebar-ad{background:linear-gradient(145deg,#252f3a,#1b2129)}body.theme-dark .sidebar-ad-content strong,
+body.theme-dark .sidebar-info p{color:#b8c3ce}body.theme-dark .sidebar-info>a{color:#83bdff}body.theme-dark .details-score,
+body.theme-dark .match-details,
+body.theme-dark .match-detail-panel,
+body.theme-dark .team-form-card{background:#1b2129;border-color:#39434f;color:#edf1f6}body.theme-dark .team-form-heading,
+body.theme-dark .team-form-opponent,
+body.theme-dark .event-player{color:#e8edf3}body.theme-dark .team-form-caption,
+body.theme-dark .team-form-stat,
+body.theme-dark .team-form-extra span,
+body.theme-dark .team-form-result,
+body.theme-dark .event-detail,
+body.theme-dark .event-related{color:#adb8c4}body.theme-dark .team-form-extra>div,
+body.theme-dark .team-form-stat{background:#29333e;border-color:#46525f}body.theme-dark .team-form-extra strong{color:#edf2f8}body.theme-dark .team-form-row{border-color:#39434f}body.theme-dark .match-stat-home,
+body.theme-dark .match-stat-away{color:#e2eaf2}body.theme-dark .match-stat-name{color:#adb8c4}body.theme-dark .match-stat-track{background:#3a4652}body.theme-dark .live-games-panel{background:#1b2129;border-color:#4b5662}body.theme-dark .live-panel-heading{background:#2a3039;color:#ff9ca8}body.theme-dark .live-total{color:#e7a6b0}body.theme-dark .live-league{border-color:#424b56}body.theme-dark .live-league-title{background:#252d36;color:#e2e8ef}body.theme-dark .live-match-list,
+body.theme-dark .live-events-box{background:#1b2129}body.theme-dark .live-events-box,
+body.theme-dark .live-event,
+body.theme-dark .live-latest-event{border-color:#3e4853;background:#252e38;color:#e1e8f0}body.theme-dark .live-events-heading{color:#cbd4de}body.theme-dark .live-event-filters button{background:#252e38;border-color:#46515d;color:#c0cad4}body.theme-dark .live-event-filters button.active{background:#34404d;color:#a9d2ff}body.theme-dark .live-progress-track{background:#3b4652}body.theme-dark .forecasts-hero{background:linear-gradient(120deg,#252f3a,#1b222b);border-color:#39434f}body.theme-dark .forecasts-hero h1,
+body.theme-dark .forecast-article-head h1,
+body.theme-dark .forecast-article-section h2,
+body.theme-dark .forecast-stat b,
+body.theme-dark .forecast-pick strong{color:#f0f4f8}body.theme-dark .forecasts-hero p,
+body.theme-dark .forecast-article-section p,
+body.theme-dark .forecast-muted{color:#b6c1cc}body.theme-dark .forecast-list-meta,
+body.theme-dark .forecast-team-visual strong{color:#e1e8ef}body.theme-dark .forecast-matchline,
+body.theme-dark .forecast-team-visual strong{color:#e9eef4}body.theme-dark .forecast-match-visual,
+body.theme-dark .forecast-probability-panel,
+body.theme-dark .forecast-stat,
+body.theme-dark .forecast-form-strip{background:#252e38;border-color:#46525f}body.theme-dark .forecast-probability-panel h3,
+body.theme-dark .forecast-prob-row>div{color:#d5dee7}body.theme-dark .forecast-prob-row b{color:#eff5fb}body.theme-dark .forecast-prob-row>i{background:#3b4652}body.theme-dark .forecast-pick{background:#263a4e;border-color:#46617c}body.theme-dark .forecast-back,
+body.theme-dark .forecasts-eyebrow{color:#8bc2ff}body.theme-dark .forecast-team-placeholder,
+body.theme-dark .forecast-vs span{background:#304153;color:#a9d2ff}body.theme-dark .bolqol-analysis-kicker{color:#9acaff}body.theme-dark .bolqol-analysis-choice{color:#8bc2ff}body.theme-dark .bolqol-analysis-confidence b{color:#f0f5fb}body.theme-dark .bolqol-stat-line{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid #39434f;color:#c0cad4;font-size:11px}body.theme-dark .bolqol-stat-line b{color:#f0f4f8;font-variant-numeric:tabular-nums}body.theme-dark .site-footer{background:radial-gradient(circle at 85% -30%,rgba(91,143,201,.13),transparent 35%),linear-gradient(120deg,#0d1117,#1a222c)}
+@media(max-width:650px){body.theme-dark .hero{background:linear-gradient(135deg,#252f3a,#1b222b)}}
+.key-match-card .bolqol-analysis-kicker,
+body.theme-dark .key-match-card .bolqol-match-story,
+body.theme-dark .key-match-card .bolqol-analysis-choice,
+body.theme-dark .key-match-card .bolqol-analysis-confidence b{color:#ffffff!important}
 .key-match-card .bolqol-analysis-kicker{color:#f5c542!important;text-shadow:0 0 8px rgba(245,197,66,.16)}
-.key-match-card .bolqol-match-story,
-.key-match-card .bolqol-analysis-choice,
-.key-match-card .bolqol-analysis-confidence b{color:#ffffff!important}
+
+
+
+
+/* BOLQOL theme switch */
+.theme-toggle{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:9px 11px;border:1px solid #dce5f1;border-radius:10px;background:#f7faff;color:#263b56;font-size:11px;font-weight:850;white-space:nowrap}
+.theme-toggle:hover{border-color:#9db7d6;background:#edf4ff}
+body.theme-dark .theme-toggle{border-color:#526170;background:#29333e;color:#edf4fb}
+body.theme-dark .theme-toggle:hover{background:#354352}
+.key-match-card .bolqol-analysis-kicker{color:#f5c542!important;text-shadow:0 0 8px rgba(245,197,66,.16)}
+.key-match-card .bolqol-match-story,.key-match-card .bolqol-analysis-choice,.key-match-card .bolqol-analysis-confidence b{color:#ffffff!important}
+@media(max-width:900px){.header-inner{gap:12px}.theme-toggle{padding:8px 9px}}
+@media(max-width:650px){.theme-toggle{font-size:10px;padding:7px 8px}.header-inner{flex-wrap:wrap;padding-top:10px;padding-bottom:10px}}
