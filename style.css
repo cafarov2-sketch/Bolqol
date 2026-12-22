@@ -587,3 +587,15 @@ body{background:radial-gradient(ellipse at 50% -240px,rgba(52,119,207,.10),trans
 .site-footer .brand:after{display:none}
 button:focus-visible,a:focus-visible{outline:3px solid rgba(21,95,206,.28);outline-offset:3px}
 @media(max-width:650px){.header-inner{min-height:0}.hero:before{top:18px;bottom:18px}.hero h1{letter-spacing:-1.8px}.key-match-card{box-shadow:0 7px 18px rgba(18,43,75,.06)}.section{box-shadow:0 5px 17px rgba(18,43,75,.04)}}
+
+
+/* Match cards: compact editorial analysis label and always-visible short preview */
+.key-match-card .bolqol-analysis{padding:10px 11px;border-radius:10px}
+.key-match-card .bolqol-analysis-top{align-items:center;margin-bottom:5px}
+.key-match-card .bolqol-analysis-kicker{display:block;color:#155fce;font-size:13px;font-weight:950;letter-spacing:.15px;line-height:1.3}
+.key-match-card .bolqol-match-story{display:block;margin:0;color:#52657d;font-size:11px;line-height:1.55;font-weight:550}
+.key-match-card .bolqol-analysis-footnote{display:none}
+.key-match-card .bolqol-analysis-choice{font-size:11px}
+.key-match-card .bolqol-analysis-confidence b{font-size:14px}
+.key-match-card .bolqol-about-content{margin-top:4px}
+@media(max-width:650px){.key-match-card .bolqol-analysis-kicker{font-size:12px}.key-match-card .bolqol-match-story{font-size:11px;line-height:1.5}}
