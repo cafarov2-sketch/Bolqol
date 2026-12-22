@@ -354,10 +354,9 @@ function renderKeyMatches(matches) {
         </div>
         <div class="key-match-analysis-title">🧠 BOLQOL STATİSTİK TƏHLİLİ</div>
         ${canPredict
-          ? '<div id="key-prediction-' + esc(fixtureId) + '" class="key-match-prediction" aria-live="polite"></div>'
+          ? '<div id="key-prediction-' + esc(fixtureId) + '" class="key-match-prediction" aria-live="polite"><div class="key-prediction-loading" role="status">Matçın statistik təhlili hazırlanır…</div></div>'
           : '<div id="key-prediction-' + esc(fixtureId) + '" class="key-match-prediction">' +
             renderKeyMatchPrediction(null, match) + '</div>'}
-        <button class="key-match-open" type="button" data-open-key-match="${esc(fixtureId)}">Oyunun təhlilinə bax <span>→</span></button>
       </article>
     `;
   }).join('');
@@ -1648,7 +1647,11 @@ async function loadHomePredictions(matches) {
       }
 
       try {
-        const result = await buildFixturePrediction(match);
+        // Vaxt limiti: provayder cavab verməsə, kart boş qalmasın.
+        const result = await Promise.race([
+          buildFixturePrediction(match),
+          new Promise((_, reject) => setTimeout(() => reject(new Error('Təhlil sorğusu vaxtında cavab vermədi')), 20000))
+        ]);
         boxes = getBoxes();
         if (!boxes.length) return;
 
