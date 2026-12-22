@@ -352,7 +352,7 @@ function renderKeyMatches(matches) {
         </div>
         <div class="key-match-analysis-title">🧠 BOLQOL STATİSTİK TƏHLİLİ</div>
         ${canPredict
-          ? '<div id="key-prediction-' + esc(fixtureId) + '" class="key-match-prediction" aria-live="polite"><div class="key-prediction-loading" role="status">Matçın statistik təhlili hazırlanır…</div></div>'
+          ? '<div id="key-prediction-' + esc(fixtureId) + '" class="key-match-prediction" aria-live="polite">' + renderKeyMatchPrediction(null, match) + '<div class="key-prediction-loading" role="status">Statistik proqnoz hesablanır…</div></div>'
           : '<div id="key-prediction-' + esc(fixtureId) + '" class="key-match-prediction">' +
             renderKeyMatchPrediction(null, match) + '</div>'}
         <button class="key-match-open" type="button" data-open-key-match="${esc(fixtureId)}">Oyunun təhlilinə bax <span>→</span></button>
