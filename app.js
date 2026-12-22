@@ -70,7 +70,7 @@ function getStatus(match) {
     });
   }
 
-  return 'Gözlənilir';
+  return 'Başlamayıb';
 }
 
 function isLive(match) {
