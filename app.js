@@ -1,3 +1,21 @@
+const themeToggle = document.getElementById('theme-toggle');
+function setBolqolTheme(theme) {
+  const dark = theme === 'dark';
+  document.body.classList.toggle('theme-dark', dark);
+  if (themeToggle) {
+    themeToggle.textContent = dark ? '☀️ Açıq rejim' : '🌙 Tünd rejim';
+    themeToggle.setAttribute('aria-label', dark ? 'Açıq rəng rejiminə keç' : 'Tünd rəng rejiminə keç');
+    themeToggle.setAttribute('aria-pressed', String(dark));
+  }
+}
+let initialTheme = 'light';
+try { initialTheme = localStorage.getItem('bolqol-theme') === 'dark' ? 'dark' : 'light'; } catch (_) {}
+setBolqolTheme(initialTheme);
+themeToggle?.addEventListener('click', () => {
+  const nextTheme = document.body.classList.contains('theme-dark') ? 'light' : 'dark';
+  setBolqolTheme(nextTheme);
+  try { localStorage.setItem('bolqol-theme', nextTheme); } catch (_) {}
+});
 const matchesBox = document.getElementById('matches');
 const statusBox = document.getElementById('status');
 const refreshButton = document.getElementById('refresh');
