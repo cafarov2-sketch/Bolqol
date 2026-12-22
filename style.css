@@ -695,3 +695,33 @@ body.theme-dark .key-match-card .key-prediction-unavailable{background:#303b47;c
 .key-match-card .bolqol-match-story{display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden!important;line-height:1.42!important;max-height:4.26em}
 body.theme-dark .key-card-prediction-meta{color:#b3bfcc}
 body.theme-dark .key-card-prediction-meta b{color:#edf3f9}
+
+
+/* BOLQOL manual forecast article editor */
+.forecast-editor-panel{margin:16px 0 20px;padding:22px;border:1px solid #dfe8f3;border-radius:16px;background:#fff;box-shadow:0 8px 24px rgba(18,43,75,.05)}
+.forecast-editor-toolbar{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:16px}
+.forecast-editor-toolbar h2{margin:0 0 4px;color:#142b48;font-size:19px}
+.forecast-editor-toolbar p,.forecast-editor-note{margin:0;color:#718096;font-size:11px;line-height:1.6}
+.forecast-editor-status{padding:6px 9px;border-radius:8px;background:#edf5ff;color:#155fce;font-size:10px;font-weight:850;white-space:nowrap}
+.forecast-editor-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.forecast-editor-field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.forecast-editor-field>span{color:#314b69;font-size:12px;font-weight:850}
+.forecast-editor-field textarea{width:100%;min-height:90px;resize:vertical;padding:11px 12px;border:1px solid #dce5f0;border-radius:10px;background:#f9fbfe;color:#172b44;font:inherit;font-size:12px;line-height:1.65;outline:none}
+.forecast-editor-field textarea:focus{border-color:#6da2e7;box-shadow:0 0 0 3px rgba(21,95,206,.1);background:#fff}
+.forecast-editor-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:15px}
+.forecast-editor-actions button{padding:10px 15px;border-radius:9px;font-size:11px;font-weight:850}
+.forecast-editor-save{border:1px solid #155fce;background:#155fce;color:#fff}
+.forecast-editor-reset{border:1px solid #dce5f0;background:#fff;color:#586b83}
+.forecast-editor-note{margin-top:12px}
+.forecast-editorial-copy{color:#40546d;font-size:13px;line-height:1.9;overflow-wrap:anywhere}
+.forecast-empty-editorial{border-style:dashed;background:#fbfcfe}
+.forecast-empty-editorial p{color:#718096}
+body.theme-dark .forecast-editor-panel{background:#1b2129;border-color:#39434f;color:#edf1f6}
+body.theme-dark .forecast-editor-toolbar h2,body.theme-dark .forecast-editor-field>span{color:#edf3f9}
+body.theme-dark .forecast-editor-toolbar p,body.theme-dark .forecast-editor-note{color:#b6c1cc}
+body.theme-dark .forecast-editor-field textarea{background:#252e38;border-color:#46525f;color:#edf3f9}
+body.theme-dark .forecast-editor-field textarea:focus{background:#202a34;border-color:#6b9bd0}
+body.theme-dark .forecast-editor-reset{background:#29333e;border-color:#46525f;color:#e1e8ef}
+body.theme-dark .forecast-editorial-copy{color:#d2dbe5}
+body.theme-dark .forecast-empty-editorial{background:#1b2129;border-color:#46525f}
+@media(max-width:650px){.forecast-editor-panel{padding:15px}.forecast-editor-toolbar{flex-direction:column}.forecast-editor-fields{grid-template-columns:1fr}.forecast-editor-field textarea{min-height:82px}}
