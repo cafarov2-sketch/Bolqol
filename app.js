@@ -1383,22 +1383,22 @@ function renderHomePrediction(data) {
   const p = data.prediction;
 
   return `
-    <div style="font-size:13px;color:#203c60">
+    <div style="font-size:13px">
 
       <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center">
-        <div style="background:#dbeafe;padding:9px 3px;border-radius:8px;color:#203c60">
+        <div style="background:#dbeafe;padding:9px 3px;border-radius:8px">
           <b style="font-size:19px">${p.home}%</b>
           <div>1</div>
           <small>Ev sahibi</small>
         </div>
 
-        <div style="background:#e2e8f0;padding:9px 3px;border-radius:8px;color:#203c60">
+        <div style="background:#e2e8f0;padding:9px 3px;border-radius:8px">
           <b style="font-size:19px">${p.draw}%</b>
           <div>X</div>
           <small>Heç-heçə</small>
         </div>
 
-        <div style="background:#dcfce7;padding:9px 3px;border-radius:8px;color:#203c60">
+        <div style="background:#dcfce7;padding:9px 3px;border-radius:8px">
           <b style="font-size:19px">${p.away}%</b>
           <div>2</div>
           <small>Qonaq</small>
@@ -1412,22 +1412,22 @@ function renderHomePrediction(data) {
         margin-top:9px;
         text-align:center
       ">
-        <div style="background:#fff;padding:9px;border-radius:8px;color:#203c60">
+        <div style="background:#fff;padding:9px;border-radius:8px">
           <small>Ən ehtimallı hesab</small>
           <b style="display:block;font-size:21px">${p.bestScore}</b>
         </div>
 
-        <div style="background:#fff;padding:9px;border-radius:8px;color:#203c60">
+        <div style="background:#fff;padding:9px;border-radius:8px">
           <small>ÜST 2.5 qol</small>
           <b style="display:block;font-size:21px">${p.over25}%</b>
         </div>
 
-        <div style="background:#fff;padding:9px;border-radius:8px;color:#203c60">
+        <div style="background:#fff;padding:9px;border-radius:8px">
           <small>ALT 2.5 qol</small>
           <b style="display:block;font-size:19px">${p.under25}%</b>
         </div>
 
-        <div style="background:#fff;padding:9px;border-radius:8px;color:#203c60">
+        <div style="background:#fff;padding:9px;border-radius:8px">
           <small>Hər iki komanda qol vurur</small>
           <b style="display:block;font-size:19px">${p.bttsYes}%</b>
         </div>
@@ -1438,8 +1438,7 @@ function renderHomePrediction(data) {
         padding:11px;
         border-radius:8px;
         margin-top:9px;
-        line-height:1.55;
-        color:#203c60
+        line-height:1.55
       ">
         <b>🧠 Qısa təhlil</b>
         <p style="margin:6px 0 0">${esc(data.explanation)}</p>
