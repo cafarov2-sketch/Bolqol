@@ -218,7 +218,7 @@ function renderKeyMatchPrediction(data, match = {}) {
         return label && value != null && value !== '' ? { label, value } : null;
       })
       .filter(Boolean)
-      .slice(0, 4)
+      .slice(0, 3)
       .map(item => `<div class="bolqol-stat-line"><span>${esc(item.label)}</span><b>${esc(item.value)}</b></div>`)
       .join('');
     const homeName = String(match.teams?.home?.name || 'Ev sahibi');
@@ -228,10 +228,10 @@ function renderKeyMatchPrediction(data, match = {}) {
     const finished = isFinished(match);
     const score = match.goals || {};
     const shortFallback = finished
-      ? `${homeName} – ${awayName} görüşü ${score.home ?? '-'}:${score.away ?? '-'} hesabı ilə başa çatıb. Nəticə oyunun yekun hesabını göstərir; əlavə statistika olmadan komandaların üstünlük dərəcəsini qiymətləndirmək düzgün olmaz.`
+      ? `${homeName} – ${awayName} görüşü ${score.home ?? '-'}:${score.away ?? '-'} hesabı ilə başa çatıb. Əlavə statistika olmadan üstünlük dərəcəsini qiymətləndirmək düzgün olmaz.`
       : live
-        ? `${homeName} – ${awayName} görüşü davam edir. Hazırkı hesab ${score.home ?? 0}:${score.away ?? 0}-dır. Oyunun yekun istiqaməti üçün zərbələr, təhlükəli hücumlar və topa sahibolma göstəriciləri vacibdir.`
-        : `${leagueName} çərçivəsində ${homeName} ev sahibi, ${awayName} isə qonaq tərəfdir. Ev meydanı ${homeName} üçün amil ola bilər, lakin mövcud mənbədə son forma və heyət statistikası tam olmadığından konkret qalib proqnozu vermirik.`;
+        ? `${homeName} – ${awayName} görüşü davam edir. Hazırkı hesab ${score.home ?? 0}:${score.away ?? 0}-dır; yekun qiymətləndirmə üçün oyun statistikası izlənilir.`
+        : `${leagueName}: ${homeName} ev sahibi, ${awayName} qonaq komandadır. Son forma və meydan statistikası tam olmadığı üçün etibarlı faiz proqnozu göstərilmir.`;
     return `
       <div class="bolqol-analysis bolqol-analysis-unavailable">
         <div class="bolqol-analysis-top">
@@ -245,7 +245,32 @@ function renderKeyMatchPrediction(data, match = {}) {
     `;
   }
 
-  return renderHomePrediction(data);
+  const p = data.prediction;
+  const outcomes = [
+    { key: 'home', label: '1', name: match.teams?.home?.name || 'Ev sahibi', value: Number(p.home) || 0 },
+    { key: 'draw', label: 'X', name: 'Heç-heçə', value: Number(p.draw) || 0 },
+    { key: 'away', label: '2', name: match.teams?.away?.name || 'Qonaq', value: Number(p.away) || 0 }
+  ].sort((a, b) => b.value - a.value);
+  const best = outcomes[0];
+  const explanation = String(data.explanation || 'Proqnoz mövcud komanda statistikaları əsasında hesablanıb.');
+  const shortExplanation = explanation.length > 190 ? explanation.slice(0, 187).replace(/\\s+\\S*$/, '') + '…' : explanation;
+
+  return `
+    <div class="bolqol-analysis">
+      <div class="bolqol-analysis-top">
+        <span class="bolqol-analysis-kicker">BOLQOL QISA TƏHLİL</span>
+        <span class="bolqol-analysis-choice">${esc(best.label)} <small>${best.value}%</small></span>
+      </div>
+      <div class="bolqol-about-content">
+        <div class="key-card-prediction-meta">
+          <span>Hesab: <b>${esc(p.bestScore ?? '—')}</b></span>
+          <span>ÜST 2.5: <b>${Number(p.over25) || 0}%</b></span>
+          <span>BTTS: <b>${Number(p.bttsYes) || 0}%</b></span>
+        </div>
+        <p class="key-prediction-explanation bolqol-match-story">${esc(shortExplanation)}</p>
+      </div>
+    </div>
+  `;
 }
 
 function renderPredictionIntoBox(box, data) {
