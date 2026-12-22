@@ -191,7 +191,7 @@ function renderKeyMatchPrediction(data, match = {}) {
       shots: 'Zərbələr', total_shots: 'Ümumi zərbələr',
       shots_on_target: 'Qapıya dəqiq zərbələr', corners: 'Künc zərbələri',
       yellow_cards: 'Sarı vərəqələr', red_cards: 'Qırmızı vərəqələr',
-      fouls: 'Qayda pozuntuları', offsides: 'Ofsaydlar
+      fouls: 'Qayda pozuntuları', offsides: 'Ofsaydlar'
     };
     const statsHTML = rawStats
       .map(item => {
