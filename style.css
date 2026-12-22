@@ -777,3 +777,10 @@ body{background:radial-gradient(ellipse at 50% -240px,rgba(91,143,201,.13),trans
 .site-footer{background:radial-gradient(circle at 85% -30%,rgba(91,143,201,.13),transparent 35%),linear-gradient(120deg,#0d1117,#1a222c)}
 @media(max-width:650px){.hero{background:linear-gradient(135deg,#252f3a,#1b222b)}}
 
+
+
+/* BOLQOL match analysis — white typography */
+.key-match-card .bolqol-analysis-kicker,
+.key-match-card .bolqol-match-story,
+.key-match-card .bolqol-analysis-choice,
+.key-match-card .bolqol-analysis-confidence b{color:#ffffff!important}
