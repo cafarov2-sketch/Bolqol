@@ -188,7 +188,7 @@ function renderKeyMatchPrediction(data, match = {}) {
     const status = isLive(match) ? 'CANLI DAVAM EDİR' : isFinished(match) ? 'OYUN BAŞA ÇATIB' : 'BAŞLAMAYIB';
     const goals = match.goals || {};
     const hasScore = goals.home != null || goals.away != null;
-    const score = hasScore ? `${goals.home ?? '-'} : ${goals.away ?? '-'}` : 'Gözlənilir';
+    const score = hasScore ? `${goals.home ?? '-'} : ${goals.away ?? '-'}` : '—';
     const detail = isLive(match) || isFinished(match)
       ? 'Matçın cari nəticəsi'
       : 'Bu qarşılaşma üçün statistik məlumat hələ kifayət deyil';
@@ -196,7 +196,7 @@ function renderKeyMatchPrediction(data, match = {}) {
       <div class="bolqol-analysis bolqol-analysis-unavailable">
         <div class="bolqol-analysis-top">
           <div>
-            <span class="bolqol-about-toggle">OYUN HAQQINDA</span>
+            <span class="bolqol-analysis-kicker">BOLQOL MATÇ TƏHLİLİ</span>
             <strong class="bolqol-analysis-choice">${status}</strong>
           </div>
           <div class="bolqol-analysis-confidence">
@@ -204,24 +204,23 @@ function renderKeyMatchPrediction(data, match = {}) {
             <span>${isLive(match) || isFinished(match) ? 'cari hesab' : 'oyun hesabı'}</span>
           </div>
         </div>
-        <div class="bolqol-about-content"><p class="key-prediction-explanation">${detail}. Matçın təhlili üçün əlavə statistika gözlənilir.</p></div>
+        <div class="bolqol-about-content"><p class="key-prediction-explanation">${detail}. Matç üçün statistik məlumat hazırda kifayət deyil.</p></div>
       </div>
     `;
   }
 
   const explanation = String(data.explanation || '').trim();
+  const shortExplanation = explanation.split(/(?<=[.!?])\\s+/).slice(0, 2).join(' ').slice(0, 300);
   const liveScore = isLive(match) ? 'Canlı hesab: ' + (match.goals?.home ?? 0) + ' : ' + (match.goals?.away ?? 0) + '. Oyun davam edir və yekun qiymətləndirmə dəyişə bilər.' : '';
   return `
     <div class="bolqol-analysis bolqol-written-analysis">
       <div class="bolqol-analysis-top">
         <div>
           <span class="bolqol-analysis-kicker">BOLQOL MATÇ TƏHLİLİ</span>
-          <span class="bolqol-about-toggle">OYUN HAQQINDA</span>
         </div>
       </div>
       <div class="bolqol-about-content">
-        <div class="key-prediction-explanation bolqol-match-story">${esc([explanation, liveScore].filter(Boolean).join(' '))}</div>
-        <div class="bolqol-analysis-footnote">Təhlil komandaların son oyunları, ev-səfər göstəriciləri və qarşılıqlı görüşləri əsasında hazırlanır.</div>
+        <div class="key-prediction-explanation bolqol-match-story">${esc([shortExplanation, liveScore].filter(Boolean).join(' '))}</div>
       </div>
     </div>
   `;
