@@ -612,6 +612,52 @@ app.get('/api/key-fixtures', async (req, res) => {
   }
 });
 
+/* FOOTBALL-DATA.ORG komanda adlarını Sportmonks ID-ləri ilə uyğunlaşdır */
+const teamLookupCache = new Map();
+function normalizeTeamName(value) {
+  let name = String(value || '').normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase();
+  name = name.replace(/\\b(sporting clube de portugal)\\b/g, 'sporting cp').replace(/\\b(bayern munich)\\b/g, 'bayern munchen');
+  name = name.replace(/\\b(man utd)\\b/g, 'manchester united').replace(/\\b(man city)\\b/g, 'manchester city');
+  name = name.replace(/[^a-z0-9]+/g, ' ').trim();
+  const ignored = new Set(['fc','cf','afc','sc','club','clube','football','de','do','da','the']);
+  return name.split(/\\s+/).filter(word => word && !ignored.has(word)).join(' ');
+}
+function teamNameSimilarity(left, right) {
+  const a=normalizeTeamName(left), b=normalizeTeamName(right);
+  if(!a||!b) return 0;
+  if(a===b) return 1;
+  const aa=new Set(a.split(' ')), bb=new Set(b.split(' '));
+  const overlap=[...aa].filter(word=>bb.has(word)).length;
+  const union=new Set([...aa,...bb]).size;
+  const shorter=aa.size<=bb.size?aa:bb, longer=aa.size>bb.size?aa:bb;
+  const containment=shorter.size>=2&&[...shorter].every(word=>longer.has(word));
+  return containment?Math.max(union?overlap/union:0,0.9):(union?overlap/union:0);
+}
+async function resolveSportmonksTeam(teamName) {
+  const normalized=normalizeTeamName(teamName);
+  if(!API_TOKEN||!normalized) return null;
+  const cached=teamLookupCache.get(normalized);
+  if(cached&&Date.now()-cached.time<24*60*60*1000) return cached.data;
+  try {
+    const url=new URL(API_BASE+'/teams/search/'+encodeURIComponent(String(teamName)));
+    url.searchParams.set('api_token',API_TOKEN);
+    const response=await fetch(url), payload=await response.json();
+    if(!response.ok||payload.message||payload.errors) throw new Error(payload.message||JSON.stringify(payload.errors||'Team search xətası'));
+    const ranked=(Array.isArray(payload.data)?payload.data:[]).map(team=>({team,score:teamNameSimilarity(team.name,teamName)})).sort((a,b)=>b.score-a.score);
+    const best=ranked[0], second=ranked[1];
+    const exact=best&&normalizeTeamName(best.team.name)===normalized;
+    const confident=best&&best.score>=0.8&&(!second||best.score-second.score>=0.08);
+    const data=(exact||confident)&&best.team.id?{id:best.team.id,name:best.team.name,logo:best.team.image_path||'',confidence:best.score}:null;
+    teamLookupCache.set(normalized,{time:Date.now(),data});
+    if(teamLookupCache.size>500) teamLookupCache.delete(teamLookupCache.keys().next().value);
+    return data;
+  } catch(error) {
+    console.warn('TEAM NAME MAPPING:',String(teamName),error.message);
+    teamLookupCache.set(normalized,{time:Date.now()-23*60*60*1000,data:null});
+    return null;
+  }
+}
+
 /* MATCH DETAILS */
 
 app.get('/api/match/:id', async (req, res) => {
@@ -624,15 +670,25 @@ app.get('/api/match/:id', async (req, res) => {
       const response=await fetch('https://api.football-data.org/v4/matches/'+fdId,{headers:{'X-Auth-Token':FOOTBALL_DATA_API_KEY}});
       const data=await response.json();
       if(!response.ok) return res.status(response.status).json({error:data.message||'Matç tapılmadı.'});
+      const [homeMapping,awayMapping]=await Promise.all([
+        resolveSportmonksTeam(data.homeTeam?.name),
+        resolveSportmonksTeam(data.awayTeam?.name)
+      ]);
       const statusMap={SCHEDULED:'NS',TIMED:'NS',IN_PLAY:'LIVE',PAUSED:'HT',FINISHED:'FT',POSTPONED:'PST',CANCELLED:'CANC',SUSPENDED:'SUSP',AWARDED:'FT'};
       res.set('Cache-Control','public, max-age=30');
       return res.json({
         fixture:{id:'fd-'+data.id,date:data.utcDate,status:{short:statusMap[data.status]||data.status||'NS',long:data.status||'Naməlum',minute:null,seconds:null}},
-        teams:{home:{id:null,name:data.homeTeam?.name||'Ev sahibi',logo:data.homeTeam?.crest||''},away:{id:null,name:data.awayTeam?.name||'Qonaq',logo:data.awayTeam?.crest||''}},
+        teams:{
+          home:{id:homeMapping?.id??null,name:data.homeTeam?.name||'Ev sahibi',logo:data.homeTeam?.crest||homeMapping?.logo||''},
+          away:{id:awayMapping?.id??null,name:data.awayTeam?.name||'Qonaq',logo:data.awayTeam?.crest||awayMapping?.logo||''}
+        },
         goals:{home:data.score?.fullTime?.home??null,away:data.score?.fullTime?.away??null},
         league:{id:data.competition?.id??null,name:data.competition?.name||'',country:data.area?.name||'Avropa',flag:data.area?.flag||''},
         statistics:[],events:[],provider:'football-data',
-        dataNotice:'Bu matç Football-Data.org mənbəyindəndir. Ətraflı oyun statistikası bu mənbədə təqdim edilmədiyi üçün göstərilmir.'
+        teamMapping:{home:Boolean(homeMapping),away:Boolean(awayMapping)},
+        dataNotice:homeMapping&&awayMapping
+          ? 'Komandalar Sportmonks bazası ilə uyğunlaşdırıldı. Mövcud olduqda son oyun, ev-səfər və qarşılıqlı oyun statistikası əsasında proqnoz hesablanacaq.'
+          : 'Football-Data.org oyun məlumatını təqdim etdi, lakin komandaların hamısını Sportmonks bazası ilə etibarlı uyğunlaşdırmaq mümkün olmadı. Bu halda statistik proqnoz göstərilmir.'
       });
     }
 
