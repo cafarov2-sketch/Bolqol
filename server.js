@@ -601,6 +601,38 @@ app.get('/api/key-fixtures', async (req, res) => {
       if (!seen.has(key)) { seen.add(key); merged.push(m); }
     });
 
+    // Football-Data.org oyunlarında komanda ID-si olmur.
+    // Əsas oyunlar üçün adları Sportmonks komandaları ilə uyğunlaşdırırıq ki,
+    // mövcud forma/ev-səfər statistikası modeli həmin oyunlara da tətbiq olunsun.
+    const unmapped = merged
+      .filter(match => match.provider === 'football-data' &&
+        (!match.teams?.home?.id || !match.teams?.away?.id))
+      .sort((a, b) => new Date(a.fixture?.date) - new Date(b.fixture?.date))
+      .slice(0, 8);
+    const teamNames = [...new Set(unmapped.flatMap(match => [
+      match.teams?.home?.name, match.teams?.away?.name
+    ]).filter(Boolean))];
+    const mappings = new Map();
+    for (let i = 0; i < teamNames.length; i += 4) {
+      const batch = teamNames.slice(i, i + 4);
+      const results = await Promise.all(batch.map(async name =>
+        [name, await resolveSportmonksTeam(name)]
+      ));
+      results.forEach(([name, team]) => mappings.set(name, team));
+    }
+    unmapped.forEach(match => {
+      const home = mappings.get(match.teams?.home?.name);
+      const away = mappings.get(match.teams?.away?.name);
+      if (home?.id) {
+        match.teams.home.id = home.id;
+        if (!match.teams.home.logo) match.teams.home.logo = home.logo || '';
+      }
+      if (away?.id) {
+        match.teams.away.id = away.id;
+        if (!match.teams.away.logo) match.teams.away.logo = away.logo || '';
+      }
+    });
+
     const converted = merged.sort((a, b) => new Date(a.fixture?.date) - new Date(b.fixture?.date));
     keyFixturesCache.set(cacheKey, { time: Date.now(), data: converted });
     if (keyFixturesCache.size > 30) keyFixturesCache.delete(keyFixturesCache.keys().next().value);
