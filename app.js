@@ -1185,14 +1185,21 @@ function calculatePrediction(
   const awayScored = validAverage(awaySplit?.averageScored);
   const awayConceded = validAverage(awaySplit?.averageConceded);
 
-  if (homeScored !== null && awayConceded !== null) {
+  // Ev-səfər mənbəyi yalnız hər iki komanda üçün hücum və
+  // müdafiə göstəriciləri birlikdə olduqda tətbiq edilir.
+  // Beləliklə, ev və qonaq gözlənilən qolları fərqli məlumat
+  // mənbələrinin çəkiləri ilə hesablanmır.
+  const hasCompleteSplits =
+    homeScored !== null &&
+    homeConceded !== null &&
+    awayScored !== null &&
+    awayConceded !== null;
+
+  if (hasCompleteSplits) {
     candidatesHome.push({
       value: (homeScored + awayConceded) / 2,
       weight: 0.55
     });
-  }
-
-  if (awayScored !== null && homeConceded !== null) {
     candidatesAway.push({
       value: (awayScored + homeConceded) / 2,
       weight: 0.55
@@ -1538,7 +1545,12 @@ function normalizeSportApiTeam(data, teamId) {
       const status = String(item.status || '').toUpperCase();
       const homeGoals = Number(item.home_score);
       const awayGoals = Number(item.away_score);
-      return ['FT', 'AET', 'PENS', 'FINISHED', 'FULL TIME'].includes(status) &&
+      const homeId = Number(item.home_id);
+      const awayId = Number(item.away_id);
+      const teamIsInMatch =
+        homeId === Number(teamId) || awayId === Number(teamId);
+      return teamIsInMatch &&
+        ['FT', 'AET', 'PENS', 'FINISHED', 'FULL TIME'].includes(status) &&
         Number.isFinite(homeGoals) && Number.isFinite(awayGoals);
     })
     .map(item => {
