@@ -70,9 +70,17 @@ function cleanPublicAnalysisText(value) {
 const BOLQOL_ODDS_BLOCK_SELECTORS = 'p, li, .analysis-line, .prediction-explanation, .key-prediction-explanation, .bolqol-match-story, .forecast-editorial-copy, .forecast-article-section';
 function purgeOddsText(root = document) {
   root.querySelectorAll?.(BOLQOL_ODDS_BLOCK_SELECTORS).forEach(node => {
-    const value = node.textContent || '';
-    if (BOLQOL_BLOCKED_TEXT.test(value)) node.remove();
+    if (BOLQOL_BLOCKED_TEXT.test(node.textContent || '')) node.remove();
   });
+  // Bəzi proqnoz mətnləri p/li deyil, adi div/span və ya birbaşa text node kimi gəlir.
+  // Belə hallarda yalnız əmsal olan mətn node-u silinir, kartın qalan hissəsi saxlanılır.
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  const remove = [];
+  while (walker.nextNode()) {
+    const node = walker.currentNode;
+    if (BOLQOL_BLOCKED_TEXT.test(node.nodeValue || '')) remove.push(node);
+  }
+  remove.forEach(node => node.remove());
 }
 if (!window.__bolqolOddsGuard) {
   window.__bolqolOddsGuard = true;
