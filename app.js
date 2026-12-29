@@ -59,10 +59,10 @@ function esc(value) {
 const BOLQOL_BLOCKED_TEXT = /əmsal|emsal|odds?|bookmaker|book maker|bukmeker|mərc|koef(?:f|i)?s?iyent|коэффициент|betting odds|implied probability/i;
 function cleanPublicAnalysisText(value) {
   return String(value ?? '')
-    .split(/(?<=[.!?])\\s+|\\r?\\n/)
+    .split(/(?<=[.!?])\s+|\r?\n/)
     .filter(part => !BOLQOL_BLOCKED_TEXT.test(part))
     .join(' ')
-    .replace(/\\s{2,}/g, ' ')
+    .replace(/\s{2,}/g, ' ')
     .trim();
 }
 
@@ -226,7 +226,7 @@ function renderKeyMatchPrediction(data, match = {}) {
     };
     const statsHTML = rawStats
       .map(item => {
-        const rawName = String(item.type?.name || item.type || item.name || '').toLowerCase().replace(/[\\s-]+/g, '_');
+        const rawName = String(item.type?.name || item.type || item.name || '').toLowerCase().replace(/[\s-]+/g, '_');
         const label = labels[rawName] || item.type?.name || item.name;
         const value = item.data?.value ?? item.value ?? item.total;
         return label && value != null && value !== '' ? { label, value } : null;
@@ -268,7 +268,7 @@ function renderKeyMatchPrediction(data, match = {}) {
   const best = outcomes[0];
   const explanation = cleanPublicAnalysisText(data.explanation || 'Proqnoz mövcud komanda statistikaları əsasında hesablanıb.') || 'Proqnoz mövcud komanda statistikaları əsasında hesablanıb.';
   const shortExplanation = explanation.length > 320
-    ? explanation.slice(0, 317).replace(/\\s+\\S*$/, '') + '…'
+    ? explanation.slice(0, 317).replace(/\s+\\S*$/, '') + '…'
     : explanation;
   const coverage = p.sourceCoverage || {};
   const availableSources = [coverage.form, coverage.homeAway, coverage.h2h].filter(Boolean).length;
@@ -319,7 +319,7 @@ function renderKeyMatches(matches) {
     .replace(/\\b(fc|afc|cf|sc|club|football club)\\b/g, '')
     .replace(/[^a-z0-9]+/g, ' ')
     .trim()
-    .replace(/\\s+/g, ' ');
+    .replace(/\s+/g, ' ');
 
   const eligible = (Array.isArray(matches) ? matches : [])
     .filter(match => {
@@ -677,7 +677,7 @@ function renderMatches(matches, keyMatches = matches) {
     .toLocaleLowerCase('az')
     .replace(/[^a-z0-9]+/g, ' ')
     .trim()
-    .replace(/\\s+/g, ' ');
+    .replace(/\s+/g, ' ');
 
   // Müxtəlif API-lərin eyni turnir üçün istifadə etdiyi adları vahidləşdir.
   const canonicalLeagueKey = value => {
@@ -693,11 +693,11 @@ function renderMatches(matches, keyMatches = matches) {
 
     // Provayderlər ölkəni liqa adının əvvəlinə, sonuna və ya mötərizəyə yaza bilir.
     name = name
-      .replace(/^(england|english)\\s+/, '')
-      .replace(/\\s+(england|english)$/, '')
-      .replace(/\\s+england\\s+/g, ' ')
-      .replace(/^(spain|spanish|italy|italian|germany|german|france|french|portugal|portuguese|netherlands|dutch|turkey|turkish)\\s+/, '')
-      .replace(/\\s+(england|spain|italy|germany|france|portugal|netherlands|turkey)$/, '')
+      .replace(/^(england|english)\s+/, '')
+      .replace(/\s+(england|english)$/, '')
+      .replace(/\s+england\s+/g, ' ')
+      .replace(/^(spain|spanish|italy|italian|germany|german|france|french|portugal|portuguese|netherlands|dutch|turkey|turkish)\s+/, '')
+      .replace(/\s+(england|spain|italy|germany|france|portugal|netherlands|turkey)$/, '')
       .trim();
 
     return aliases[name] || name;
@@ -956,7 +956,7 @@ function renderTeamForm(data, fallbackName) {
   const resultLabel = result => ({ W: 'Qələbə', D: 'Heç-heçə', L: 'Məğlubiyyət' })[result] || 'Naməlum';
   const resultClass = result => ({ W: 'win', D: 'draw', L: 'loss' })[result] || 'unknown';
   const goals = matches.reduce((total, match) => {
-    const parts = String(match.score || '').match(/(\\d+)\\s*[-:]\\s*(\\d+)/);
+    const parts = String(match.score || '').match(/(\\d+)\s*[-:]\s*(\\d+)/);
     if (parts) {
       total.scored += Number(parts[1]);
       total.conceded += Number(parts[2]);
