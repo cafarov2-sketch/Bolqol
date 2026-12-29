@@ -2505,15 +2505,17 @@ app.get('/api/news', async (req, res) => {
     });
     const sorted = Array.from(unique.values()).sort((a, b) =>
       (Date.parse(b.publishedAt || '') || 0) - (Date.parse(a.publishedAt || '') || 0)
-    ).slice(0, 18);
+    ).slice(0, 5);
     if (!sorted.length) {
       if (footballNewsCache.data.length) {
-        return res.json({ ok: true, items: footballNewsCache.data, cached: true, stale: true });
+        return res.json({ ok: true, items: footballNewsCache.data, cached: true, stale: true, language: 'az' });
       }
       return res.status(503).json({ ok: false, items: [], error: 'Xəbər mənbələri hazırda cavab vermir.' });
     }
+    // Xəbərləri əvvəlcə Azərbaycan dilinə çevir, yalnız sonra keşə yaz.
+    const translated = await translateFootballNews(sorted);
     footballNewsCache.time = Date.now();
-    footballNewsCache.data = sorted;
+    footballNewsCache.data = translated;
     res.set('Cache-Control', 'public, max-age=300');
     res.json({ ok: true, items: translated, cached: false, language: 'az' });
   } catch (error) {
