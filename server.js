@@ -2466,18 +2466,34 @@ async function translateFootballNews(items) {
     url.searchParams.set('tl', 'az');
     url.searchParams.set('dt', 't');
     url.searchParams.set('q', value.slice(0, 450));
-    const response = await fetch(url, { signal: AbortSignal.timeout(7000) });
-    if (!response.ok) throw new Error('Tərcümə xidməti HTTP ' + response.status);
-    const data = await response.json();
-    return Array.isArray(data?.[0]) ? data[0].map(part => part?.[0] || '').join('').trim() : '';
+    let lastError;
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        const response = await fetch(url, { signal: AbortSignal.timeout(9000) });
+        if (!response.ok) throw new Error('Tərcümə xidməti HTTP ' + response.status);
+        const data = await response.json();
+        const translated = Array.isArray(data?.[0])
+          ? data[0].map(part => part?.[0] || '').join('').trim()
+          : '';
+        if (translated) return translated;
+      } catch (error) {
+        lastError = error;
+      }
+    }
+    if (lastError) console.warn('NEWS TRANSLATION RETRY FAILED:', lastError.message);
+    return '';
   };
-  return Promise.all(items.map(async item => {
-    const [title, description] = await Promise.all([
-      translate(item.title).catch(() => ''),
-      translate(item.description).catch(() => '')
-    ]);
-    return { ...item, title, description, language: 'az' };
-  }));
+
+  // Tərcümə sorğularını ardıcıl göndəririk ki, pulsuz tərcümə xidməti
+  // eyni anda çox sorğuya görə bloklamasın. Başlıq tərcüməsiz yayımlanmır.
+  const translatedItems = [];
+  for (const item of items) {
+    const title = await translate(item.title);
+    if (!title) continue;
+    const description = await translate(item.description);
+    translatedItems.push({ ...item, title, description, language: 'az' });
+  }
+  return translatedItems;
 }
 app.get('/api/news', async (req, res) => {
   try {
