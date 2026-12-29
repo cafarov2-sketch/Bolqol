@@ -2429,7 +2429,11 @@ app.post('/api/forecast/article', async (req, res) => {
     const cacheKey = String(match.id || '') + ':' + String(match.date || '');
     const cached = aiArticleCache.get(cacheKey);
     if (cacheKey !== ':' && cached && Date.now() - cached.time < 6 * 60 * 60 * 1000) {
-      return res.json({ ok: true, cached: true, article: cached.article });
+      // Köhnə keşlənmiş məqalələrdə əmsal mətni qala bilər.
+      // Hər cavabdan əvvəl keş də təmizlənir.
+      const safeCachedArticle = removeOddsReferences(cached.article);
+      cached.article = safeCachedArticle;
+      return res.json({ ok: true, cached: true, article: safeCachedArticle });
     }
 
     const compact = value => JSON.stringify(value ?? null).slice(0, 12000);
