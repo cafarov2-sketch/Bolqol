@@ -89,19 +89,12 @@ if (!window.__bolqolOddsGuard) {
     const observer = new MutationObserver(records => {
       for (const record of records) {
         if (record.type === 'characterData') {
-          const node = record.target.parentElement;
-          if (node && BOLQOL_BLOCKED_TEXT.test(node.textContent || '')) {
-            const block = node.closest(BOLQOL_ODDS_BLOCK_SELECTORS);
-            if (block) block.remove();
-          }
+          const textNode = record.target;
+          if (BOLQOL_BLOCKED_TEXT.test(textNode.nodeValue || '')) textNode.remove();
         }
         record.addedNodes?.forEach(node => {
           if (node.nodeType === 3) {
-            const parent = node.parentElement;
-            if (parent && BOLQOL_BLOCKED_TEXT.test(parent.textContent || '')) {
-              const block = parent.closest(BOLQOL_ODDS_BLOCK_SELECTORS);
-              if (block) block.remove();
-            }
+            if (BOLQOL_BLOCKED_TEXT.test(node.nodeValue || '')) node.remove();
             return;
           }
           if (node.nodeType !== 1) return;
