@@ -1335,41 +1335,43 @@ function isFinishedMatch(match) {
 }
 
 function getFinalScore(match) {
-  const scores = match.scores || [];
+  const scores = Array.isArray(match.scores) ? match.scores : [];
 
+  // Yalnız Sportmonks-un yekun CURRENT hesabını qəbul et.
+  // İlk tapılan score-u götürmək hissə/əlavə vaxt hesabını
+  // yekun nəticə kimi səhv yazmaq riski yaradır.
   const currentHome = scores.find(
-    s => s.description === 'CURRENT' &&
-      s.score?.participant === 'home'
+    score => score.description === 'CURRENT' &&
+      score.score?.participant === 'home'
   );
 
   const currentAway = scores.find(
-    s => s.description === 'CURRENT' &&
-      s.score?.participant === 'away'
+    score => score.description === 'CURRENT' &&
+      score.score?.participant === 'away'
   );
 
   if (
-    currentHome?.score?.goals !== undefined &&
-    currentAway?.score?.goals !== undefined
+    currentHome?.score?.goals === null ||
+    currentHome?.score?.goals === undefined ||
+    currentAway?.score?.goals === null ||
+    currentAway?.score?.goals === undefined
   ) {
-    return {
-      home: Number(currentHome.score.goals),
-      away: Number(currentAway.score.goals)
-    };
+    return null;
   }
 
-  const converted = convertMatch(match);
+  const home = Number(currentHome.score.goals);
+  const away = Number(currentAway.score.goals);
 
   if (
-    converted.goals.home !== null &&
-    converted.goals.away !== null
+    !Number.isFinite(home) ||
+    !Number.isFinite(away) ||
+    home < 0 ||
+    away < 0
   ) {
-    return {
-      home: Number(converted.goals.home),
-      away: Number(converted.goals.away)
-    };
+    return null;
   }
 
-  return null;
+  return { home, away };
 }
 
 async function settleFinishedPredictions() {
