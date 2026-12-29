@@ -1,3 +1,6 @@
+const API_BASE_URL = 'https://bolqol.onrender.com';
+const apiUrl = path => new URL(path, API_BASE_URL).toString();
+
 const themeToggle = document.getElementById('theme-toggle');
 function setBolqolTheme(theme) {
   const dark = theme === 'dark';
@@ -609,7 +612,7 @@ async function loadLiveMatchProgress(liveMatches) {
       const url = isSportAPI
         ? `/api/sportapi/events/${encodeURIComponent(sportApiId)}`
         : `/api/match/${encodeURIComponent(id)}`;
-      const response = await fetch(url, { cache: 'no-store' });
+      const response = await fetch(apiUrl(url), { cache: 'no-store' });
       if (!response.ok) throw new Error('Hadisələr yüklənmədi');
       const data = await response.json();
       const rawEvents = Array.isArray(data.events) ? data.events :
@@ -1322,7 +1325,7 @@ async function savePrediction(prediction, home, away, fixture) {
   savedPredictionRequests.add(fixtureId);
 
   try {
-    const response = await fetch('/api/predictions', {
+    const response = await fetch(apiUrl('/api/predictions'), {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json'
@@ -1532,8 +1535,8 @@ async function buildSportApiFixtureAnalysis(match) {
   if (!home.id || !away.id) return null;
 
   const [homeResponse, awayResponse] = await Promise.all([
-    fetch(`/api/sportapi/team/${home.id}`),
-    fetch(`/api/sportapi/team/${away.id}`)
+    fetch(apiUrl(`/api/sportapi/team/${home.id}`)),
+    fetch(apiUrl(`/api/sportapi/team/${away.id}`))
   ]);
 
   const [homeData, awayData] = await Promise.all([
@@ -1591,7 +1594,7 @@ async function buildFixturePrediction(match) {
   const data = await Promise.all(
     urls.map(async url => {
       try {
-        const response = await fetch(url);
+        const response = await fetch(apiUrl(url));
         if (!response.ok) return null;
         return await response.json();
       } catch (error) {
@@ -1935,7 +1938,7 @@ async function loadTeamForm(home, away, fixture) {
       `/api/h2h/${home.id}/${away.id}`
     ];
 
-    const responses = await Promise.all(urls.map(url => fetch(url)));
+    const responses = await Promise.all(urls.map(url => fetch(apiUrl(url))));
 
     const data = await Promise.all(
       responses.map(async response => {
@@ -2400,7 +2403,7 @@ async function loadMatchDetails(id) {
     const selectedMatch = matchesById.get(String(id));
     if (selectedMatch?.provider === 'SportAPI') {
       const sportApiId = selectedMatch.sportApiId || String(id).replace(/^sp-/, '');
-      const response = await fetch(`/api/sportapi/stats/${sportApiId}`);
+      const response = await fetch(apiUrl(`/api/sportapi/stats/${sportApiId}`));
       if (!response.ok) throw new Error('SportAPI statistikası tapılmadı');
       const statistics = await response.json();
       if (current !== requestNumber) return;
@@ -2408,7 +2411,7 @@ async function loadMatchDetails(id) {
       return;
     }
 
-    const response = await fetch(`/api/match/${id}`);
+    const response = await fetch(apiUrl(`/api/match/${id}`));
     if (!response.ok) throw new Error('Matç tapılmadı');
 
     const data = await response.json();
@@ -2436,10 +2439,10 @@ async function loadMatches() {
   try {
     // Provayderlərdən biri cavab verməsə, digərlərinin oyunlarını yenə göstər.
     const [sportmonksResponse, footballDataResponse, sportApiResponse, liveResponse] = await Promise.all([
-      fetch(`/api/fixtures?date=${selectedDate}`).catch(() => null),
-      fetch(`/api/football-data/matches?date=${selectedDate}`).catch(() => null),
-      fetch(`/api/sportapi/matches?date=${selectedDate}`).catch(() => null),
-      fetch('/api/live', { cache: 'no-store' }).catch(() => null)
+      fetch(apiUrl(`/api/fixtures?date=${selectedDate}`)).catch(() => null),
+      fetch(apiUrl(`/api/football-data/matches?date=${selectedDate}`)).catch(() => null),
+      fetch(apiUrl(`/api/sportapi/matches?date=${selectedDate}`)).catch(() => null),
+      fetch(apiUrl('/api/live'), { cache: 'no-store' }).catch(() => null)
     ]);
 
     const readMatches = async response => {
