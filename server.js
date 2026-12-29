@@ -2403,10 +2403,10 @@ app.get('/api/sportapi/stats/:id', async (req, res) => {
 function removeOddsReferences(text) {
   const blocked = /əmsal|emsal|odds?|bookmaker|book maker|bukmeker|mərc əmsal|koef(?:f|i)?s?iyent|коэффициент|betting odds|implied probability|odds comparison/i;
   return String(text || '')
-    .split(/\\r?\\n/)
+    .split(String.fromCharCode(10))
     .filter(line => !blocked.test(line))
-    .join('\\n')
-    .replace(/[ \\t]{2,}/g, ' ')
+    .join(String.fromCharCode(10))
+    .replace(/ {2,}/g, ' ')
     .trim();
 }
 
