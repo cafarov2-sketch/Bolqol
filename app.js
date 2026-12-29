@@ -55,6 +55,17 @@ function esc(value) {
   })[c]);
 }
 
+// İctimai proqnoz mətnlərində bukmeker/mərc əmsalı mövzusu göstərilmir.
+const BOLQOL_BLOCKED_TEXT = /əmsal|emsal|odds?|bookmaker|book maker|bukmeker|mərc|koef(?:f|i)?s?iyent|коэффициент|betting odds|implied probability/i;
+function cleanPublicAnalysisText(value) {
+  return String(value ?? '')
+    .split(/(?<=[.!?])\\s+|\\r?\\n/)
+    .filter(part => !BOLQOL_BLOCKED_TEXT.test(part))
+    .join(' ')
+    .replace(/\\s{2,}/g, ' ')
+    .trim();
+}
+
 function teamHTML(team, side = '') {
   team = team || {};
   const name = team.name || 'Naməlum';
@@ -255,7 +266,7 @@ function renderKeyMatchPrediction(data, match = {}) {
     { key: 'away', label: '2', name: match.teams?.away?.name || 'Qonaq', value: Number(p.away) || 0 }
   ].sort((a, b) => b.value - a.value);
   const best = outcomes[0];
-  const explanation = String(data.explanation || 'Proqnoz mövcud komanda statistikaları əsasında hesablanıb.');
+  const explanation = cleanPublicAnalysisText(data.explanation || 'Proqnoz mövcud komanda statistikaları əsasında hesablanıb.') || 'Proqnoz mövcud komanda statistikaları əsasında hesablanıb.';
   const shortExplanation = explanation.length > 320
     ? explanation.slice(0, 317).replace(/\\s+\\S*$/, '') + '…'
     : explanation;
@@ -2447,7 +2458,7 @@ async function loadSportApiMatchPrediction(match) {
     if (!document.getElementById('sportapi-match-prediction')) return;
     box.innerHTML = result?.prediction
       ? renderPrediction(result.prediction, match.teams?.home?.name || 'Ev sahibi', match.teams?.away?.name || 'Qonaq') +
-        '<p style="font-size:12px;line-height:1.5;color:#64748b;margin-top:10px">' + esc(result.explanation || '') + '</p>'
+        '<p style="font-size:12px;line-height:1.5;color:#64748b;margin-top:10px">' + esc(cleanPublicAnalysisText(result.explanation || '')) + '</p>'
       : '<p>Bu oyun üçün etibarlı proqnoz hesablamağa kifayət qədər komanda statistikası yoxdur.</p>';
   } catch (error) {
     console.warn('SportAPI matç proqnozu yüklənmədi:', error);
