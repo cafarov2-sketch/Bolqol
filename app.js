@@ -1275,7 +1275,14 @@ function calculatePrediction(
     awayGoals: awayGoals.toFixed(2),
     sample: Math.min(h?.count || 0, a?.count || 0),
     h2hCount: h2h?.count || 0,
-    usedSplit: candidatesHome.some(x => x.weight === 0.55)
+    usedSplit: candidatesHome.some(x => x.weight === 0.55) &&
+      candidatesAway.some(x => x.weight === 0.55),
+    sourceCoverage: {
+      form: Boolean(h && a),
+      homeAway: candidatesHome.some(x => x.weight === 0.55) &&
+        candidatesAway.some(x => x.weight === 0.55),
+      h2h: Boolean(h2h?.count)
+    }
   };
 }
 
@@ -1359,28 +1366,60 @@ function buildHomeExplanation(prediction, home, away, homeForm, awayForm, homeSp
   const parts = [];
   const formStats = matches => {
     const list = Array.isArray(matches) ? matches : [];
+    const goals = getFormGoals(list);
     return {
-      played: list.length,
+      played: goals?.count || 0,
       wins: list.filter(m => m.result === 'W').length,
       draws: list.filter(m => m.result === 'D').length,
-      losses: list.filter(m => m.result === 'L').length
+      losses: list.filter(m => m.result === 'L').length,
+      scored: goals?.scored,
+      conceded: goals?.conceded
     };
   };
 
   const hf = formStats(homeForm?.matches);
   const af = formStats(awayForm?.matches);
+
   if (hf.played && af.played) {
-    parts.push('Son oyunlarda ' + home.name + ' ' + hf.wins + ' qələbə, ' + hf.draws + ' heç-heçə, ' + hf.losses + ' məğlubiyyət; ' + away.name + ' isə ' + af.wins + ' qələbə, ' + af.draws + ' heç-heçə və ' + af.losses + ' məğlubiyyət əldə edib.');
+    parts.push(
+      'Son ' + hf.played + ' oyunda ' + home.name + ': ' +
+      hf.wins + ' qələbə, ' + hf.draws + ' heç-heçə, ' + hf.losses +
+      ' məğlubiyyət; orta hesabla ' + hf.scored.toFixed(2) +
+      ' qol vurub, ' + hf.conceded.toFixed(2) +
+      ' qol buraxıb. ' + away.name + ' son ' + af.played +
+      ' oyunda ' + af.wins + ' qələbə, ' + af.draws +
+      ' heç-heçə, ' + af.losses + ' məğlubiyyət alıb; orta hesabla ' +
+      af.scored.toFixed(2) + ' qol vurub, ' + af.conceded.toFixed(2) +
+      ' qol buraxıb.'
+    );
+  } else {
+    parts.push('Son oyunların forma məlumatı hər iki komanda üçün tam əldə edilməyib.');
   }
 
-  if (homeSplit?.played || awaySplit?.played) {
-    const homeAvg = homeSplit?.played ? Number(homeSplit.averageScored || 0).toFixed(1) : '—';
-    const awayAvg = awaySplit?.played ? Number(awaySplit.averageScored || 0).toFixed(1) : '—';
-    parts.push('Ev sahibinin meydanında orta qol göstəricisi ' + homeAvg + ', qonağın səfərdə göstəricisi ' + awayAvg + '-dir.');
+  const homeSplitPlayed = Number(homeSplit?.played) || 0;
+  const awaySplitPlayed = Number(awaySplit?.played) || 0;
+  if (homeSplitPlayed && awaySplitPlayed) {
+    parts.push(
+      home.name + ' evdə ' + homeSplitPlayed + ' oyunda orta hesabla ' +
+      Number(homeSplit.averageScored || 0).toFixed(2) + ' qol vurub və ' +
+      Number(homeSplit.averageConceded || 0).toFixed(2) + ' qol buraxıb. ' +
+      away.name + ' səfərdə ' + awaySplitPlayed + ' oyunda orta hesabla ' +
+      Number(awaySplit.averageScored || 0).toFixed(2) + ' qol vurub və ' +
+      Number(awaySplit.averageConceded || 0).toFixed(2) + ' qol buraxıb.'
+    );
+  } else {
+    parts.push('Ev-səfər statistikası tam deyil; bu göstərici modeldə tam çəkidə istifadə olunmayıb.');
   }
 
-  if (Array.isArray(h2hMatches) && h2hMatches.length) {
-    parts.push('Qarşılıqlı ' + h2hMatches.length + ' görüş də nəzərə alınıb.');
+  const h2h = getH2HGoalAverages(h2hMatches, home.id, away.id);
+  if (h2h) {
+    parts.push(
+      'Təsdiqlənmiş ' + h2h.count + ' qarşılıqlı oyunda orta hesabla ' +
+      h2h.home.toFixed(2) + ' – ' + h2h.away.toFixed(2) +
+      ' qol qeydə alınıb (komandaların cari ev/səfər mövqeyinə uyğunlaşdırılıb).'
+    );
+  } else {
+    parts.push('İstifadəyə yararlı qarşılıqlı oyun statistikası tapılmadı.');
   }
 
   if (prediction) {
@@ -1389,11 +1428,16 @@ function buildHomeExplanation(prediction, home, away, homeForm, awayForm, homeSp
       { label: 'X', name: 'heç-heçə', value: Number(prediction.draw) || 0 },
       { label: '2', name: away.name, value: Number(prediction.away) || 0 }
     ].sort((a, b) => b.value - a.value);
-    parts.push('Modelin əsas seçimi ' + outcomes[0].label + ' — ' + outcomes[0].name + ' (' + outcomes[0].value + '%); ehtimallı hesab ' + prediction.bestScore + '.');
-  } else if (!parts.length) {
-    parts.push('Komandalar üzrə kifayət qədər statistik məlumat yoxdur.');
+    const coverage = prediction.sourceCoverage || {};
+    const available = [coverage.form, coverage.homeAway, coverage.h2h].filter(Boolean).length;
+    const coverageLabel = available === 3 ? '3/3 mənbə' : available === 2 ? '2/3 mənbə' : '1/3 mənbə';
+    parts.push(
+      'Modelin əsas seçimi ' + outcomes[0].label + ' — ' + outcomes[0].name +
+      ' (' + outcomes[0].value + '%); ən ehtimallı hesab ' +
+      prediction.bestScore + '. Statistik əhatə: ' + coverageLabel + '.'
+    );
   } else {
-    parts.push('Qiymətləndirmə mövcud statistikaya əsaslanır; dəqiq ehtimal hesablanmayıb.');
+    parts.push('Etibarlı faiz proqnozu üçün kifayət qədər uyğun statistik məlumat yoxdur.');
   }
 
   return parts.join(' ');
