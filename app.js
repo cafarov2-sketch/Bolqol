@@ -67,9 +67,9 @@ function cleanPublicAnalysisText(value) {
 }
 
 // Son müdafiə: fərqli API/keş mənbələrindən gələn əmsal sətirlərini DOM-a çıxmağa qoyma.
+const BOLQOL_ODDS_BLOCK_SELECTORS = 'p, li, .analysis-line, .prediction-explanation, .key-prediction-explanation, .bolqol-match-story, .forecast-editorial-copy, .forecast-article-section';
 function purgeOddsText(root = document) {
-  const selectors = 'p, li, .analysis-line, .prediction-explanation, .key-prediction-explanation, .bolqol-match-story, .forecast-editorial-copy, .forecast-article-section';
-  root.querySelectorAll?.(selectors).forEach(node => {
+  root.querySelectorAll?.(BOLQOL_ODDS_BLOCK_SELECTORS).forEach(node => {
     const value = node.textContent || '';
     if (BOLQOL_BLOCKED_TEXT.test(value)) node.remove();
   });
@@ -83,13 +83,21 @@ if (!window.__bolqolOddsGuard) {
         if (record.type === 'characterData') {
           const node = record.target.parentElement;
           if (node && BOLQOL_BLOCKED_TEXT.test(node.textContent || '')) {
-            const block = node.closest('p, li, .analysis-line, .prediction-explanation, .key-prediction-explanation, .bolqol-match-story, .forecast-editorial-copy, .forecast-article-section');
+            const block = node.closest(BOLQOL_ODDS_BLOCK_SELECTORS);
             if (block) block.remove();
           }
         }
         record.addedNodes?.forEach(node => {
+          if (node.nodeType === 3) {
+            const parent = node.parentElement;
+            if (parent && BOLQOL_BLOCKED_TEXT.test(parent.textContent || '')) {
+              const block = parent.closest(BOLQOL_ODDS_BLOCK_SELECTORS);
+              if (block) block.remove();
+            }
+            return;
+          }
           if (node.nodeType !== 1) return;
-          if (node.matches?.(selectors) && BOLQOL_BLOCKED_TEXT.test(node.textContent || '')) node.remove();
+          if (node.matches?.(BOLQOL_ODDS_BLOCK_SELECTORS) && BOLQOL_BLOCKED_TEXT.test(node.textContent || '')) node.remove();
           else purgeOddsText(node);
         });
       }
