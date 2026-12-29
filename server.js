@@ -2468,14 +2468,14 @@ async function translateFootballNews(items) {
     const response = await fetch(url, { signal: AbortSignal.timeout(7000) });
     if (!response.ok) throw new Error('Tərcümə xidməti HTTP ' + response.status);
     const data = await response.json();
-    return Array.isArray(data?.[0]) ? data[0].map(part => part?.[0] || '').join('').trim() : value;
+    return Array.isArray(data?.[0]) ? data[0].map(part => part?.[0] || '').join('').trim() : '';
   };
   return Promise.all(items.map(async item => {
     const [title, description] = await Promise.all([
-      translate(item.title).catch(() => item.title),
-      translate(item.description).catch(() => item.description)
+      translate(item.title).catch(() => ''),
+      translate(item.description).catch(() => '')
     ]);
-    return { ...item, title: title || item.title, description: description || item.description, language: 'az' };
+    return { ...item, title, description, language: 'az' };
   }));
 }
 app.get('/api/news', async (req, res) => {
@@ -2513,7 +2513,11 @@ app.get('/api/news', async (req, res) => {
       return res.status(503).json({ ok: false, items: [], error: 'Xəbər mənbələri hazırda cavab vermir.' });
     }
     // Xəbərləri əvvəlcə Azərbaycan dilinə çevir, yalnız sonra keşə yaz.
-    const translated = await translateFootballNews(sorted);
+    const translated = (await translateFootballNews(sorted)).filter(item => item.title && item.language === 'az');
+    if (!translated.length) {
+      if (footballNewsCache.data.length) return res.json({ ok: true, items: footballNewsCache.data, cached: true, stale: true, language: 'az' });
+      return res.status(503).json({ ok: false, items: [], error: 'Xəbərlərin Azərbaycan dilinə tərcüməsi hazırda mümkün deyil.' });
+    }
     footballNewsCache.time = Date.now();
     footballNewsCache.data = translated;
     res.set('Cache-Control', 'public, max-age=300');
