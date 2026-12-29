@@ -420,7 +420,8 @@ function convertMatch(match) {
       id: match.league?.id ?? null,
       name: match.league?.name || '',
       country: country.name || '',
-      flag: country.image_path || ''
+      flag: country.image_path || '',
+      logo: match.league?.image_path || ''
     }
   };
 }
@@ -541,7 +542,7 @@ async function footballDataMatches(from, to) {
       fixture:{id:'fd-'+m.id,date:m.utcDate,status:{short:statusMap[m.status]||m.status||'NS',long:m.status||'Naməlum',minute:null,seconds:null}},
       teams:{home:{id:null,name:m.homeTeam?.name||'Ev sahibi',logo:m.homeTeam?.crest||''},away:{id:null,name:m.awayTeam?.name||'Qonaq',logo:m.awayTeam?.crest||''}},
       goals:{home:m.score?.fullTime?.home??null,away:m.score?.fullTime?.away??null},
-      league:{id:m.competition?.id??null,name:m.competition?.name||'',country:m.area?.name||'Avropa',flag:m.area?.flag||''},
+      league:{id:m.competition?.id??null,name:m.competition?.name||'',country:m.area?.name||'Avropa',flag:m.area?.flag||'',logo:m.competition?.emblem||''},
       competitionCode:m.competition?.code||'',
       provider:'football-data'
     }));
