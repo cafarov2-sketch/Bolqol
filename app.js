@@ -256,7 +256,14 @@ function renderKeyMatchPrediction(data, match = {}) {
   ].sort((a, b) => b.value - a.value);
   const best = outcomes[0];
   const explanation = String(data.explanation || 'Proqnoz mövcud komanda statistikaları əsasında hesablanıb.');
-  const shortExplanation = explanation.length > 190 ? explanation.slice(0, 187).replace(/\\s+\\S*$/, '') + '…' : explanation;
+  const shortExplanation = explanation.length > 320
+    ? explanation.slice(0, 317).replace(/\\s+\\S*$/, '') + '…'
+    : explanation;
+  const coverage = p.sourceCoverage || {};
+  const availableSources = [coverage.form, coverage.homeAway, coverage.h2h].filter(Boolean).length;
+  const coverageText = availableSources
+    ? 'Statistik əhatə: ' + availableSources + '/3 mənbə'
+    : 'Statistik mənbələrin əhatəsi təsdiqlənməyib';
 
   return `
     <div class="bolqol-analysis">
@@ -271,6 +278,7 @@ function renderKeyMatchPrediction(data, match = {}) {
           <span>BTTS: <b>${Number(p.bttsYes) || 0}%</b></span>
         </div>
         <p class="key-prediction-explanation bolqol-match-story">${esc(shortExplanation)}</p>
+        <small class="bolqol-prediction-coverage">${esc(coverageText)}</small>
       </div>
     </div>
   `;
