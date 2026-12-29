@@ -872,18 +872,18 @@ app.get('/api/team-form/:id', async (req, res) => {
           s => s.description === 'CURRENT' &&
             s.score?.participant === location
         );
-
-        if (score) return Number(score.score.goals ?? 0);
-
         const fallback = (fixture.scores || []).find(
           s => s.score?.participant === location
         );
-
-        return Number(fallback?.score.goals ?? 0);
+        const rawGoals = score?.score?.goals ?? fallback?.score?.goals;
+        if (rawGoals === null || rawGoals === undefined) return null;
+        const goals = Number(rawGoals);
+        return Number.isFinite(goals) ? goals : null;
       }
 
       const scored = goalsFor(side);
       const conceded = goalsFor(opponentSide);
+      if (scored === null || conceded === null) return null;
 
       const result = scored > conceded
         ? 'W'
@@ -897,7 +897,7 @@ app.get('/api/team-form/:id', async (req, res) => {
         result,
         league: fixture.league?.name || ''
       };
-    });
+    }).filter(Boolean);
 
     const data = {
       team: fixtures[0]?.participants?.find(
@@ -1016,17 +1016,18 @@ function makeSplitStats(fixtures, teamId, location) {
           s.score?.participant === side
       );
 
-      if (current) return Number(current.score.goals ?? 0);
-
       const fallback = (fixture.scores || []).find(
         s => s.score?.participant === side
       );
-
-      return Number(fallback?.score.goals ?? 0);
+      const rawGoals = current?.score?.goals ?? fallback?.score?.goals;
+      if (rawGoals === null || rawGoals === undefined) return null;
+      const goals = Number(rawGoals);
+      return Number.isFinite(goals) ? goals : null;
     }
 
     const scored = goalsFor(location);
     const conceded = goalsFor(opponentLocation);
+    if (scored === null || conceded === null) return;
 
     const result = scored > conceded
       ? 'W'
