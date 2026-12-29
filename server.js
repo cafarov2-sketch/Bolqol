@@ -2416,6 +2416,87 @@ function removeOddsReferences(text) {
     .trim();
 }
 
+
+/* FOOTBALL NEWS — BBC, Sky Sports və ESPN RSS */
+const footballNewsCache = { time: 0, data: [] };
+function decodeNewsText(value) {
+  return String(value || '')
+    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/&amp;/g, '&').replace(/&quot;/g, '"')
+    .replace(/&#39;|&apos;/g, "'").replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>').replace(/&nbsp;/g, ' ')
+    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
+    .replace(/\s+/g, ' ').trim();
+}
+function parseFootballRss(xml, source) {
+  const items = [];
+  const blocks = String(xml || '').match(/<item\b[\s\S]*?<\/item>/gi) || [];
+  for (const block of blocks) {
+    const field = name => {
+      const match = block.match(new RegExp('<' + name + '(?:\\s[^>]*)?>([\\s\\S]*?)<\\/' + name + '>', 'i'));
+      return match ? decodeNewsText(match[1]) : '';
+    };
+    const title = field('title');
+    const link = field('link');
+    const description = field('description');
+    const pubDate = field('pubDate');
+    if (!title || !link || !/^https?:\/\//i.test(link)) continue;
+    const timestamp = Date.parse(pubDate);
+    items.push({
+      title: title.slice(0, 240),
+      description: description.slice(0, 420),
+      url: link,
+      source,
+      publishedAt: Number.isFinite(timestamp) ? new Date(timestamp).toISOString() : null
+    });
+  }
+  return items;
+}
+app.get('/api/news', async (req, res) => {
+  try {
+    if (footballNewsCache.time && Date.now() - footballNewsCache.time < 10 * 60 * 1000) {
+      res.set('Cache-Control', 'public, max-age=300');
+      return res.json({ ok: true, items: footballNewsCache.data, cached: true });
+    }
+    const feeds = [
+      { name: 'BBC Sport', url: 'https://feeds.bbci.co.uk/sport/football/rss.xml' },
+      { name: 'Sky Sports', url: 'https://www.skysports.com/rss/12040' },
+      { name: 'ESPN', url: 'https://www.espn.com/espn/rss/soccer/news' }
+    ];
+    const results = await Promise.allSettled(feeds.map(async feed => {
+      const response = await fetch(feed.url, {
+        headers: { 'User-Agent': 'BOLQOL/1.0 football-news-reader' },
+        signal: AbortSignal.timeout(9000)
+      });
+      if (!response.ok) throw new Error(feed.name + ' HTTP ' + response.status);
+      return parseFootballRss(await response.text(), feed.name);
+    }));
+    const items = results.flatMap(result => result.status === 'fulfilled' ? result.value : []);
+    const unique = new Map();
+    items.forEach(item => {
+      const key = item.url.replace(/\/$/, '').toLowerCase();
+      if (!unique.has(key)) unique.set(key, item);
+    });
+    const sorted = Array.from(unique.values()).sort((a, b) =>
+      (Date.parse(b.publishedAt || '') || 0) - (Date.parse(a.publishedAt || '') || 0)
+    ).slice(0, 18);
+    if (!sorted.length) {
+      if (footballNewsCache.data.length) {
+        return res.json({ ok: true, items: footballNewsCache.data, cached: true, stale: true });
+      }
+      return res.status(503).json({ ok: false, items: [], error: 'Xəbər mənbələri hazırda cavab vermir.' });
+    }
+    footballNewsCache.time = Date.now();
+    footballNewsCache.data = sorted;
+    res.set('Cache-Control', 'public, max-age=300');
+    res.json({ ok: true, items: sorted, cached: false });
+  } catch (error) {
+    console.error('FOOTBALL NEWS ERROR:', error.message);
+    res.status(503).json({ ok: false, items: [], error: 'İdman xəbərlərini yükləmək mümkün olmadı.' });
+  }
+});
+
 /* OPENAI LONG-FORM MATCH PREVIEW */
 const aiArticleCache = new Map();
 app.post('/api/forecast/article', async (req, res) => {
