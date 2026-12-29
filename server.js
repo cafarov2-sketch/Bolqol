@@ -2431,25 +2431,25 @@ function decodeNewsText(value) {
 }
 function parseFootballRss(xml, source) {
   const items = [];
-  const blocks = String(xml || '').match(/<item\\b[\\s\\S]*?<\\/item>/gi) || [];
+  const blocks = String(xml || '').match(/<item\b[\s\S]*?<\/item>/gi) || [];
   for (const block of blocks) {
     const field = name => {
-      const match = block.match(new RegExp('<' + name + '(?:\\\\s[^>]*)?>([\\\\s\\S]*?)<\\\\/' + name + '>', 'i'));
+      const match = block.match(new RegExp('<' + name + '(?:\\s[^>]*)?>([\\s\\S]*?)<\\/' + name + '>', 'i'));
       return match ? decodeNewsText(match[1]) : '';
     };
     const title = field('title');
     const link = field('link');
     const description = field('description');
     const pubDate = field('pubDate');
-    const imageMatch = block.match(/<(?:media:content|media:thumbnail|enclosure)\\b[^>]*(?:url|href)=["']([^"']+)["'][^>]*>/i);
+    const imageMatch = block.match(/<(?:media:content|media:thumbnail|enclosure)\b[^>]*(?:url|href)=["']([^"']+)["'][^>]*>/i);
     const image = imageMatch ? imageMatch[1] : '';
-    if (!title || !link || !/^https?:\\/\\//i.test(link)) continue;
+    if (!title || !link || !/^https?:\/\//i.test(link)) continue;
     const timestamp = Date.parse(pubDate);
     items.push({
       title: title.slice(0, 240),
       description: description.slice(0, 420),
       url: link,
-      image: /^https?:\\/\\//i.test(image) ? image : '',
+      image: /^https?:\/\//i.test(image) ? image : '',
       source,
       publishedAt: Number.isFinite(timestamp) ? new Date(timestamp).toISOString() : null
     });
