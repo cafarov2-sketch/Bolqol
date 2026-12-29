@@ -66,6 +66,40 @@ function cleanPublicAnalysisText(value) {
     .trim();
 }
 
+// Son müdafiə: fərqli API/keş mənbələrindən gələn əmsal sətirlərini DOM-a çıxmağa qoyma.
+function purgeOddsText(root = document) {
+  const selectors = 'p, li, .analysis-line, .prediction-explanation, .key-prediction-explanation, .bolqol-match-story, .forecast-editorial-copy, .forecast-article-section';
+  root.querySelectorAll?.(selectors).forEach(node => {
+    const value = node.textContent || '';
+    if (BOLQOL_BLOCKED_TEXT.test(value)) node.remove();
+  });
+}
+if (!window.__bolqolOddsGuard) {
+  window.__bolqolOddsGuard = true;
+  const startOddsGuard = () => {
+    purgeOddsText();
+    const observer = new MutationObserver(records => {
+      for (const record of records) {
+        if (record.type === 'characterData') {
+          const node = record.target.parentElement;
+          if (node && BOLQOL_BLOCKED_TEXT.test(node.textContent || '')) {
+            const block = node.closest('p, li, .analysis-line, .prediction-explanation, .key-prediction-explanation, .bolqol-match-story, .forecast-editorial-copy, .forecast-article-section');
+            if (block) block.remove();
+          }
+        }
+        record.addedNodes?.forEach(node => {
+          if (node.nodeType !== 1) return;
+          if (node.matches?.(selectors) && BOLQOL_BLOCKED_TEXT.test(node.textContent || '')) node.remove();
+          else purgeOddsText(node);
+        });
+      }
+    });
+    observer.observe(document.body, { childList: true, subtree: true, characterData: true });
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', startOddsGuard, { once: true });
+  else startOddsGuard();
+}
+
 function teamHTML(team, side = '') {
   team = team || {};
   const name = team.name || 'Naməlum';
