@@ -2537,7 +2537,7 @@ async function loadMatches() {
         // Sportmonks interval sorğusuna əlavə olaraq SportAPI-dən hər günün
         // oyunlarını topla. Beləliklə, bir provayderdə olmayan oyunlar da kartlara düşür.
         const upcomingResponse = await fetch(
-          `/api/key-fixtures?from=${upcomingFrom}&to=${upcomingTo}`,
+          apiUrl(`/api/key-fixtures?from=${upcomingFrom}&to=${upcomingTo}`),
           { cache: 'no-store' }
         ).catch(() => null);
         const sportmonksUpcoming = upcomingResponse?.ok
@@ -2555,7 +2555,7 @@ async function loadMatches() {
           const results = await Promise.all(batch.map(async date => {
             try {
               const response = await fetch(
-                `/api/sportapi/matches?date=${date}&scope=all`,
+                apiUrl(`/api/sportapi/matches?date=${date}&scope=all`),
                 { cache: 'no-store' }
               );
               if (!response.ok) return [];
