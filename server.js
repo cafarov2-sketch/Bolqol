@@ -24,6 +24,24 @@ const supabase = SUPABASE_URL && SUPABASE_KEY
     })
   : null;
 
+// GitHub Pages frontend üçün Render API CORS icazəsi.
+const allowedOrigins = new Set([
+  'https://bolqol.az',
+  'https://www.bolqol.az',
+  'https://cafarov2-sketch.github.io'
+]);
+app.use((req, res, next) => {
+  const origin = req.headers.origin;
+  if (origin && allowedOrigins.has(origin)) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
+    res.setHeader('Vary', 'Origin');
+    res.setHeader('Access-Control-Allow-Methods', 'GET,POST,OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type,Authorization');
+  }
+  if (req.method === 'OPTIONS') return res.sendStatus(204);
+  next();
+});
+
 app.use(express.json({ limit: '100kb' }));
 app.use(express.static(__dirname));
 
