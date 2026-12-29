@@ -2431,27 +2431,52 @@ function decodeNewsText(value) {
 }
 function parseFootballRss(xml, source) {
   const items = [];
-  const blocks = String(xml || '').match(/<item\b[\s\S]*?<\/item>/gi) || [];
+  const blocks = String(xml || '').match(/<item\\b[\\s\\S]*?<\\/item>/gi) || [];
   for (const block of blocks) {
     const field = name => {
-      const match = block.match(new RegExp('<' + name + '(?:\\s[^>]*)?>([\\s\\S]*?)<\\/' + name + '>', 'i'));
+      const match = block.match(new RegExp('<' + name + '(?:\\\\s[^>]*)?>([\\\\s\\S]*?)<\\\\/' + name + '>', 'i'));
       return match ? decodeNewsText(match[1]) : '';
     };
     const title = field('title');
     const link = field('link');
     const description = field('description');
     const pubDate = field('pubDate');
-    if (!title || !link || !/^https?:\/\//i.test(link)) continue;
+    const imageMatch = block.match(/<(?:media:content|media:thumbnail|enclosure)\\b[^>]*(?:url|href)=["']([^"']+)["'][^>]*>/i);
+    const image = imageMatch ? imageMatch[1] : '';
+    if (!title || !link || !/^https?:\\/\\//i.test(link)) continue;
     const timestamp = Date.parse(pubDate);
     items.push({
       title: title.slice(0, 240),
       description: description.slice(0, 420),
       url: link,
+      image: /^https?:\\/\\//i.test(image) ? image : '',
       source,
       publishedAt: Number.isFinite(timestamp) ? new Date(timestamp).toISOString() : null
     });
   }
   return items;
+}
+async function translateFootballNews(items) {
+  const translate = async value => {
+    if (!value) return '';
+    const url = new URL('https://translate.googleapis.com/translate_a/single');
+    url.searchParams.set('client', 'gtx');
+    url.searchParams.set('sl', 'auto');
+    url.searchParams.set('tl', 'az');
+    url.searchParams.set('dt', 't');
+    url.searchParams.set('q', value.slice(0, 450));
+    const response = await fetch(url, { signal: AbortSignal.timeout(7000) });
+    if (!response.ok) throw new Error('Tərcümə xidməti HTTP ' + response.status);
+    const data = await response.json();
+    return Array.isArray(data?.[0]) ? data[0].map(part => part?.[0] || '').join('').trim() : value;
+  };
+  return Promise.all(items.map(async item => {
+    const [title, description] = await Promise.all([
+      translate(item.title).catch(() => item.title),
+      translate(item.description).catch(() => item.description)
+    ]);
+    return { ...item, title: title || item.title, description: description || item.description, language: 'az' };
+  }));
 }
 app.get('/api/news', async (req, res) => {
   try {
@@ -2490,7 +2515,7 @@ app.get('/api/news', async (req, res) => {
     footballNewsCache.time = Date.now();
     footballNewsCache.data = sorted;
     res.set('Cache-Control', 'public, max-age=300');
-    res.json({ ok: true, items: sorted, cached: false });
+    res.json({ ok: true, items: translated, cached: false, language: 'az' });
   } catch (error) {
     console.error('FOOTBALL NEWS ERROR:', error.message);
     res.status(503).json({ ok: false, items: [], error: 'İdman xəbərlərini yükləmək mümkün olmadı.' });
