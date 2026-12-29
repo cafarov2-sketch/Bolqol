@@ -2399,6 +2399,17 @@ app.get('/api/sportapi/stats/:id', async (req, res) => {
 });
 
 
+/* ƏMSAL MƏLUMATLARININ MƏQALƏLƏRDƏN SÜZGƏCDƏN KEÇİRİLMƏSİ */
+function removeOddsReferences(text) {
+  const blocked = /əmsal|emsal|odds?|bookmaker|book maker|bukmeker|mərc əmsal|koef(?:f|i)?s?iyent|коэффициент|betting odds|implied probability|odds comparison/i;
+  return String(text || '')
+    .split(/\\r?\\n/)
+    .filter(line => !blocked.test(line))
+    .join('\\n')
+    .replace(/[ \\t]{2,}/g, ' ')
+    .trim();
+}
+
 /* OPENAI LONG-FORM MATCH PREVIEW */
 const aiArticleCache = new Map();
 app.post('/api/forecast/article', async (req, res) => {
@@ -2442,7 +2453,8 @@ app.post('/api/forecast/article', async (req, res) => {
       'Sən BOLQOL üçün Azərbaycan dilində peşəkar futbol analitiki və idman jurnalistisən.',
       'Verilən faktlara əsasən dolğun, oxunaqlı, orijinal matçöncəsi təhlil yaz.',
       'Məqalə başlıqları: Matç haqqında; Ev sahibinin forması və təhlili; Qonaq komandanın forması və təhlili; Ev/səfər amili; Qarşılıqlı oyunlar; Oyunun mümkün ssenarisi; Yekun proqnoz.',
-      'Son proqnoz və ehtimalları yalnız təqdim olunan model məlumatına əsasən yaz. Model məlumatı yoxdursa faiz və dəqiq hesab uydurma.',
+      'Son proqnoz və statistik ehtimalları yalnız təqdim olunan model məlumatına əsasən yaz. Model məlumatı yoxdursa faiz və dəqiq hesab uydurma.',
+      'ƏMSALLAR QADAĞANDIR: heç bir bukmeker əmsalı, mərc əmsalı, odds, koefisiyent, əmsal müqayisəsi və ya əmsaldan çıxarılan ehtimal göstərmə və müzakirə etmə. Bu mövzulara ümumiyyətlə toxunma. Yalnız komanda statistikalarından hesablanan BOLQOL model ehtimallarını göstərə bilərsən.',
       'Zədəli, cəzalı futbolçu, heyət, taktika, məşqçi, oyunçu performansı barədə məlumat verilməyibsə, ad və fakt uydurma; bu məlumatların təqdim edilmədiyini açıq bildir.',
       'Son oyunların nəticələrini və rəqəmləri dəyişmə. Məlumatın məhdudluğunu dürüst qeyd et.',
       'Azərbaycan dilinin orfoqrafiyasına riayət et. 450-650 söz yaz. HTML, Markdown cədvəli və mərcə təşviq yazma.'
@@ -2477,7 +2489,7 @@ app.post('/api/forecast/article', async (req, res) => {
         .filter(item => item.type === 'output_text')
         .map(item => item.text || '').join('\n');
     }
-    article = String(article).trim();
+    article = removeOddsReferences(article);
     if (!article) {
       return res.status(502).json({ ok: false, error: 'OpenAI boş mətn qaytardı.' });
     }
