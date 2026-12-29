@@ -11,6 +11,13 @@ const SPORTAPI_KEY = process.env.SPORTAPI_KEY;
 const OPENAI_API_KEY = process.env.OPENAI_API_KEY;
 
 const API_BASE = 'https://api.sportmonks.com/v3/football';
+const API_BASE = 'https://api.sportmonks.com/v3/football';
+
+/* SPORTMONKS KEŞ: limitə qənaət */
+const realFetch = global.fetch;
+...
+
+const SUPABASE_URL = process.env.SUPABASE_URL;
 
 const SUPABASE_URL = process.env.SUPABASE_URL;
 const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
