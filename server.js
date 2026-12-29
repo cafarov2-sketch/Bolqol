@@ -630,17 +630,19 @@ app.get('/api/key-fixtures', async (req, res) => {
     });
 
     // Football-Data.org oyunlarında komanda ID-si olmur.
-    // Əsas oyunlar üçün adları Sportmonks komandaları ilə uyğunlaşdırırıq ki,
-    // mövcud forma/ev-səfər statistikası modeli həmin oyunlara da tətbiq olunsun.
+    // Bir gündəki 16 əsas oyunun hamısını statistik modelə qoşmaq üçün
+    // bütün unikal, ID-si olmayan komandaları Sportmonks ilə uyğunlaşdırırıq.
     const unmapped = merged
       .filter(match => match.provider === 'football-data' &&
         (!match.teams?.home?.id || !match.teams?.away?.id))
       .sort((a, b) => new Date(a.fixture?.date) - new Date(b.fixture?.date))
-      .slice(0, 8);
+      .slice(0, 16);
     const teamNames = [...new Set(unmapped.flatMap(match => [
       match.teams?.home?.name, match.teams?.away?.name
     ]).filter(Boolean))];
     const mappings = new Map();
+    // Sorğuları kiçik qruplarla icra et; böyük paralel sorğu dalğası
+    // Sportmonks limitinə düşməsin. Eyni komanda yalnız bir dəfə axtarılır.
     for (let i = 0; i < teamNames.length; i += 4) {
       const batch = teamNames.slice(i, i + 4);
       const results = await Promise.all(batch.map(async name =>
@@ -648,18 +650,22 @@ app.get('/api/key-fixtures', async (req, res) => {
       ));
       results.forEach(([name, team]) => mappings.set(name, team));
     }
+    let mappedTeams = 0;
     unmapped.forEach(match => {
       const home = mappings.get(match.teams?.home?.name);
       const away = mappings.get(match.teams?.away?.name);
       if (home?.id) {
         match.teams.home.id = home.id;
         if (!match.teams.home.logo) match.teams.home.logo = home.logo || '';
+        mappedTeams++;
       }
       if (away?.id) {
         match.teams.away.id = away.id;
         if (!match.teams.away.logo) match.teams.away.logo = away.logo || '';
+        mappedTeams++;
       }
     });
+    console.log(`KEY FIXTURES TEAM MAPPING: ${unmapped.length} oyun, ${mappedTeams}/${teamNames.length} komanda ID-si uyğunlaşdırıldı`);
 
     const converted = merged.sort((a, b) => new Date(a.fixture?.date) - new Date(b.fixture?.date));
     keyFixturesCache.set(cacheKey, { time: Date.now(), data: converted });
