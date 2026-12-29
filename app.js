@@ -1662,7 +1662,7 @@ async function loadHomePredictions(matches) {
       if ((!match.teams?.home?.id || !match.teams?.away?.id) &&
           String(id).startsWith('fd-')) {
         try {
-          const detailResponse = await fetch('/api/match/' + encodeURIComponent(String(id)));
+          const detailResponse = await fetch(apiUrl('/api/match/' + encodeURIComponent(String(id))));
           if (detailResponse.ok) {
             const detail = await detailResponse.json();
             if (detail.teams?.home?.id && detail.teams?.away?.id) {
@@ -2294,7 +2294,7 @@ async function loadSportApiTeamAnalysis(home, away) {
   box.innerHTML = '<p>Komandaların son oyunları yüklənir...</p>';
   try {
     const ids = [home.id, away.id];
-    const responses = await Promise.all(ids.map(id => fetch('/api/sportapi/team/' + id)));
+    const responses = await Promise.all(ids.map(id => fetch(apiUrl('/api/sportapi/team/' + id))));
     const data = await Promise.all(responses.map(async r => r.ok ? r.json() : null));
     box.innerHTML = buildCard(data[0], home) + buildCard(data[1], away);
   } catch (error) {
